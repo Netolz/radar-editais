@@ -1,0 +1,35 @@
+{
+  "fontes": {
+    "cnpq": {
+      "nome": "CNPq",
+      "prioridade": "A",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao",
+      "ultima_tentativa": "2026-12-09T20:58:59-03:00",
+      "situacao": "ok",
+      "mensagem": null,
+      "ultima_coleta_ok": "2026-12-09T20:58:59-03:00",
+      "itens": 11,
+      "conteudo_mudou_em": "2026-12-09T20:58:59-03:00",
+      "falhas_seguidas": 0,
+      "zeradas_seguidas": 0,
+      "assinatura": "2f32c5e15f003a46",
+      "dias_sem_mudanca": 0
+    },
+    "fapesp": {
+      "nome": "FAPESP",
+      "prioridade": "A",
+      "url": "https://fapesp.br/chamadas",
+      "ultima_tentativa": "2026-12-09T20:58:59-03:00",
+      "situacao": "ok",
+      "mensagem": null,
+      "ultima_coleta_ok": "2026-12-09T20:58:59-03:00",
+      "itens": 20,
+      "conteudo_mudou_em": "2026-12-09T20:58:59-03:00",
+      "falhas_seguidas": 0,
+      "zeradas_seguidas": 0,
+      "assinatura": "dba45d3f5225dcc5",
+      "dias_sem_mudanca": 0
+    }
+  },
+  "atualizado_em": "2026-12-09T20:58:59-03:00"
+}

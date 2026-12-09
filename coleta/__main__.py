@@ -1,0 +1,282 @@
+"""Linha de comando do radar.
+
+    python -m coleta rodar --fonte cnpq
+    python -m coleta rodar --todas
+    python -m coleta rodar --agenda auto
+    python -m coleta testar-acesso
+
+Só este módulo grava os arquivos de data/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+from coleta.coletores import COLETORES, Coletor
+from coleta.coletores.base import tem_marcador
+from coleta.modelos import Edital, Fonte
+from coleta.normalizar import FUSO, agora_sp, mesclar, remover_duplicadas
+from coleta.rede import ErroRede, Rede
+
+RAIZ = Path(__file__).resolve().parent.parent
+ARQUIVO_FONTES = RAIZ / "fontes.yaml"
+PASTA_DADOS = RAIZ / "data"
+
+
+# ---------------------------------------------------------------- arquivos
+
+
+def carregar_fontes(caminho: Path = ARQUIVO_FONTES) -> list[Fonte]:
+    with open(caminho, encoding="utf-8") as arq:
+        return [Fonte(**item) for item in yaml.safe_load(arq) or []]
+
+
+def ler_json(caminho: Path, padrao: dict) -> dict:
+    if not caminho.exists():
+        return padrao
+    with open(caminho, encoding="utf-8") as arq:
+        return json.load(arq)
+
+
+def gravar_json(caminho: Path, dados: dict) -> None:
+    """Grava num arquivo temporário e troca no fim: nunca deixa JSON pela metade."""
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_suffix(caminho.suffix + ".tmp")
+    with open(temporario, "w", encoding="utf-8", newline="\n") as arq:
+        json.dump(dados, arq, ensure_ascii=False, indent=2)
+        arq.write("\n")
+    os.replace(temporario, caminho)
+
+
+def ler_editais(pasta: Path) -> list[Edital]:
+    dados = ler_json(pasta / "editais.json", {"editais": []})
+    return [Edital(**e) for e in dados.get("editais", [])]
+
+
+# ---------------------------------------------------------------- execução
+
+
+@dataclass
+class Resultado:
+    fonte_id: str
+    ok: bool
+    itens: int = 0
+    situacao: str = "ok"
+    mensagem: str | None = None
+
+
+@dataclass
+class Relatorio:
+    resultados: list[Resultado] = field(default_factory=list)
+    editais: list[Edital] = field(default_factory=list)
+
+
+def _assinatura(editais: list[Edital]) -> str:
+    texto = "|".join(sorted(e.hash_conteudo for e in editais))
+    return hashlib.sha256(texto.encode()).hexdigest()[:16]
+
+
+def _registrar_saude(
+    anterior: dict, fonte: Fonte, resultado: Resultado, editais: list[Edital], agora: datetime
+) -> dict:
+    registro = dict(anterior)
+    registro.update(
+        {
+            "nome": fonte.nome,
+            "prioridade": fonte.prioridade,
+            "url": fonte.urls[0],
+            "ultima_tentativa": agora.isoformat(),
+            "situacao": resultado.situacao,
+            "mensagem": resultado.mensagem,
+        }
+    )
+    registro.setdefault("ultima_coleta_ok", None)
+    registro.setdefault("itens", 0)
+    registro.setdefault("conteudo_mudou_em", None)
+    registro["falhas_seguidas"] = 0 if resultado.situacao != "falha" else anterior.get("falhas_seguidas", 0) + 1
+    registro["zeradas_seguidas"] = 0 if resultado.situacao != "zerada" else anterior.get("zeradas_seguidas", 0) + 1
+    if resultado.ok:
+        assinatura = _assinatura(editais)
+        if assinatura != anterior.get("assinatura"):
+            registro["conteudo_mudou_em"] = agora.isoformat()
+        registro.update(
+            {"ultima_coleta_ok": agora.isoformat(), "itens": resultado.itens, "assinatura": assinatura}
+        )
+    if registro["conteudo_mudou_em"]:
+        mudou = datetime.fromisoformat(registro["conteudo_mudou_em"])
+        registro["dias_sem_mudanca"] = (agora.date() - mudou.astimezone(FUSO).date()).days
+    return registro
+
+
+def executar(
+    fontes: list[Fonte],
+    rede: Rede,
+    pasta: Path,
+    agora: datetime,
+    coletores: dict[str, Coletor] = COLETORES,
+) -> Relatorio:
+    """Coleta as fontes, junta com os dados anteriores e grava data/*.json.
+
+    Uma fonte com erro nunca derruba as outras: o erro vai para
+    saude_fontes.json e a execução segue.
+    """
+    anteriores = ler_editais(pasta)
+    saude = ler_json(pasta / "saude_fontes.json", {"fontes": {}})
+    saude_fontes: dict = saude.setdefault("fontes", {})
+    relatorio = Relatorio()
+    coletados: dict[str, list[Edital]] = {}
+
+    for fonte in fontes:
+        anterior = saude_fontes.get(fonte.id, {})
+        editais: list[Edital] = []
+        try:
+            editais = remover_duplicadas(coletores[fonte.id](fonte, rede, agora))
+            if not editais and anterior.get("itens", 0) > 0:
+                resultado = Resultado(
+                    fonte.id,
+                    ok=False,
+                    situacao="zerada",
+                    mensagem=f"zero editais; a coleta anterior trouxe {anterior['itens']}",
+                )
+            else:
+                resultado = Resultado(fonte.id, ok=True, itens=len(editais))
+                coletados[fonte.id] = editais
+        except Exception as erro:  # noqa: BLE001 - uma fonte não derruba as outras
+            resultado = Resultado(
+                fonte.id, ok=False, situacao="falha", mensagem=f"{type(erro).__name__}: {erro}"
+            )
+        saude_fontes[fonte.id] = _registrar_saude(anterior, fonte, resultado, editais, agora)
+        relatorio.resultados.append(resultado)
+
+    relatorio.editais = mesclar(anteriores, coletados, agora)
+    gravar_json(
+        pasta / "editais.json",
+        {
+            "atualizado_em": agora.isoformat(),
+            "total": len(relatorio.editais),
+            "editais": [e.model_dump(mode="json") for e in relatorio.editais],
+        },
+    )
+    saude["atualizado_em"] = agora.isoformat()
+    saude["fontes"] = dict(sorted(saude_fontes.items()))
+    gravar_json(pasta / "saude_fontes.json", saude)
+    return relatorio
+
+
+def escolher_fontes(
+    fontes: list[Fonte], args: argparse.Namespace, saude: dict, agora: datetime
+) -> list[Fonte]:
+    com_coletor = [f for f in fontes if f.id in COLETORES]
+    if args.fonte:
+        escolhidas = [f for f in fontes if f.id == args.fonte]
+        if not escolhidas:
+            raise SystemExit(f"fonte '{args.fonte}' não está no fontes.yaml")
+        if args.fonte not in COLETORES:
+            raise SystemExit(f"a fonte '{args.fonte}' ainda não tem coletor")
+        return escolhidas
+    if args.todas:
+        return com_coletor
+    # agenda auto: A sempre; B na primeira execução do dia; C às segundas
+    hoje = agora.date()
+
+    def coletou_hoje(fonte: Fonte) -> bool:
+        ok = saude.get("fontes", {}).get(fonte.id, {}).get("ultima_coleta_ok")
+        return bool(ok) and datetime.fromisoformat(ok).astimezone(FUSO).date() == hoje
+
+    escolhidas = []
+    for f in com_coletor:
+        if f.prioridade == "A":
+            escolhidas.append(f)
+        elif f.prioridade == "B" and not coletou_hoje(f):
+            escolhidas.append(f)
+        elif f.prioridade == "C" and agora.weekday() == 0 and not coletou_hoje(f):
+            escolhidas.append(f)
+    return escolhidas
+
+
+def comando_rodar(args: argparse.Namespace) -> int:
+    agora = agora_sp()
+    pasta = Path(args.dados)
+    fontes = escolher_fontes(
+        carregar_fontes(), args, ler_json(pasta / "saude_fontes.json", {}), agora
+    )
+    if not fontes:
+        print("Nenhuma fonte para coletar agora.")
+        return 0
+    with Rede() as rede:
+        relatorio = executar(fontes, rede, pasta, agora)
+    for r in relatorio.resultados:
+        if r.ok:
+            print(f"{r.fonte_id}: {r.itens} editais coletados")
+        else:
+            print(f"{r.fonte_id}: {r.situacao.upper()} - {r.mensagem}")
+    contagem = Counter(e.status for e in relatorio.editais)
+    print(f"Total no arquivo: {len(relatorio.editais)} editais " + str(dict(contagem)))
+    return 0 if all(r.ok for r in relatorio.resultados) else 1
+
+
+# ---------------------------------------------------------------- teste de acesso
+
+
+def comando_testar_acesso(args: argparse.Namespace) -> int:
+    """Baixa a URL de cada fonte A e mostra código HTTP, tempo e marcador."""
+    fontes = [f for f in carregar_fontes() if args.todas_prioridades or f.prioridade == "A"]
+    linhas = [
+        "| Fonte | URL | HTTP | Tempo | Marcador |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    with Rede() as rede:
+        for fonte in fontes:
+            for url in fonte.urls:
+                try:
+                    resp = rede.baixar(url)
+                    if not fonte.marcador_definido:
+                        marcador = "a definir"
+                    else:
+                        marcador = "presente" if tem_marcador(resp.texto, fonte.marcador) else "AUSENTE"
+                    linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.1f} s | {marcador} |"
+                except ErroRede as erro:
+                    linha = f"| {fonte.id} | {url} | erro | - | {erro} |"
+                print(linha, flush=True)
+                linhas.append(linha)
+    resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resumo:
+        with open(resumo, "a", encoding="utf-8") as arq:
+            arq.write("## Teste de acesso às fontes\n\n" + "\n".join(linhas) + "\n")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(prog="python -m coleta", description="Radar de Editais")
+    sub = parser.add_subparsers(dest="comando", required=True)
+
+    rodar = sub.add_parser("rodar", help="coleta as fontes e grava data/*.json")
+    grupo = rodar.add_mutually_exclusive_group(required=True)
+    grupo.add_argument("--fonte", help="id de uma fonte do fontes.yaml")
+    grupo.add_argument("--todas", action="store_true", help="todas as fontes com coletor")
+    grupo.add_argument("--agenda", choices=["auto"], help="A sempre, B 1x/dia, C às segundas")
+    rodar.add_argument("--dados", default=str(PASTA_DADOS), help="pasta dos JSON (padrão: data/)")
+    rodar.set_defaults(func=comando_rodar)
+
+    teste = sub.add_parser("testar-acesso", help="confere se as fontes A respondem")
+    teste.add_argument("--todas-prioridades", action="store_true")
+    teste.set_defaults(func=comando_testar_acesso)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

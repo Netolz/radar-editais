@@ -1,0 +1,1266 @@
+{
+  "atualizado_em": "2026-12-09T20:58:59-03:00",
+  "total": 31,
+  "editais": [
+    {
+      "id": "cnpq-2026-23",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada CNPq/MIR Nº 23/2026 - Programa Lélia Gonzalez de fomento a pesquisas sobre desigualdades étnico-raciais na ciência, na educação e na sociedade brasileiras",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-23-2026/chamada-publica-cnpq-N-23-2026",
+      "orgao": "CNPq",
+      "resumo": "O CNPq torna pública a Chamada CNPq/MIR Nº 23/2026 - Programa Lélia Gonzalez de fomento a pesquisas sobre desigualdades étnico-raciais na ciência, na educação e na sociedade brasileiras, que tem por objeto fomentar a produção científica a respeito dos processos de formação e reprodução das desigualdades étnico-raciais e de suas implicações para a ciência, a educação e a sociedade brasileiras.",
+      "data_abertura": "2026-11-19",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-03-01"
+        }
+      ],
+      "data_encerramento": "2027-03-01",
+      "prazo_texto": "19/11/2026 a 01/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-23-2026/Chamada_Lelia_Gonzalez_23_2026.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "4dec9b5ba652030496099670eb09fefc",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-27",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada CNPq/MCTI/FNDCT - CT-HIDRO Nº 27/2026 – Vulnerabilidades em Eventos Climáticos Extremos",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/chamada-publica-cnpq-N-27-2026",
+      "orgao": "CNPq",
+      "resumo": "O CNPq torna pública a Chamada CNPq nº 27/2026, que tem por objeto apoiar projetos de Pesquisa, Desenvolvimento e Inovação (PD&I) voltados à identificação, caracterização e dimensionamento de vulnerabilidades locais que ampliam os riscos associados a eventos extremos de tempo e clima, e que visem o desenvolvimento de soluções tecnológicas que aumentem a capacidade de redução de tais vulnerabilidades em infraestruturas críticas, sistemas produtivos, ecossistemas e comunidades face a desastres climáticos, promovendo a integração entre a ciência e as políticas públicas municipais.",
+      "data_abertura": "2026-12-04",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-02-01"
+        }
+      ],
+      "data_encerramento": "2027-02-01",
+      "prazo_texto": "04/12/2026 a 01/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/Chamada_27_2026___Vulnerabilidades.pdf"
+        },
+        {
+          "titulo": "ANEXO I - Modelo Estruturado de Proposta",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/ANEXO_I___Modelo_Estruturado_de_Proposta.docx"
+        },
+        {
+          "titulo": "ANEXO II - Termo de Compromisso",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/ANEXO_II___Termo_de_Compromisso.docx"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "ebda9770c519e3e720ecf1634f009d69",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-30",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública CNPq/CAPES Nº 30/2026 – Programa de Mestrado e Doutorado Acadêmico para Inovação – MAI/DAI",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/chamada-publica-cnpq-N-30-2026",
+      "orgao": "CNPq",
+      "resumo": "A edição de 2026 do Programa de Mestrado e Doutorado para Inovação (MAI/DAI), que estimula a realização de pesquisas de mestrado e doutorado em universidades em parceria com empresas, recebe propostas até o dia 11 de dezembro. A chamada é realizada pelo Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq) e conta com a parceria da Coordenação de Aperfeiçoamento de Pessoal de Nível Superior (CAPES).",
+      "data_abertura": "2026-08-19",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2026-12-11"
+        }
+      ],
+      "data_encerramento": "2026-12-11",
+      "prazo_texto": "19/08/2026 a 11/12/2026",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "encerrando",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/chamadapublica30_2026_MAIDAI_2766773.pdf"
+        },
+        {
+          "titulo": "Anexo II: Plano de Trabalho Programa MAI/DAI",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/Anexo_IIChamada30_2026MAIDAI.docx"
+        },
+        {
+          "titulo": "Anexo III: Declaração Institucional do Representante MAI/DAI",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/Anexo_IIIChamada30_2026MAIDAI.docx"
+        },
+        {
+          "titulo": "Anexo IV: Carta de Concordância da Instituição Parceira",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/Anexo_IVChamada30_2026MAIDAI.docx"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-30-2026/FAQ30_2026MAIDAI_2822516ATUALIZADO.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "e671c3ee1f65f8cfcabc494ca973a516",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-31",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública CNPq/Petrobras nº 31/2026 - Projeto InspirAÇÃO",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/chamada-publica-cnpq-N-31-2026",
+      "orgao": "CNPq",
+      "resumo": "O Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq), em parceria institucional com o Centro de Pesquisas, Desenvolvimento e Inovação Leopoldo Américo Miguez de Mello (Cenpes) e com financiamento da Petrobras, convida Instituição Científica, Tecnológica e de Inovação (ICT) e/ou Instituição de Ensino Superior (IES) a apresentarem propostas para a implementação do Projeto InspirAÇÃO com o objetivo de ampliar a participação de jovens mulheres negras em setores estratégicos da indústria de energia para o desenvolvimento econômico.",
+      "data_abertura": "2026-10-26",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-01-15"
+        }
+      ],
+      "data_encerramento": "2027-01-15",
+      "prazo_texto": "26/10/2026 a 15/01/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/chamadapublica31_2026_CNPq_Petrobras_projetoinspirAO_2825317.pdf"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/FAQ_chamada31_2026_2830387.pdf"
+        },
+        {
+          "titulo": "Anexo I - Formulário de Proposta Institucional",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/Anexo_I_chamada_312026_2830333.xls"
+        },
+        {
+          "titulo": "Anexo II - Documento de indicação do Representante Institucional nomeado pelo(a) Pró- Reitor(a) de Extensão ou cargo equivalente da IES/ICT",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/Anexo_II_Chamada31_2026_2828156.docx"
+        },
+        {
+          "titulo": "Anexo III - Lista de Territórios Priorizados",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/Anexo_III___Territorios_Atualizado_2830358._.xls"
+        },
+        {
+          "titulo": "Retificação 01",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/SEI_2862080_Retificao01.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "ccdae7c492c72cacf167e132ebe81fa8",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-32",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública MCTI/CNPq/ANR N° 32/2026",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-32-2026/chamada-publica-cnpq-N-32-2026",
+      "orgao": "CNPq",
+      "resumo": "Chamada Pública entre o Conselho Nacional de Desenvolvimento Científico e Tecnológico - CNPq e a Agência Nacional de Pesquisa - ANR, tendo por objetivo selecionar projetos de pesquisa conjuntos entre grupos brasileiros e franceses, que visem contribuir para o desenvolvimento científico, tecnológico e a inovação do país.",
+      "data_abertura": "2026-09-03",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-03-31"
+        }
+      ],
+      "data_encerramento": "2027-03-31",
+      "prazo_texto": "03/09/2026 a 31/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-32-2026/ChamadaPblicaANR322026_2766435.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "5e5d0572a8bdbd49853bf5987ef0dfb8",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-33",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada CNPq nº 33/2026 - Bolsas de Produtividade do CNPq",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/chamada-publica-cnpq-N-33-2026",
+      "orgao": "CNPq",
+      "resumo": "O CNPq torna pública a Chamada CNPq nº 33/2026, que tem por objeto conceder bolsas nas seguintes modalidades: Produtividade em Desenvolvimento Tecnológico e Extensão Inovadora (DT), Produtividade em Pesquisa (PQ) e Produtividade em Pesquisa Sênior (PQSr).",
+      "data_abertura": "2026-10-07",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-01-07"
+        }
+      ],
+      "data_encerramento": "2027-01-07",
+      "prazo_texto": "07/10/2026 a 07/01/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/Chamada_Produtividade_33_2026.pdf"
+        },
+        {
+          "titulo": "Anexo I - Critérios para avaliação de Bolsas de Produtividade",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/Anexo_I_Criterios_dos_CAs.pdf"
+        },
+        {
+          "titulo": "Anexo I - Critérios para avaliação de Bolsas de Produtividade - versão atualizada em 13/10/2026",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/Anexo_I_versao_13_10_20_26_alterado_o_criterio_do_CA-DT.pdf"
+        },
+        {
+          "titulo": "Anexo I - Critérios para avaliação de Bolsas de Produtividade - versão atualizada em 09/11/2026",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/Criterios_versao_09112026.pdf"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/FAQ_Chamada_33_2026_Bolsas_de_Produtividade_do_CNPq.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "6e77c750845beb34d27c1fe48e31d47a",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-34",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada CNPq Nº 34/2026 - Auxílio à Promoção de Eventos Científicos, Tecnológicos e/ou de Inovação - ARC",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-34-2026/chamada-publica-cnpq-N-34-2026",
+      "orgao": "CNPq",
+      "resumo": "O CNPq torna pública a Chamada CNPq nº 34/2026, que tem por objeto apoiar a realização no Brasil de eventos de grande porte, de abrangência mundial, internacional ou nacional, relacionados a ciência, tecnologia e inovação, tais como encontros, congressos e outros similares que visem contribuir significativamente para o desenvolvimento científico e tecnológico e a inovação do País.",
+      "data_abertura": "2026-10-14",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2026-12-04"
+        }
+      ],
+      "data_encerramento": "2026-12-04",
+      "prazo_texto": "14/10/2026 a 04/12/2026",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "encerrado",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-34-2026/Chamada_ARC_34_2026.pdf"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-34-2026/FAQ_Chamada_ARC_34_2026.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "438b87a1635c2c38523257cc5fc0ed8b",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-36",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública CNPq/MCTI N° 36/2026 - Apoio a cursos de curta duração em biodiversidade, no âmbito do Centro Franco-Brasileiro de Biodiversidade Amazônica (CFBBA)",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-36-2026/chamada-publica-cnpq-N-36-2026",
+      "orgao": "CNPq",
+      "resumo": "A presente Chamada Pública tem por objetivo apoiar a realização de cursos de curta duração na área de biodiversidade, a serem promovidos no âmbito do Centro Franco-Brasileiro de Biodiversidade Amazônica (CFBBA). A iniciativa visa fortalecer as capacidades científica e tecnológica do Brasil e da França, por meio do intercâmbio e da transferência de conhecimentos, do desenvolvimento de projetos conjuntos de pesquisa e da formação e capacitação de recursos humanos em temas de interesse comum aos dois países, considerando suas dimensões ambiental, econômica e social.",
+      "data_abertura": "2026-11-03",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-02-12"
+        }
+      ],
+      "data_encerramento": "2027-02-12",
+      "prazo_texto": "03/11/2026 a 12/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-36-2026/copy_of_chamadapublica362026_CFBBA.pdf"
+        },
+        {
+          "titulo": "Retificação nº 01",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-36-2026/Retificao1Chamada36_2026_CFBBA.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "ca8b13ec4a604a19b6f7fcccaa01bb4e",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-37",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública MCTI/CNPq/CISB/SAAB AB Nº 37/2026 - Cooperação Brasil-Suécia",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-37-2026/chamada-publica-cnpq-N-37-2026",
+      "orgao": "CNPq",
+      "resumo": "A presente chamada objetiva selecionar candidatos para desenvolver parte de suas pesquisas doutorais ou projeto de pós-doutorado na Suécia em áreas definidas consensualmente entre o CNPq, o CISB e a SAAB AB.",
+      "data_abertura": "2026-11-11",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-03-12"
+        }
+      ],
+      "data_encerramento": "2027-03-12",
+      "prazo_texto": "11/11/2026 a 12/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-37-2026/chamadapublica372026_2829991.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "a7d84f680b226240cd7c47e09e878771",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-38",
+      "fonte_id": "cnpq",
+      "titulo": "CHAMADA CNPq N° 38/2026 - CIÊNCIA, TECNOLOGIA E INOVAÇÃO PARA ENFRENTAMENTO AO FEMINICÍDIO E ÀS VIOLÊNCIAS DE GÊNERO CONTRA AS MULHERES NO BRASIL",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-38-2026/chamada-publica-cnpq-N-38-2026",
+      "orgao": "CNPq",
+      "resumo": "O Conselho Nacional de Desenvolvimento Cienơfico e Tecnológico (CNPq) torna pública a presente Chamada, que tem o objetivo de apoiar projetos de pesquisa que visem contribuir para o desenvolvimento cienơfico e tecnológico e para a inovação no País nas temáticas relacionadas à proteção, à prevenção e ao enfrentamento ao feminicídio e às violências de gênero contra as mulheres em toda a sua diversidade.",
+      "data_abertura": "2026-11-26",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-03-02"
+        }
+      ],
+      "data_encerramento": "2027-03-02",
+      "prazo_texto": "26/11/2026 a 02/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-38-2026/Chamada38_2026.pdf"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-38-2026/FAQ_38_2026.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "6f13f37d87cedd0411288a2a0eafbfac",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "cnpq-2026-39",
+      "fonte_id": "cnpq",
+      "titulo": "Chamada Pública CNPq/Embrapii nº 39/2026 - Programa de Mestrado e Doutorado para Inovação (MAI/DAI) CNPq/Embrapii",
+      "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-39-2026/chamada-publica-cnpq-N-39-2026",
+      "orgao": "CNPq",
+      "resumo": "A Chamada objetiva fortalecer a formação de recursos humanos qualificados e fomentar a pesquisa aplicada, o desenvolvimento tecnológico e a inovação em parceria com o setor empresarial.",
+      "data_abertura": "2026-12-02",
+      "etapas": [
+        {
+          "nome": "Inscrições",
+          "data": "2027-02-12"
+        }
+      ],
+      "data_encerramento": "2027-02-12",
+      "prazo_texto": "02/12/2026 a 12/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "nacional"
+      ],
+      "documentos": [
+        {
+          "titulo": "Chamada",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-39-2026/ChamadaPblica39_2026CNPqEmbrapii.pdf"
+        },
+        {
+          "titulo": "Anexo II",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-39-2026/ANEXO_II__Chamada39_2026CNPq_Embrapii_2857730.docx"
+        },
+        {
+          "titulo": "Anexo III",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-39-2026/ANEXO_III_Chamada39_2026CNPQEmbrapii_2857735.docx"
+        },
+        {
+          "titulo": "FAQ",
+          "url": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-39-2026/FAQ.pdf"
+        }
+      ],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "b23af830ca8836a890cee29cf88502e6",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-10273",
+      "fonte_id": "fapesp",
+      "titulo": "UK Research and Innovation (UKRI)",
+      "url": "http://www.fapesp.br/10273",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: conforme Conselhos de Pesquisa do Reino Unido. Modalidades: Auxílio à Pesquisa Regular, Jovem Pesquisador ou Projeto Temático.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Prazo: fluxo contínuo",
+      "prazo_precisao": "indefinido",
+      "fluxo_continuo": true,
+      "status": "fluxo contínuo",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "d4782540fbc84ff8743adacbd63c8ad9",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-11999",
+      "fonte_id": "fapesp",
+      "titulo": "FAPESP-BBSRC Pump-Priming Award (FAPPA)",
+      "url": "http://www.fapesp.br/11999",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: Temas científicos das ciências biológicas e biotecnologia, mas propostas nos temas segurança alimentar, bioenergia ou biotecnologia industrial terão prioridade.. Modalidade: Auxílio à Pesquisa Regular.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Submissão de propostas: fluxo contínuo",
+      "prazo_precisao": "indefinido",
+      "fluxo_continuo": true,
+      "status": "fluxo contínuo",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "009711b19d9a5ac960903fc1ffd113f6",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-16466",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada FAPESP/Confap/Horizon Europe",
+      "url": "https://fapesp.br/16466",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: todas as áreas do conhecimento. Modalidade: Auxílios à Pesquisa Regular, Temático e Jovem Pesquisador.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Submissão de propostas: fluxo contínuo",
+      "prazo_precisao": "indefinido",
+      "fluxo_continuo": true,
+      "status": "fluxo contínuo",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "4dac5c9032a6640b3dba4e88cab50990",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-17293",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada FAPESP - National Science Foundation, Diretoria de Geociências",
+      "url": "https://fapesp.br/17293",
+      "orgao": "FAPESP",
+      "resumo": "Área: Geociências. Modalidade: Auxílio à Pesquisa - Regular e Temático.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Submissão de propostas: fluxo contínuo",
+      "prazo_precisao": "indefinido",
+      "fluxo_continuo": true,
+      "status": "fluxo contínuo",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "36c23b346511d5bcd7e8990dfb292ea3",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18238",
+      "fonte_id": "fapesp",
+      "titulo": "Edital do Programa FICA-SP (Fixação e Incentivo à Carreira Acadêmica em São Paulo)",
+      "url": "https://fapesp.br/18238",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: todas. Modalidade: Auxílio à Pesquisa Projeto Geração.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas (Ciclo 2)",
+          "data": "2027-02-26"
+        }
+      ],
+      "data_encerramento": "2027-02-26",
+      "prazo_texto": "Datas-limite para submissão de proposta: 26/02/2027 (Ciclo 2)",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "0096d3395772f966bf5bdc8bd4f43329",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18256",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada Conjunta de Propostas FAPESP / CONFAP / RAMP (Raw Materials Partnership for the Green and Digital Transition)",
+      "url": "https://fapesp.br/18256",
+      "orgao": "FAPESP",
+      "resumo": "Área: consultar a chamada. Modalidade: Auxílio à Pesquisa - Regular.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2027-02-15"
+        }
+      ],
+      "data_encerramento": "2027-02-15",
+      "prazo_texto": "Prazo para submissão de propostas completas: 15/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "6e895b8fab00bb83a3cb147476a97e8b",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18349",
+      "fonte_id": "fapesp",
+      "titulo": "PIPE Jornada Tecnológica Indústria do Futuro – Fase 1",
+      "url": "https://fapesp.br/18349",
+      "orgao": "FAPESP",
+      "resumo": "Área: inovação. Programa: PIPE.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2026-12-09"
+        }
+      ],
+      "data_encerramento": "2026-12-09",
+      "prazo_texto": "Data-limite para apresentação da proposta completa para propostas enquadradas: 09/12/2026",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "encerrando",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "a40f130f6e6eab12c8ac347e1f051a28",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18365",
+      "fonte_id": "fapesp",
+      "titulo": "UNESCO-TWAS/FAPESP para Bolsas de Pós-Doutorado a Pesquisadores de Países em Desenvolvimento",
+      "url": "https://fapesp.br/18365",
+      "orgao": "FAPESP",
+      "resumo": "Área: todas. Modalidade: Bolsa de Pós-doutorado.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2027-04-01"
+        }
+      ],
+      "data_encerramento": "2027-04-01",
+      "prazo_texto": "Prazo de submissão da proposta completa: 01/04/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "13795799611f1beaabec3703beafef4b",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18378",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas para o Programa \"Generic Call for Proposals 2027\"",
+      "url": "https://fapesp.br/18378",
+      "orgao": "FAPESP",
+      "resumo": "Área: Consulte a chamada. Modalidade: Auxílio à Pesquisa – Regular e Auxílio à Pesquisa – Temático.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Data-limite para submissão da proposta completa: fim de março de 2027",
+      "prazo_precisao": "mes",
+      "fluxo_continuo": false,
+      "status": "sem prazo informado",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "f75b58b702239cea01346109be9ae80c",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18407",
+      "fonte_id": "fapesp",
+      "titulo": "SPRINT 2026",
+      "url": "https://fapesp.br/18407",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: todas. Modalidade: mobilidade de pesquisadores.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas (Edição 2)",
+          "data": "2027-02-22"
+        }
+      ],
+      "data_encerramento": "2027-02-22",
+      "prazo_texto": "Data-limite para submissão de propostas: 22/02/2027 (Edição 2)",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "9d2dd859d5189fe20d507e6b52bc1a85",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18416",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas Bolsa Estágio de Pesquisa no Exterior (BEPE) Iniciação Científica",
+      "url": "https://fapesp.br/18416",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: todas. Modalidade: BEPE.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas",
+          "data": "2026-12-11"
+        }
+      ],
+      "data_encerramento": "2026-12-11",
+      "prazo_texto": "Data-limite para submissão de proposta: 11/12/2026",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "encerrando",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "b0785add6ce602c2e3d6bffc48ac0041",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18417",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas Bolsa Estágio de Pesquisa no Exterior (BEPE) Mestrado",
+      "url": "https://fapesp.br/18417",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: todas. Modalidade: BEPE.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas",
+          "data": "2026-12-11"
+        }
+      ],
+      "data_encerramento": "2026-12-11",
+      "prazo_texto": "Data-limite para submissão de proposta: 11/12/2026",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "encerrando",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "9b836c9bd43e5f5c7df8b68161616b8b",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18434",
+      "fonte_id": "fapesp",
+      "titulo": "PIPE Jornada Tecnológica Tecnologias Educacionais – Fase 1",
+      "url": "https://fapesp.br/18434",
+      "orgao": "FAPESP",
+      "resumo": "Área: inovação. Modalidade: PIPE - Fase 1.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2027-01-13"
+        }
+      ],
+      "data_encerramento": "2027-01-13",
+      "prazo_texto": "Prazo para apresentação da proposta completa para propostas enquadradas: 13/01/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "db3dfe6b2ef26d7cf4e538ece5f08850",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18444",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada Pesquisa e Desenvolvimento de Plataformas Digitais Baseadas em Software Livre e Protocolos Abertos",
+      "url": "https://fapesp.br/18444",
+      "orgao": "FAPESP",
+      "resumo": "Área: computação. Modalidade: Auxílio à Pesquisa - Regular e Auxílio à Pesquisa - Temático.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2027-02-22"
+        }
+      ],
+      "data_encerramento": "2027-02-22",
+      "prazo_texto": "Prazo para submissão de propostas completas: 22/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "d54e8a9eb2be686676f6b9201a4d674d",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18455",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas FAPESP e Instituto Pasteur de Montevideo 2026",
+      "url": "https://fapesp.br/18455",
+      "orgao": "FAPESP",
+      "resumo": "Área: Biomedicina. Modalidade: Auxílio à Pesquisa Jovem Pesquisador.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas",
+          "data": "2027-03-04"
+        }
+      ],
+      "data_encerramento": "2027-03-04",
+      "prazo_texto": "Data-limite para submissão de proposta: 04/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "146ab4821f8b877c9fc3368c69570ba6",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18456",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Programa BIOTA-FAPESP – Biota Síntese e Transformação",
+      "url": "https://fapesp.br/18456",
+      "orgao": "FAPESP",
+      "resumo": "Área: interdisciplinaridade entre Ciências Naturais e Sociais. Modalidade: Auxílio à Pesquisa - Regular.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Proposta completa",
+          "data": "2027-02-22"
+        }
+      ],
+      "data_encerramento": "2027-02-22",
+      "prazo_texto": "Data-limite para submissão da proposta completa: 22/02/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "15d1eeb6d38effafdca292009288ff04",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18498",
+      "fonte_id": "fapesp",
+      "titulo": "Edital Comunicar Ciência – 2026",
+      "url": "https://fapesp.br/18498",
+      "orgao": "FAPESP",
+      "resumo": "Área: divulgação científica. Modalidade: Bolsa de Jornalismo Científico nível 1 (JC-I).",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas",
+          "data": "2027-01-06"
+        }
+      ],
+      "data_encerramento": "2027-01-06",
+      "prazo_texto": "Prazo para submissão de propostas: 06/01/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "1ebafb729f8632f352d7ce776ffeb885",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18515",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas para o Programa PIPE Jornada Tecnológica 2ª Rodada (2026) – Fase 1",
+      "url": "https://fapesp.br/18515",
+      "orgao": "FAPESP",
+      "resumo": "Área: inovação. Modalidade: PIPE - Fase 1.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Pré-proposta",
+          "data": "2027-01-26"
+        },
+        {
+          "nome": "Proposta completa",
+          "data": "2027-03-29"
+        }
+      ],
+      "data_encerramento": "2027-01-26",
+      "prazo_texto": "Data limite para submissão da pré-proposta: 26/01/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "cf7789e4673fac0007a1bcb5da3b93f1",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-18531",
+      "fonte_id": "fapesp",
+      "titulo": "Chamada de Propostas FAPESP - CERN 2026",
+      "url": "https://fapesp.br/18531",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: Física, instrumentação científica, ciência de dados, computação. Modalidade: Auxílio à Pesquisa - Temático e Auxílio à Pesquisa Jovem Pesquisador - Fase 1.",
+      "data_abertura": null,
+      "etapas": [
+        {
+          "nome": "Submissão de propostas",
+          "data": "2027-03-30"
+        }
+      ],
+      "data_encerramento": "2027-03-30",
+      "prazo_texto": "Data-limite de submissão: 30/03/2027",
+      "prazo_precisao": "dia",
+      "fluxo_continuo": false,
+      "status": "aberto",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "864b0e303021b78719496a18f42085ee",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    },
+    {
+      "id": "fapesp-acordos-dfg",
+      "fonte_id": "fapesp",
+      "titulo": "DFG",
+      "url": "https://fapesp.br/acordos-dfg",
+      "orgao": "FAPESP",
+      "resumo": "Áreas: Todas as áreas do conhecimento. Modalidades: Auxílio à Pesquisa Regular e Projeto Temático.",
+      "data_abertura": null,
+      "etapas": [],
+      "data_encerramento": null,
+      "prazo_texto": "Prazo: fluxo contínuo",
+      "prazo_precisao": "indefinido",
+      "fluxo_continuo": true,
+      "status": "fluxo contínuo",
+      "valor_total": null,
+      "valor_por_projeto": null,
+      "tipo_apoio": [],
+      "publico_alvo": [],
+      "temas": [
+        "cti"
+      ],
+      "abrangencia": [
+        "SP"
+      ],
+      "documentos": [],
+      "coletado_em": "2026-12-09T20:58:59-03:00",
+      "atualizado_em": "2026-12-09T20:58:59-03:00",
+      "visto_pela_ultima_vez": "2026-12-09T20:58:59-03:00",
+      "hash_conteudo": "22b440ccc27895ff27f37e3eb3baf7e6",
+      "extraido_por": "regra",
+      "coletas_ausente": 0
+    }
+  ]
+}

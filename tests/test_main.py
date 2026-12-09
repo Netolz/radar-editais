@@ -1,0 +1,66 @@
+import json
+from datetime import date, timedelta
+
+from coleta.__main__ import executar
+from coleta.modelos import Etapa
+from coleta.normalizar import criar_edital
+from coleta.rede import Rede
+
+
+def edital(fonte, agora, n):
+    return criar_edital(
+        fonte=fonte,
+        agora=agora,
+        id=f"{fonte.id}-2026-{n}",
+        titulo=f"Chamada nº {n}/2026",
+        url=f"https://exemplo.gov.br/{fonte.id}/{n}",
+        etapas=[Etapa(nome="Inscrições", data=date(2027, 1, n))],
+    )
+
+
+def test_uma_fonte_com_erro_nao_derruba_as_outras(tmp_path, fontes, agora):
+    def quebra(fonte, rede, agora):
+        raise RuntimeError("layout mudou")
+
+    def funciona(fonte, rede, agora):
+        return [edital(fonte, agora, 1), edital(fonte, agora, 2)]
+
+    relatorio = executar(
+        [fontes["cnpq"], fontes["fapesp"]], Rede(), tmp_path, agora, {"cnpq": quebra, "fapesp": funciona}
+    )
+    assert [r.ok for r in relatorio.resultados] == [False, True]
+
+    dados = json.loads((tmp_path / "editais.json").read_text(encoding="utf-8"))
+    assert dados["total"] == 2
+    assert {e["fonte_id"] for e in dados["editais"]} == {"fapesp"}
+
+    saude = json.loads((tmp_path / "saude_fontes.json").read_text(encoding="utf-8"))["fontes"]
+    assert saude["cnpq"]["situacao"] == "falha"
+    assert "layout mudou" in saude["cnpq"]["mensagem"]
+    assert saude["cnpq"]["falhas_seguidas"] == 1
+    assert saude["fapesp"]["situacao"] == "ok"
+    assert saude["fapesp"]["itens"] == 2
+
+
+def test_zero_itens_numa_fonte_que_trazia_itens_dispara_alarme(tmp_path, fontes, agora):
+    f = fontes["cnpq"]
+    executar([f], Rede(), tmp_path, agora, {"cnpq": lambda *_: [edital(f, agora, 1)]})
+    depois = agora + timedelta(hours=12)
+    relatorio = executar([f], Rede(), tmp_path, depois, {"cnpq": lambda *_: []})
+
+    assert relatorio.resultados[0].situacao == "zerada"
+    saude = json.loads((tmp_path / "saude_fontes.json").read_text(encoding="utf-8"))["fontes"]["cnpq"]
+    assert saude["zeradas_seguidas"] == 1
+    # coleta zerada não conta como ausência: o edital continua normal
+    dados = json.loads((tmp_path / "editais.json").read_text(encoding="utf-8"))
+    assert dados["editais"][0]["coletas_ausente"] == 0
+
+
+def test_json_gravado_e_valido_e_releitura_mantem_coletado_em(tmp_path, fontes, agora):
+    f = fontes["cnpq"]
+    executar([f], Rede(), tmp_path, agora, {"cnpq": lambda fonte, rede, ag: [edital(f, ag, 1)]})
+    depois = agora + timedelta(days=1)
+    executar([f], Rede(), tmp_path, depois, {"cnpq": lambda fonte, rede, ag: [edital(f, ag, 1)]})
+    e = json.loads((tmp_path / "editais.json").read_text(encoding="utf-8"))["editais"][0]
+    assert e["coletado_em"] == agora.isoformat()
+    assert e["visto_pela_ultima_vez"] == depois.isoformat()
