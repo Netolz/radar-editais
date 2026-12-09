@@ -1,0 +1,154 @@
+from datetime import date
+
+import httpx
+import pytest
+
+from conftest import ler_fixture
+from coleta.coletores import cnpq, fapesp
+from coleta.coletores.base import MarcadorAusente
+from coleta.rede import Rede
+
+CNPQ_URL = "https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao"
+FAPESP_URL = "https://fapesp.br/chamadas"
+FAPESP_18515 = "https://fapesp.br/18515"
+FAPESP_18515_FINAL = "https://fapesp.br/18515/chamada-de-propostas-para-o-programa-pipe-jornada-tecnologica-2a-rodada-2026-fase-1"
+
+
+def rede_falsa(paginas: dict[str, str], pedidos: list[str] | None = None) -> Rede:
+    """Rede que responde com as fixtures, sem sair do computador."""
+
+    def responder(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if pedidos is not None:
+            pedidos.append(url)
+        if url in paginas:
+            return httpx.Response(200, text=paginas[url])
+        return httpx.Response(404, text="não encontrado")
+
+    return Rede(transporte=httpx.MockTransport(responder), dormir=lambda _s: None, respeitar_robots=False)
+
+
+# ------------------------------------------------------------ CNPq
+
+
+@pytest.fixture
+def editais_cnpq(fontes, agora):
+    rede = rede_falsa({CNPQ_URL: ler_fixture("cnpq_abertas_2026-12-09.html")})
+    return {e.id: e for e in cnpq.coletar(fontes["cnpq"], rede, agora)}
+
+
+def test_cnpq_traz_as_11_chamadas_sem_duplicadas(editais_cnpq):
+    assert len(editais_cnpq) == 11
+    assert len({e.url for e in editais_cnpq.values()}) == 11
+
+
+def test_cnpq_campos_de_uma_chamada(editais_cnpq):
+    e = editais_cnpq["cnpq-2026-31"]
+    assert e.titulo == "Chamada Pública CNPq/Petrobras nº 31/2026 - Projeto InspirAÇÃO"
+    assert e.url.endswith("/chamada-no-31-2026/chamada-publica-cnpq-N-31-2026")
+    assert e.data_abertura == date(2026, 10, 26)
+    assert e.data_encerramento == date(2027, 1, 15)
+    assert e.prazo_precisao == "dia"
+    assert e.status == "aberto"
+    assert e.orgao == "CNPq"
+    assert e.abrangencia == ["nacional"]
+    assert e.resumo.startswith("O Conselho Nacional de Desenvolvimento")
+    assert "Retificação 01" in [d.titulo for d in e.documentos]
+
+
+def test_cnpq_status_vem_das_datas_e_nao_da_pagina(editais_cnpq):
+    # está em "Abertas para Submissão", mas as inscrições terminaram em 04/12/2026
+    assert editais_cnpq["cnpq-2026-34"].status == "encerrado"
+    assert editais_cnpq["cnpq-2026-30"].status == "encerrando"  # termina em 11/12/2026
+
+
+def test_cnpq_nao_segue_o_proximo_que_leva_para_outra_secao(fontes, agora):
+    pedidos: list[str] = []
+    rede = rede_falsa({CNPQ_URL: ler_fixture("cnpq_abertas_2026-12-09.html")}, pedidos)
+    cnpq.coletar(fontes["cnpq"], rede, agora)
+    assert pedidos == [CNPQ_URL]
+
+
+def test_cnpq_sem_marcador_e_falha(fontes, agora):
+    rede = rede_falsa({CNPQ_URL: "<html><body><h1>Acesso negado</h1></body></html>"})
+    with pytest.raises(MarcadorAusente):
+        cnpq.coletar(fontes["cnpq"], rede, agora)
+
+
+def test_cnpq_marcador_com_zero_itens_e_lista_vazia(fontes, agora):
+    html = "<html><body><h1>Abertas para Submissão</h1><p>Nenhuma chamada.</p></body></html>"
+    assert cnpq.coletar(fontes["cnpq"], rede_falsa({CNPQ_URL: html}), agora) == []
+
+
+# ------------------------------------------------------------ FAPESP
+
+
+@pytest.fixture
+def paginas_fapesp():
+    return {
+        FAPESP_URL: ler_fixture("fapesp_chamadas_2026-12-09.html"),
+        FAPESP_18515: f"<meta http-equiv=\"refresh\" content=\"0; URL='{FAPESP_18515_FINAL}'\"/>",
+        FAPESP_18515_FINAL: ler_fixture("fapesp_chamada_18515_2026-12-09.html"),
+    }
+
+
+@pytest.fixture
+def editais_fapesp(fontes, agora, paginas_fapesp):
+    return {e.id: e for e in fapesp.coletar(fontes["fapesp"], rede_falsa(paginas_fapesp), agora)}
+
+
+def test_fapesp_traz_as_20_abertas_sem_duplicadas(editais_fapesp):
+    assert len(editais_fapesp) == 20
+    assert len({e.url for e in editais_fapesp.values()}) == 20
+
+
+def test_fapesp_le_so_a_secao_de_abertas(editais_fapesp):
+    # "Chamadas passadas" lista páginas de anos anteriores (fapesp.br/2185 etc.)
+    assert "fapesp-2185" not in editais_fapesp
+
+
+def test_fapesp_etapas_pre_proposta_e_proposta_completa(editais_fapesp):
+    e = editais_fapesp["fapesp-18515"]
+    assert [(x.nome, x.data) for x in e.etapas] == [
+        ("Pré-proposta", date(2027, 1, 26)),
+        ("Proposta completa", date(2027, 3, 29)),
+    ]
+    assert e.data_encerramento == date(2027, 1, 26)  # a próxima etapa
+
+
+def test_fapesp_sem_pagina_da_chamada_fica_so_a_pre_proposta(fontes, agora, paginas_fapesp):
+    del paginas_fapesp[FAPESP_18515_FINAL]
+    editais = {e.id: e for e in fapesp.coletar(fontes["fapesp"], rede_falsa(paginas_fapesp), agora)}
+    assert [x.nome for x in editais["fapesp-18515"].etapas] == ["Pré-proposta"]
+
+
+def test_fapesp_prazo_vago_nao_vira_dia(editais_fapesp):
+    e = editais_fapesp["fapesp-18378"]
+    assert e.data_encerramento is None
+    assert e.prazo_precisao == "mes"
+    assert e.status == "sem prazo informado"
+    assert "fim de março de 2027" in e.prazo_texto
+
+
+def test_fapesp_fluxo_continuo(editais_fapesp):
+    continuos = [e for e in editais_fapesp.values() if e.fluxo_continuo]
+    assert len(continuos) == 5
+    assert all(e.status == "fluxo contínuo" for e in continuos)
+    assert "fapesp-acordos-dfg" in editais_fapesp
+
+
+def test_fapesp_campos(editais_fapesp):
+    e = editais_fapesp["fapesp-18407"]
+    assert e.titulo == "SPRINT 2026"
+    assert e.etapas[0].nome == "Submissão de propostas (Edição 2)"
+    assert e.data_encerramento == date(2027, 2, 22)
+    assert e.abrangencia == ["SP"]
+    assert e.resumo == "Áreas: todas. Modalidade: mobilidade de pesquisadores."
+    # URL antiga com www e http vira o mesmo id
+    assert editais_fapesp["fapesp-11999"].url == "http://www.fapesp.br/11999"
+
+
+def test_fapesp_marcador_so_em_comentario_e_falha(fontes, agora):
+    html = "<html><body><!-- Chamadas Abertas (Todas) --><h1>Chamadas</h1></body></html>"
+    with pytest.raises(MarcadorAusente):
+        fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: html}), agora)

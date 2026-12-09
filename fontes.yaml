@@ -26,7 +26,7 @@
   urls:
     - https://fapesp.br/chamadas
   url_institucional: https://fapesp.br
-  marcador: "Chamadas Abertas"
+  marcador: "Chamadas Abertas (Todas)"
   abrangencia_padrao: SP
   temas_padrao: [cti]
   fase: 1
