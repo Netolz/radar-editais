@@ -1,0 +1,76 @@
+# Cadastro das fontes do Radar de Editais.
+#
+# Esta é a semente com as fontes prioridade A testadas em 04/12/2026.
+# As 179 fontes da planilha (data/fontes_planilha.csv) entram na fase 4a.
+# "A_DEFINIR" = o Claude Code abre a página e preenche na fase em que a fonte
+# for implementada. Campos explicados em docs/PLANO.md, seção "Modelo de dados".
+
+- id: cnpq
+  nome: CNPq
+  grupo: federal
+  prioridade: A
+  tipo: sob_medida
+  urls:
+    - https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao
+  url_institucional: https://www.gov.br/cnpq
+  marcador: "Abertas para Submissão"
+  abrangencia_padrao: nacional
+  temas_padrao: [cti]
+  fase: 1
+
+- id: fapesp
+  nome: FAPESP
+  grupo: estadual-SP
+  prioridade: A
+  tipo: sob_medida
+  urls:
+    - https://fapesp.br/chamadas
+  url_institucional: https://fapesp.br
+  marcador: "Chamadas Abertas"
+  abrangencia_padrao: SP
+  temas_padrao: [cti]
+  fase: 1
+
+- id: transferegov
+  nome: Transferegov (programas federais)
+  grupo: federal
+  prioridade: A
+  tipo: api
+  urls:
+    - https://www.gov.br/transferegov/pt-br/ferramentas-gestao/dados-abertos/download-dados
+  url_institucional: https://www.gov.br/transferegov
+  marcador: A_DEFINIR   # para dados abertos: conferir a data de atualização do arquivo
+  abrangencia_padrao: nacional
+  temas_padrao: []
+  fase: 2
+
+- id: finep
+  nome: FINEP
+  grupo: federal
+  prioridade: A
+  tipo: sob_medida
+  urls:
+    - http://www.finep.gov.br/oportunidades
+  url_institucional: http://www.finep.gov.br
+  marcador: A_DEFINIR   # a lista de chamadas provavelmente é carregada por JavaScript
+  abrangencia_padrao: nacional
+  temas_padrao: [cti]
+  fase: 2
+
+- id: bndes
+  nome: BNDES
+  grupo: federal
+  prioridade: A
+  tipo: sob_medida
+  urls:
+    - https://www.bndes.gov.br/chamadadeinovacao
+    - https://www.bndes.gov.br/wps/portal/site/home/mercado-de-capitais/fundos-de-investimentos/chamadas-publicas-para-selecao-de-fundos
+    - https://www.bndes.gov.br/fundosocioambiental
+    - https://www.bndes.gov.br/wps/portal/site/home/onde-atuamos/social/bndes-periferias
+  url_institucional: https://www.bndes.gov.br
+  marcador: A_DEFINIR   # um por página; "Chamadas em andamento" aparece nas duas primeiras
+  abrangencia_padrao: nacional
+  temas_padrao: []
+  fase: 2
+
+# Embrapii também é prioridade A na fase 2: a URL de editais vem da planilha.

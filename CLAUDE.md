@@ -1,0 +1,102 @@
+# Radar de Editais
+
+Site público que reúne editais de fomento do Brasil (FINEP, BNDES, FAPESP, CNPq,
+Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
+
+## Antes de começar
+- O plano completo está em docs/PLANO.md. Execute só a fase pedida; não adiante fases.
+- Para avançar, o usuário digita /proxima-fase (.claude/skills/proxima-fase).
+  Uma fase por sessão; pare nos pontos que precisam do usuário.
+- Primeira vez (o usuário escreve "prepare o projeto"), nesta ordem:
+  1. Se existir config-claude/ e não existir .claude/, renomeie config-claude/
+     para .claude/.
+  2. Confira git, python (ou py), node e gh. Se faltar algum, instale com
+     winget install --id <id> --exact --source winget
+     --accept-package-agreements --accept-source-agreements (Node:
+     OpenJS.NodeJS.LTS) e avise o usuário para clicar em "Sim" na janela do
+     Windows, que pode aparecer só piscando na barra de tarefas.
+  3. Se gh auth status disser que não há login, rode
+     gh auth login --hostname github.com --git-protocol https --web
+     e explique em passos simples: copiar o código de 8 caracteres, abrir
+     https://github.com/login/device, colar o código e clicar em Authorize
+     (sem conta: criar em https://github.com/signup). Depois rode
+     gh auth setup-git. Nunca peça senha ou token no chat.
+  4. Peça ao usuário para abrir uma sessão nova, para os comandos
+     /proxima-fase e /red-test aparecerem.
+- Nomes no código em português sem acento (data_encerramento). Comentários,
+  mensagens e commits em português.
+- Adapte os comandos ao sistema operacional da máquina (Windows, macOS ou Linux).
+
+## Estrutura
+- coleta/                 pacote Python
+  - modelos.py            Edital e Fonte (pydantic)
+  - normalizar.py         datas BR, etapas, status, duplicadas, classificação
+  - portao.py             portão de qualidade antes do commit
+  - alertas.py            Telegram, com registro em data/alertas_enviados.json
+  - coletores/            um arquivo por fonte (cnpq.py, fapesp.py, finep.py...)
+  - coletores/genericos/  govbr.py, rss.py, html_lista.py, ia.py
+  - __main__.py           python -m coleta rodar --fonte X | --todas | --agenda auto
+- data/editais.json, data/saude_fontes.json, data/alertas_enviados.json
+                          saída versionada; nunca editar à mão
+- fontes.yaml             cadastro das fontes (com marcador e abrangencia_padrao)
+- site/                   Astro; lê ../data/*.json no build
+- tests/                  pytest; tests/fixtures/ guarda HTML real das fontes
+- docs/                   PLANO.md, red-tests.md e fontes/ (notas e gabaritos)
+- .claude/                settings.json (regras de bloqueio) e skills/
+                          (proxima-fase, red-test)
+- .github/workflows/      radar.yml (coleta e publicação; testes quando há código novo)
+                          e teste-acesso.yml (disparo manual)
+
+## Comandos
+- pip install -e ".[dev]"
+- pytest
+- python -m coleta rodar --todas
+- no diretório site/: npm install e npm run dev
+
+## Regras
+1. Todo coletor devolve list[Edital] validada; só o __main__ grava o JSON.
+2. Uma fonte com erro nunca derruba as outras: capture, registre em
+   saude_fontes.json e siga. Cada fonte tem um marcador: sem ele na página, a
+   coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme.
+3. Coletor novo vem com fixture HTML e teste. Testes nunca acessam a internet.
+4. Educação com os sites: User-Agent com e-mail de contato, no máximo 1
+   requisição por segundo por domínio, timeout de 30 s, 3 tentativas com espera
+   crescente, respeitar robots.txt.
+5. Datas no fuso America/Sao_Paulo. Status é calculado em normalizar.py e
+   recalculado no navegador; nunca copiado da fonte.
+6. Nada de inventar: prazo que não vira data exata fica em prazo_texto, com
+   prazo_precisao, e status "sem prazo informado". Chamada com etapas usa a
+   próxima etapa como data_encerramento; depois da última, fica a data dela.
+   Abrangência: do edital, senão abrangencia_padrao da fonte.
+7. id vem do código da fonte ou da URL canônica; título só em último caso.
+   Nunca apagar edital: ausente por 4 coletas bem-sucedidas -> "retirado da
+   fonte". Coleta que falhou não conta.
+8. Um único workflow coleta e publica. Commit feito com GITHUB_TOKEN não dispara
+   outro workflow, então não crie deploy.yml separado. concurrency com
+   cancel-in-progress: false. Portão de qualidade antes do commit: queda de mais
+   de 40% nos abertos ou campo obrigatório vazio em massa -> manter os dados
+   anteriores e abrir issue.
+9. Git local: sempre git pull --rebase antes do push e nunca git push --force;
+   o robô grava dados no main duas vezes por dia, e os dados ficam no main.
+10. Astro com site e base para usuario.github.io/radar-editais/; todo link e
+    asset montado a partir da base. Página gerada para todo edital; só a lista
+    e a busca usam a janela de 60 dias. A prévia (Open Graph) mostra o prazo,
+    nunca o status.
+11. Alertas: primeira coleta de cada fonte é silenciosa; no máximo 10 mensagens
+    por execução e o resto num resumo; pausa de 3 s e respeito ao retry_after;
+    mais da metade dos itens novos de uma vez = mudança estrutural, sem alerta
+    e com issue. Consultar data/alertas_enviados.json antes de qualquer envio.
+12. IA só em coletores/genericos/ia.py e no resumo. Hash do texto principal,
+    nunca da página inteira. Saída validada pelo pydantic; respeitar
+    LIMITE_GASTO_IA_MENSAL (no teto, C para antes de B). Datas das fontes A
+    sempre por regra, nunca por IA.
+13. Segredos (TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY) só em GitHub Secrets ou
+    .env; .env fica no .gitignore.
+14. Antes de dizer que terminou: rodar pytest e uma coleta real da fonte
+    alterada, e mostrar quantos editais vieram. Commits pequenos.
+
+## Estado atual
+- Fase concluída: 0 (preparação, 09/12/2026). Próxima: 1 (fundação)
+- E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
+- Fontes funcionando: nenhuma
+- Pendências: —
