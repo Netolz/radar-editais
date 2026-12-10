@@ -96,8 +96,10 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
     alterada, e mostrar quantos editais vieram. Commits pequenos.
 
 ## Estado atual
-- Fase em andamento: 1 (fundação). Código, testes, coleta real, teste de acesso
-  e site local prontos em 09/12/2026; falta só a conferência manual das datas.
+- Fase concluída: 1 (fundação, 09/12/2026). Próxima: 2 (fontes prioritárias)
+- Datas conferidas pelo usuário contra o site oficial em 5 editais (CNPq 31 e
+  34/2026; FAPESP 18515 com pré-proposta, 18378 com prazo vago, 18407): todas
+  batem.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
   Actions; o site só é publicado na fase 3)
@@ -105,8 +107,6 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 - Teste de acesso pelo GitHub Actions (09/12/2026): as 8 URLs das fontes A
   respondem 200 com a página certa; nenhuma bloqueada, sem alternativa a decidir.
 - Pendências:
-  - Usuário conferir as datas de 5 editais contra o site oficial (lista na
-    mensagem final da sessão da fase 1). Só depois a fase 1 vira concluída.
   - Fase 2: definir os marcadores de transferegov, finep e bndes. A URL de
     seleção de fundos do BNDES hoje abre "Modalidades e Critérios de Seleção de
     Fundos de Investimentos": conferir se ainda é a página das chamadas.
