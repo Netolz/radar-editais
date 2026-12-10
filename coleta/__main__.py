@@ -23,9 +23,9 @@ from pathlib import Path
 import yaml
 
 from coleta.coletores import COLETORES, Coletor
-from coleta.coletores.base import tem_marcador
+from coleta.coletores.base import ler_html, tem_marcador
 from coleta.modelos import Edital, Fonte
-from coleta.normalizar import FUSO, agora_sp, mesclar, remover_duplicadas
+from coleta.normalizar import FUSO, agora_sp, limpar_espacos, mesclar, remover_duplicadas
 from coleta.rede import ErroRede, Rede
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -228,12 +228,19 @@ def comando_rodar(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------- teste de acesso
 
 
+def _titulo_pagina(html: str) -> str:
+    """Título da página que voltou: ajuda a ver página de bloqueio com código 200."""
+    no = ler_html(html).css_first("title")
+    titulo = limpar_espacos(no.text()) if no else ""
+    return (titulo[:80] or "(sem título)").replace("|", "/")
+
+
 def comando_testar_acesso(args: argparse.Namespace) -> int:
     """Baixa a URL de cada fonte A e mostra código HTTP, tempo e marcador."""
     fontes = [f for f in carregar_fontes() if args.todas_prioridades or f.prioridade == "A"]
     linhas = [
-        "| Fonte | URL | HTTP | Tempo | Marcador |",
-        "| --- | --- | --- | --- | --- |",
+        "| Fonte | URL | HTTP | Tempo | Marcador | Título da página |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     with Rede() as rede:
         for fonte in fontes:
@@ -244,9 +251,10 @@ def comando_testar_acesso(args: argparse.Namespace) -> int:
                         marcador = "a definir"
                     else:
                         marcador = "presente" if tem_marcador(resp.texto, fonte.marcador) else "AUSENTE"
-                    linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.2f} s | {marcador} |"
+                    titulo = _titulo_pagina(resp.texto)
+                    linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.2f} s | {marcador} | {titulo} |"
                 except ErroRede as erro:
-                    linha = f"| {fonte.id} | {url} | erro | - | {erro} |"
+                    linha = f"| {fonte.id} | {url} | erro | - | {erro} | - |"
                 print(linha, flush=True)
                 linhas.append(linha)
     resumo = os.environ.get("GITHUB_STEP_SUMMARY")
