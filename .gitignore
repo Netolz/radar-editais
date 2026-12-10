@@ -2,6 +2,9 @@
 .env
 .env.*
 
+# arquivo temporário da gravação dos JSON (coleta interrompida)
+*.tmp
+
 # Python
 __pycache__/
 *.pyc

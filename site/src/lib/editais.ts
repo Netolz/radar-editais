@@ -1,5 +1,5 @@
 // Lê ../data/editais.json (gravado pelo robô de coleta) no momento do build.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { calcularStatus, hojeSaoPaulo, type DadosStatus } from "./status";
@@ -45,8 +45,21 @@ interface Arquivo {
 
 const JANELA_DIAS = 60;
 
+// O build pode rodar de dentro de site/ (npm run build) ou da raiz do
+// repositório (npx astro build --root site); RADAR_DADOS força outro arquivo.
 export function lerArquivo(): Arquivo {
-  const caminho = resolve(process.cwd(), "..", "data", "editais.json");
+  const candidatos = [
+    process.env.RADAR_DADOS,
+    resolve(process.cwd(), "..", "data", "editais.json"),
+    resolve(process.cwd(), "data", "editais.json"),
+  ].filter((c): c is string => Boolean(c));
+  const caminho = candidatos.find((c) => existsSync(c));
+  if (!caminho) {
+    throw new Error(
+      `data/editais.json não encontrado (procurei em: ${candidatos.join(", ")}). ` +
+        "Rode a coleta antes: python -m coleta rodar --todas",
+    );
+  }
   return JSON.parse(readFileSync(caminho, "utf-8")) as Arquivo;
 }
 
@@ -72,7 +85,11 @@ export function formatarData(iso: string | null): string {
 
 // Texto do prazo para mostrar (e para a prévia do link): nunca o status.
 export function textoPrazo(e: Edital): string {
-  if (e.fluxo_continuo) return "Fluxo contínuo";
+  if (e.fluxo_continuo) {
+    return e.data_encerramento
+      ? `Fluxo contínuo até ${formatarData(e.data_encerramento)}`
+      : "Fluxo contínuo";
+  }
   if (e.data_encerramento) {
     const etapa = e.etapas.find((x) => x.data === e.data_encerramento);
     const nome = etapa && e.etapas.length > 1 ? ` (${etapa.nome.toLowerCase()})` : "";

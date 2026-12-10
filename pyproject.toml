@@ -7,16 +7,18 @@ name = "radar-editais"
 version = "0.1.0"
 description = "Coleta editais de fomento do Brasil e grava data/editais.json"
 requires-python = ">=3.12"
+# Faixas com teto: uma versão nova que muda a API não pode quebrar o robô de
+# madrugada. Para subir uma faixa, rode pytest e uma coleta real antes.
 dependencies = [
-    "httpx>=0.27",
-    "selectolax>=0.3.21",
-    "pydantic>=2.7",
-    "pyyaml>=6.0",
+    "httpx>=0.28,<1",
+    "selectolax>=1.0,<2",  # o parser lexbor (selectolax.lexbor) é o usado
+    "pydantic>=2.7,<3",
+    "pyyaml>=6.0,<7",
     "tzdata>=2024.1",  # o Windows não traz a base de fusos horários
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8,<10"]
 
 [tool.setuptools.packages.find]
 include = ["coleta*"]

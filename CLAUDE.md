@@ -48,10 +48,15 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
                           e teste-acesso.yml (disparo manual)
 
 ## Comandos
-- pip install -e ".[dev]"
+- Ambiente Python (uma vez): python -m venv .venv e depois
+  .venv\Scripts\python -m pip install -e ".[dev]" (Windows) ou
+  .venv/bin/python -m pip install -e ".[dev]" (Linux/macOS). Os comandos abaixo
+  usam esse python (.venv\Scripts\python no Windows).
 - pytest
-- python -m coleta rodar --todas
-- no diretório site/: npm install e npm run dev
+- python -m coleta rodar --todas (sai com 0 mesmo se uma fonte falhar; a falha
+  fica em data/saude_fontes.json; --estrito sai com 1)
+- python -m coleta testar-acesso
+- no diretório site/: npm install e npm run dev (Astro 7 pede Node >= 22.23.4)
 
 ## Regras
 1. Todo coletor devolve list[Edital] validada; só o __main__ grava o JSON.
@@ -78,6 +83,10 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
    anteriores e abrir issue.
 9. Git local: sempre git pull --rebase antes do push e nunca git push --force;
    o robô grava dados no main duas vezes por dia, e os dados ficam no main.
+   Com o robô ativo (fase 3 em diante), coleta local é só para conferir: antes
+   do commit, git restore data/ para não brigar com os dados do robô.
+   Campo novo no Edital ou na saúde precisa de valor padrão, para o JSON já
+   gravado continuar válido.
 10. Astro com site e base para usuario.github.io/radar-editais/; todo link e
     asset montado a partir da base. Página gerada para todo edital; só a lista
     e a busca usam a janela de 60 dias. A prévia (Open Graph) mostra o prazo,
@@ -106,7 +115,12 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 - Fontes funcionando: cnpq (11 editais em 09/12/2026), fapesp (20)
 - Teste de acesso pelo GitHub Actions (09/12/2026): as 8 URLs das fontes A
   respondem 200 com a página certa; nenhuma bloqueada, sem alternativa a decidir.
+- Red test da fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3).
 - Pendências:
   - Fase 2: definir os marcadores de transferegov, finep e bndes. A URL de
     seleção de fundos do BNDES hoje abre "Modalidades e Critérios de Seleção de
     Fundos de Investimentos": conferir se ainda é a página das chamadas.
+  - Fase 3: no radar.yml, usar actions/checkout@v7, setup-python@v7 e
+    setup-node@v7 com node 24 (as versões antigas rodam em Node 20, que o
+    GitHub está desligando); a coleta sai com 0 mesmo com fonte em falha, então
+    o portão de qualidade é que decide o commit.
