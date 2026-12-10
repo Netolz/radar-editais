@@ -99,3 +99,47 @@ def test_segue_meta_refresh():
     resposta = rede.baixar("https://a.gov.br/1")
     assert resposta.texto == "pagina final"
     assert resposta.url == "https://a.gov.br/1/nome"
+
+
+# ------------------------------------------------------------ red test da fase 1
+
+
+def test_robots_fora_do_ar_nao_libera_e_tenta_de_novo_depois():
+    pedidos = []
+    estado = {"robots": 503}
+
+    def responder(req):
+        pedidos.append(req.url.path)
+        if req.url.path == "/robots.txt":
+            return httpx.Response(estado["robots"], text="")
+        return httpx.Response(200, text="ok")
+
+    rede, _ = montar(responder, robots=True)
+    with pytest.raises(ErroRede, match="robots.txt indisponível"):
+        rede.baixar("https://a.gov.br/x")
+    assert "/x" not in pedidos
+    estado["robots"] = 404  # voltou: sem robots.txt, tudo liberado
+    assert rede.baixar("https://a.gov.br/x").texto == "ok"
+
+
+def test_respeita_retry_after_do_429():
+    respostas = iter([httpx.Response(429, headers={"Retry-After": "30"}), httpx.Response(200, text="ok")])
+    rede, relogio = montar(lambda req: next(respostas))
+    assert rede.baixar("https://a.gov.br/x").texto == "ok"
+    assert 30.0 in relogio.esperas
+
+
+def test_codificacao_declarada_so_no_html():
+    corpo = '<html><head><meta charset="iso-8859-1"></head><body>Inscrições</body></html>'.encode("latin-1")
+
+    def responder(req):
+        return httpx.Response(200, content=corpo, headers={"content-type": "text/html"})
+
+    rede, _ = montar(responder)
+    assert "Inscrições" in rede.baixar("https://a.gov.br/x").texto
+
+
+def test_sem_charset_nenhum_vale_utf8():
+    corpo = "<html><body>Inscrições</body></html>".encode("utf-8")
+    rede, _ = montar(lambda req: httpx.Response(200, content=corpo, headers={"content-type": "text/html"}))
+    assert "Inscrições" in rede.baixar("https://a.gov.br/x").texto

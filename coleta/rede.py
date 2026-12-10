@@ -22,6 +22,9 @@ TIMEOUT_S = 30.0
 INTERVALO_POR_DOMINIO_S = 1.0
 TENTATIVAS = 3
 ESPERA_INICIAL_S = 2.0  # 2 s, depois 4 s
+ESPERA_MAXIMA_S = 120.0  # teto para o Retry-After de um 429
+
+_RE_META_CHARSET = re.compile(rb"""<meta[^>]+charset=["']?\s*([a-zA-Z0-9_\-]+)""", re.IGNORECASE)
 
 _RE_META_REFRESH = re.compile(
     r"""<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["']?\s*\d+\s*;\s*url=['"]?([^'">\s]+)""",
@@ -98,43 +101,78 @@ class Rede:
         if regras is None:
             regras = RobotFileParser()
             try:
-                resp = self._get(base + "/robots.txt")
-                if resp.status_code in (401, 403):
-                    regras.disallow_all = True
-                elif resp.status_code >= 400:
-                    regras.allow_all = True
-                else:
-                    regras.parse(resp.text.splitlines())
-            except httpx.HTTPError:
-                regras.allow_all = True  # sem robots.txt acessível, vale o padrão
+                resp = self._tentar(base + "/robots.txt")
+            except ErroRede as erro:
+                # robots.txt fora do ar (5xx, timeout): na dúvida, não acessa.
+                # Não guarda a decisão: a próxima execução tenta de novo.
+                raise ErroRede(f"robots.txt indisponível em {base}: {erro}") from erro
+            if resp.status_code in (401, 403):
+                regras.disallow_all = True
+            elif resp.status_code >= 400:
+                regras.allow_all = True  # sem robots.txt (404): tudo liberado
+            else:
+                regras.parse(resp.text.splitlines())
             self._robots[base] = regras
         return regras.can_fetch(USER_AGENT, url)
 
-    def baixar(self, url: str, seguir_meta_refresh: bool = True) -> Resposta:
-        if not self._permitido(url):
-            raise BloqueadoPorRobots(f"robots.txt não permite {url}")
+    def _tentar(self, url: str) -> httpx.Response:
+        """Até 3 tentativas para erros passageiros (rede, 429, 5xx), com espera crescente.
+
+        Com 429, respeita o Retry-After do site (até ESPERA_MAXIMA_S).
+        """
         ultimo_erro = "erro desconhecido"
+        espera = 0.0
         for tentativa in range(TENTATIVAS):
             if tentativa:
-                self._dormir(ESPERA_INICIAL_S * 2 ** (tentativa - 1))
+                self._dormir(max(espera, ESPERA_INICIAL_S * 2 ** (tentativa - 1)))
+            espera = 0.0
             try:
                 resp = self._get(url)
             except httpx.HTTPError as erro:
                 ultimo_erro = f"{type(erro).__name__}: {erro}"
                 continue
-            segundos = resp.extensions["segundos_radar"]
             if resp.status_code == 429 or resp.status_code >= 500:
                 ultimo_erro = f"HTTP {resp.status_code}"
+                pedido = resp.headers.get("retry-after", "").strip()
+                if resp.status_code == 429 and pedido.isdigit():
+                    espera = min(float(pedido), ESPERA_MAXIMA_S)
                 continue
-            if resp.status_code >= 400:
-                raise ErroRede(f"HTTP {resp.status_code} em {url}")
-            resposta = Resposta(str(resp.url), resp.status_code, resp.text, segundos)
-            if seguir_meta_refresh:
-                destino = meta_refresh(resposta.texto)
-                if destino:
-                    return self.baixar(urljoin(resposta.url, destino), seguir_meta_refresh=False)
-            return resposta
+            return resp
         raise ErroRede(f"{ultimo_erro} em {url} depois de {TENTATIVAS} tentativas")
+
+    def baixar(self, url: str, seguir_meta_refresh: bool = True) -> Resposta:
+        if not self._permitido(url):
+            raise BloqueadoPorRobots(f"robots.txt não permite {url}")
+        resp = self._tentar(url)
+        if resp.status_code >= 400:
+            raise ErroRede(f"HTTP {resp.status_code} em {url}")
+        _ajustar_codificacao(resp)
+        resposta = Resposta(str(resp.url), resp.status_code, resp.text, resp.extensions["segundos_radar"])
+        if seguir_meta_refresh:
+            destino = meta_refresh(resposta.texto)
+            if destino:
+                return self.baixar(urljoin(resposta.url, destino), seguir_meta_refresh=False)
+        return resposta
+
+
+def _ajustar_codificacao(resp: httpx.Response) -> None:
+    """Sem charset no cabeçalho, usa o <meta charset> da página (senão, UTF-8).
+
+    Sites antigos declaram ISO-8859-1 só dentro do HTML; ler como UTF-8 trocaria
+    os acentos.
+    """
+    if "charset" in resp.headers.get("content-type", "").lower():
+        return
+    m = _RE_META_CHARSET.search(resp.content[:4096])
+    if m:
+        nome = m.group(1).decode("ascii", "ignore").lower()
+        try:
+            "".encode(nome)
+            resp.encoding = nome
+            return
+        except LookupError:
+            pass
+    resp.encoding = "utf-8"
 
 
 def meta_refresh(html: str) -> str | None:
