@@ -13,6 +13,7 @@ from coleta.normalizar import (
     id_estavel,
     interpretar_prazo,
     mesclar,
+    numero_ano,
     parse_data_br,
     remover_duplicadas,
     url_canonica,
@@ -29,7 +30,10 @@ HOJE = date(2026, 12, 9)
     [
         ("15/01/2027", date(2027, 1, 15)),
         ("Inscrições: 1/3/2027", date(2027, 3, 1)),
-        ("prazo 15.01.27", date(2027, 1, 15)),
+        ("prazo 15/01/27", date(2027, 1, 15)),
+        ("prazo 15.01.2027", date(2027, 1, 15)),
+        ("versão 1.2.26 do edital", None),  # número de versão não é data
+        ("R$ 1.500.000,00", None),
         ("15 de maio de 2026", date(2026, 5, 15)),
         ("1º de março de 2027", date(2027, 3, 1)),
         ("01 de Março de 2027", date(2027, 3, 1)),
@@ -52,7 +56,10 @@ def test_prazo_dia():
     assert not prazo.fluxo_continuo
 
 
-@pytest.mark.parametrize("texto", ["final de março de 2027", "fim de março de 2027", "Junho de 2027"])
+@pytest.mark.parametrize(
+    "texto",
+    ["final de março de 2027", "fim de março de 2027", "Junho de 2027", "março/2027", "até 03/2027"],
+)
 def test_prazo_vago_fica_no_mes_sem_inventar_dia(texto):
     prazo = interpretar_prazo(texto)
     assert prazo.precisao == "mes"
@@ -65,6 +72,19 @@ def test_fluxo_continuo(texto):
     prazo = interpretar_prazo(texto)
     assert prazo.fluxo_continuo
     assert prazo.precisao == "indefinido"
+
+
+def test_fluxo_continuo_com_data_final_tem_fim(fontes, agora):
+    prazo = interpretar_prazo("Submissão em fluxo contínuo até 30/06/2027")
+    assert prazo.fluxo_continuo
+    assert prazo.datas == (date(2027, 6, 30),)
+    e = criar_edital(
+        fonte=fontes["fapesp"], agora=agora, id="fapesp-1", titulo="Chamada X", url="https://fapesp.br/1",
+        etapas=[Etapa(nome="Fim do fluxo contínuo", data=date(2027, 6, 30))], prazo=prazo,
+    )
+    assert e.status == "fluxo contínuo"
+    depois = datetime(2027, 7, 1, 9, 0, tzinfo=FUSO)
+    assert mesclar([e], {}, depois)[0].status == "encerrado"  # o fluxo acabou
 
 
 @pytest.mark.parametrize("texto", ["indeterminado", "consulte a chamada", None, "  "])
@@ -130,6 +150,21 @@ def novo(fonte, agora, id="cnpq-2026-1", url="https://exemplo.gov.br/c1", titulo
     return criar_edital(
         fonte=fonte, agora=agora, id=id, titulo=titulo, url=url, etapas=[Etapa(nome="Inscrições", data=fim)], **kw
     )
+
+
+@pytest.mark.parametrize(
+    "titulo, esperado",
+    [
+        ("Chamada CNPq nº 31/2026", (31, 2026)),
+        ("CHAMADA CNPq N° 38/2026 - CIÊNCIA", (38, 2026)),
+        ("Edital n.º 2/2027", (2, 2027)),
+        ("Call No. 7/2026", (7, 2026)),
+        ("Chamada Horizon Region 1/2027", None),  # "n" no fim de palavra não é número
+        ("Programa Jovem Pesquisador 3/2026", None),
+    ],
+)
+def test_numero_ano(titulo, esperado):
+    assert numero_ano(titulo) == esperado
 
 
 def test_duplicadas_por_url_e_por_numero(fontes, agora):

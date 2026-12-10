@@ -38,10 +38,16 @@ MESES = {
     "dezembro": 12,
 }
 
-_RE_DATA_NUM = re.compile(r"(?<![\d/])(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d{2})(?![\d/])")
+# dd/mm/aaaa ou dd/mm/aa; com ponto, só com ano de 4 dígitos ("1.2.26" não é data)
+_RE_DATA_BARRA = re.compile(r"(?<![\d/.])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])")
+_RE_DATA_PONTO = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.])")
 _RE_DATA_EXTENSO = re.compile(r"\b(\d{1,2})\s*(?:º|°|o)?\s+de\s+([a-z]+)\s+de\s+(\d{4})\b")
-_RE_MES_ANO = re.compile(r"\b([a-z]+)\s+(?:de\s+)?(\d{4})\b")
-_RE_NUMERO_ANO = re.compile(r"n\s*[º°o.]*\s*(\d{1,4})\s*/\s*(\d{4})", re.IGNORECASE)
+# "março de 2027", "março 2027", "março/2027" e "03/2027": só o mês, sem dia
+_RE_MES_ANO = re.compile(r"\b([a-z]+)(?:\s*/\s*|\s+de\s+|\s+)(\d{4})\b")
+_RE_MES_NUMERICO = re.compile(r"(?<![\d/.])(0?[1-9]|1[0-2])/(\d{4})(?![\d/])")
+# "nº 31/2026", "N° 5/2026", "n.º 2/2026", "No. 7/2026". O "n" precisa começar a
+# palavra: senão "Region 1/2027" viraria o número 1/2027 e fundiria editais diferentes.
+_RE_NUMERO_ANO = re.compile(r"\bn(?:º|°|\.º|\.°|o\.|\.)\s*(\d{1,4})\s*/\s*(\d{4})", re.IGNORECASE)
 
 
 def agora_sp() -> datetime:
@@ -72,10 +78,11 @@ def encontrar_datas(texto: str | None) -> list[date]:
         return []
     normal = sem_acento(limpar_espacos(texto)).lower()
     achadas: list[tuple[int, date]] = []
-    for m in _RE_DATA_NUM.finditer(normal):
-        d = _montar_data(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        if d:
-            achadas.append((m.start(), d))
+    for regex in (_RE_DATA_BARRA, _RE_DATA_PONTO):
+        for m in regex.finditer(normal):
+            d = _montar_data(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            if d:
+                achadas.append((m.start(), d))
     for m in _RE_DATA_EXTENSO.finditer(normal):
         mes = MESES.get(m.group(2))
         if mes:
@@ -106,15 +113,17 @@ def interpretar_prazo(texto: str | None) -> Prazo:
     if not limpo:
         return Prazo(texto=None, precisao="indefinido")
     normal = sem_acento(limpo).lower()
+    datas = tuple(encontrar_datas(limpo))
     if "fluxo continuo" in normal:
-        return Prazo(texto=limpo, precisao="indefinido", fluxo_continuo=True)
-    datas = encontrar_datas(limpo)
+        # "fluxo contínuo até 30/06/2027": o fluxo tem fim, e a data vira etapa
+        precisao = "dia" if datas else "indefinido"
+        return Prazo(texto=limpo, precisao=precisao, fluxo_continuo=True, datas=datas)
     if datas:
-        return Prazo(texto=limpo, precisao="dia", datas=tuple(datas))
-    for m in _RE_MES_ANO.finditer(normal):
-        if m.group(1) in MESES:
-            return Prazo(texto=limpo, precisao="mes")
-    return Prazo(texto=limpo, precisao="indefinido")
+        return Prazo(texto=limpo, precisao="dia", datas=datas)
+    so_mes = _RE_MES_NUMERICO.search(normal) or any(
+        m.group(1) in MESES for m in _RE_MES_ANO.finditer(normal)
+    )
+    return Prazo(texto=limpo, precisao="mes" if so_mes else "indefinido")
 
 
 def escolher_encerramento(etapas: Iterable[Etapa], hoje: date) -> date | None:
