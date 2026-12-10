@@ -2,20 +2,28 @@
 
 Cada chamada é um div.item com o título em h2.headline, o texto em
 #parent-fieldname-text, a lista de anexos e a linha
-"Inscrições: dd/mm/aaaa a dd/mm/aaaa".
+"Inscrições: dd/mm/aaaa a dd/mm/aaaa". Uma prorrogação pode vir numa linha
+separada ("Prorrogação das inscrições até ..."): vale a data mais tardia.
 """
 
 from __future__ import annotations
 
 import re
 from datetime import datetime
-from urllib.parse import urljoin
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from selectolax.lexbor import LexborNode
 
-from coleta.coletores.base import ErroColeta, conferir_marcador, ler_html
+from coleta.coletores.base import (
+    ErroColeta,
+    conferir_marcador,
+    conferir_prazos,
+    ler_html,
+    link_de_edital,
+)
 from coleta.modelos import Documento, Edital, Etapa, Fonte
 from coleta.normalizar import (
+    Prazo,
     criar_edital,
     encontrar_datas,
     id_estavel,
@@ -28,6 +36,7 @@ from coleta.rede import Rede
 
 MAX_PAGINAS = 10
 _RE_INSCRICOES = re.compile(r"Inscri[çc][õo]es?\s*:?\s*(.*)", re.IGNORECASE)
+_RE_PRORROGACAO = re.compile(r"^(prorroga|novo prazo|nova data)", re.IGNORECASE)
 _RE_CODIGO_URL = re.compile(r"chamada-n[o°º]?-?(\d{1,4})-(\d{4})", re.IGNORECASE)
 _LIMITE_RESUMO = 600
 
@@ -58,15 +67,20 @@ def _documentos(corpo: LexborNode | None, base: str) -> list[Documento]:
     return [Documento(titulo=t or "Documento", url=u) for u, t in docs.items()]
 
 
-def _texto_inscricoes(corpo: LexborNode | None) -> str | None:
+def _textos_prazo(corpo: LexborNode | None) -> tuple[str | None, list[str]]:
+    """A linha "Inscrições: ..." e as linhas de prorrogação, se houver."""
     if corpo is None:
-        return None
+        return None, []
+    inscricoes = None
+    prorrogacoes: list[str] = []
     for no in corpo.css("li, p"):
         texto = limpar_espacos(no.text())
         m = _RE_INSCRICOES.match(texto)
-        if m:
-            return limpar_espacos(m.group(1)) or None
-    return None
+        if m and inscricoes is None:
+            inscricoes = limpar_espacos(m.group(1)) or None
+        elif _RE_PRORROGACAO.match(texto) and texto not in prorrogacoes:
+            prorrogacoes.append(texto)
+    return inscricoes, prorrogacoes
 
 
 def _codigo(url: str, titulo: str) -> str | None:
@@ -88,13 +102,24 @@ def extrair(html: str, fonte: Fonte, agora: datetime, url_pagina: str) -> list[E
             continue
         titulo = limpar_espacos(link.text())
         url = urljoin(url_pagina, link.attributes.get("href") or "")
+        if not link_de_edital(titulo, url):
+            continue
         corpo = item.css_first("#parent-fieldname-text")
 
-        texto_prazo = _texto_inscricoes(corpo)
-        prazo = interpretar_prazo(texto_prazo)
-        datas = encontrar_datas(texto_prazo)
-        data_abertura = datas[0] if len(datas) >= 2 else None
-        etapas = [Etapa(nome="Inscrições", data=datas[-1])] if datas else []
+        inscricoes, prorrogacoes = _textos_prazo(corpo)
+        datas_inscricoes = encontrar_datas(inscricoes)
+        datas_prorrogacao = [d for t in prorrogacoes for d in encontrar_datas(t)]
+        data_abertura = datas_inscricoes[0] if len(datas_inscricoes) >= 2 else None
+        candidatas_fim = datas_inscricoes[-1:] + datas_prorrogacao
+        etapas = [Etapa(nome="Inscrições", data=max(candidatas_fim))] if candidatas_fim else []
+        base = interpretar_prazo(inscricoes)
+        texto_prazo = "; ".join(t for t in [inscricoes, *prorrogacoes] if t) or None
+        prazo = Prazo(
+            texto=texto_prazo,
+            precisao=base.precisao,
+            fluxo_continuo=base.fluxo_continuo,
+            datas=tuple(candidatas_fim),
+        )
 
         editais.append(
             criar_edital(
@@ -113,18 +138,29 @@ def extrair(html: str, fonte: Fonte, agora: datetime, url_pagina: str) -> list[E
     return editais
 
 
-def proxima_pagina(html: str, url_pagina: str) -> str | None:
-    """Só a paginação de verdade da lista (b_start).
-
-    O link "Próximo »" do gov.br sem b_start leva para a página vizinha do
-    site (outra seção), não para a continuação da lista.
-    """
-    arvore = ler_html(html)
-    for a in arvore.css("a.next[href], .pagination a[href], nav a[href]"):
-        href = a.attributes.get("href") or ""
-        if "b_start" in href and "próximo" in limpar_espacos(a.text()).lower():
-            return urljoin(url_pagina, href)
+def _b_start(url: str) -> int | None:
+    for chave, valor in parse_qsl(urlsplit(url).query):
+        if chave in ("b_start:int", "b_start") and valor.isdigit():
+            return int(valor)
     return None
+
+
+def proxima_pagina(html: str, url_pagina: str) -> str | None:
+    """Continuação da lista: o link com o menor b_start depois do atual.
+
+    O texto do link não importa ("Próximo", "2", "»"). O "Próximo »" do gov.br
+    sem b_start leva para a página vizinha do site, não para a lista, e é
+    ignorado.
+    """
+    atual = _b_start(url_pagina) or 0
+    caminho = urlsplit(url_pagina).path.rstrip("/")
+    candidatos = []
+    for a in ler_html(html).css("a[href]"):
+        href = urljoin(url_pagina, a.attributes.get("href") or "")
+        inicio = _b_start(href)
+        if inicio is not None and inicio > atual and urlsplit(href).path.rstrip("/") == caminho:
+            candidatos.append((inicio, href))
+    return min(candidatos)[1] if candidatos else None
 
 
 def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
@@ -139,4 +175,6 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
             resposta = rede.baixar(url)
             editais.extend(extrair(resposta.texto, fonte, agora, resposta.url))
             url = proxima_pagina(resposta.texto, resposta.url)
-    return remover_duplicadas(editais)
+    editais = remover_duplicadas(editais)
+    conferir_prazos(editais, fonte.id)
+    return editais

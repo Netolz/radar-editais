@@ -18,7 +18,13 @@ from urllib.parse import urljoin
 
 from selectolax.lexbor import LexborNode
 
-from coleta.coletores.base import ErroColeta, conferir_marcador, ler_html
+from coleta.coletores.base import (
+    ErroColeta,
+    conferir_marcador,
+    conferir_prazos,
+    ler_html,
+    link_de_edital,
+)
 from coleta.modelos import Edital, Etapa, Fonte
 from coleta.normalizar import (
     Prazo,
@@ -35,6 +41,8 @@ SECAO_ABERTAS = "Abertas (Todas)"
 _RE_ROTULO_PRAZO = re.compile(r"prazo|data[s]?[- ]limite|submiss|inscri", re.IGNORECASE)
 _RE_ID_NUMERICO = re.compile(r"fapesp\.br/(\d+)(?:/|$)", re.IGNORECASE)
 _RE_COMPLEMENTO = re.compile(r"\(([^)]{1,40})\)")
+_RE_EXTRAS = re.compile(r"^(Área|Áreas|Modalidade|Modalidades|Programa)$", re.IGNORECASE)
+_RE_LINHA_DE_PRAZO = re.compile(r"prazo|limite|submiss|apresenta|envio|entrega")
 
 
 def _secao_abertas(arvore) -> LexborNode:
@@ -81,8 +89,18 @@ def _ler_item(linhas: list[str]) -> tuple[str | None, str | None, list[str]]:
         chave, _, resto = linha.partition(":")
         if rotulo is None and _RE_ROTULO_PRAZO.search(chave):
             rotulo, valor = limpar_espacos(chave), limpar_espacos(resto)
-        elif re.match(r"^(Área|Áreas|Modalidade|Modalidades|Programa)$", chave.strip(), re.I):
+        elif _RE_EXTRAS.match(chave.strip()):
             extras.append(f"{chave.strip()}: {limpar_espacos(resto)}")
+    if valor is None:
+        # linha de prazo sem dois-pontos ("Data-limite 15/03/2027"): a primeira
+        # linha com data ou fluxo contínuo que não seja área nem modalidade
+        for linha in linhas:
+            if _RE_EXTRAS.match(linha.partition(":")[0].strip()):
+                continue
+            achado = interpretar_prazo(linha)
+            if achado.datas or achado.fluxo_continuo:
+                valor = linha
+                break
     return rotulo, valor, extras
 
 
@@ -96,7 +114,9 @@ def prazo_proposta_completa(html: str, depois_de: date) -> date | None:
         no.decompose()
     linhas = [limpar_espacos(l) for l in raiz.text(separator="\n").split("\n") if limpar_espacos(l)]
     for i, linha in enumerate(linhas):
-        if "proposta completa" not in sem_acento(linha).lower():
+        normal = sem_acento(linha).lower()
+        # só linha de prazo: "Anúncio dos resultados da proposta completa: ..." não vale
+        if "proposta completa" not in normal or not _RE_LINHA_DE_PRAZO.search(normal):
             continue
         # a data vem na mesma linha ou logo em seguida (tabela de cronograma)
         for candidata in linhas[i : i + 3]:
@@ -121,10 +141,13 @@ def extrair(html: str, fonte: Fonte, agora: datetime, url_pagina: str) -> list[d
         if link is None:
             continue
         url = urljoin(url_pagina, link.attributes.get("href") or "")
+        titulo = limpar_espacos(link.text())
+        if not link_de_edital(titulo, url):
+            continue
         rotulo, valor, extras = _ler_item(_linhas_depois(h3))
         itens.append(
             {
-                "titulo": limpar_espacos(link.text()),
+                "titulo": titulo,
                 "url": url,
                 "rotulo_prazo": rotulo,
                 "valor_prazo": valor,
@@ -140,7 +163,10 @@ def montar(item: dict, fonte: Fonte, agora: datetime, completa: date | None = No
     prazo: Prazo = interpretar_prazo(valor)
     etapas = []
     if prazo.datas:
-        nome = _nome_etapa(item["rotulo_prazo"] or "", valor or "")
+        if prazo.fluxo_continuo:
+            nome = "Fim do fluxo contínuo"
+        else:
+            nome = _nome_etapa(item["rotulo_prazo"] or valor or "", valor or "")
         etapas = [Etapa(nome=nome, data=d) for d in prazo.datas]
         if completa:
             etapas.append(Etapa(nome="Proposta completa", data=completa))
@@ -185,4 +211,6 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
                 except ErroRede:
                     completa = None  # fica só a etapa que a lista mostra
             editais.append(montar(item, fonte, agora, completa))
-    return remover_duplicadas(editais)
+    editais = remover_duplicadas(editais)
+    conferir_prazos(editais, fonte.id)
+    return editais

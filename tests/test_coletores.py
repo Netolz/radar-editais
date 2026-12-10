@@ -152,3 +152,87 @@ def test_fapesp_marcador_so_em_comentario_e_falha(fontes, agora):
     html = "<html><body><!-- Chamadas Abertas (Todas) --><h1>Chamadas</h1></body></html>"
     with pytest.raises(MarcadorAusente):
         fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: html}), agora)
+
+
+# ------------------------------------------------------------ red test da fase 1
+
+from coleta.coletores.base import ErroColeta  # noqa: E402
+
+LISTA_FAPESP = (
+    '<main><div class="accordion__item"><div class="accordion-header">Chamadas Abertas (Todas)</div>'
+    "<div>{}</div></div></main>"
+)
+
+
+def item_cnpq(n, inscricoes="Inscrições: 01/11/2026 a 15/03/2027", extra=""):
+    return (
+        f'<div class="item"><h2 class="headline"><a href="https://www.gov.br/cnpq/c/chamada-no-{n}-2026/x">'
+        f"Chamada CNPq nº {n}/2026</a></h2><div id=\"parent-fieldname-text\"><ul><li>{inscricoes}</li>{extra}</ul></div></div>"
+    )
+
+
+def test_item_sem_titulo_ou_link_estranho_nao_derruba_a_fonte(fontes, agora):
+    html = LISTA_FAPESP.format(
+        '<h3><a href="https://fapesp.br/9"><img src="x.png"></a></h3>Prazo: 10/03/2027<br>'
+        '<h3><a href="javascript:void(0)">Chamada estranha</a></h3>Prazo: 10/03/2027<br>'
+        '<h3><a href="https://fapesp.br/1">Chamada boa</a></h3>Prazo: 15/03/2027<br>'
+    )
+    editais = fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: html}), agora)
+    assert [e.id for e in editais] == ["fapesp-1"]
+
+
+def test_fapesp_linha_de_prazo_sem_dois_pontos(fontes, agora):
+    html = LISTA_FAPESP.format('<h3><a href="https://fapesp.br/1">Chamada boa</a></h3>Data-limite 15/03/2027<br>Área: todas<br>')
+    e = fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: html}), agora)[0]
+    assert e.data_encerramento == date(2027, 3, 15)
+    assert e.status == "aberto"
+
+
+def test_fapesp_fluxo_continuo_com_fim(fontes, agora):
+    html = LISTA_FAPESP.format('<h3><a href="https://fapesp.br/1">Chamada X</a></h3>Submissão: fluxo contínuo até 30/06/2027<br>')
+    e = fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: html}), agora)[0]
+    assert e.fluxo_continuo and e.status == "fluxo contínuo"
+    assert [(x.nome, x.data) for x in e.etapas] == [("Fim do fluxo contínuo", date(2027, 6, 30))]
+
+
+def test_fapesp_resultado_da_proposta_completa_nao_vira_prazo():
+    html = (
+        "<main><p>Data limite para submissão da pré-proposta: 26/01/2027</p>"
+        "<p>Divulgação do resultado da proposta completa: 30/06/2027</p>"
+        "<p>Prazo para apresentação da proposta completa: 29/03/2027</p></main>"
+    )
+    assert fapesp.prazo_proposta_completa(html, depois_de=date(2027, 1, 26)) == date(2027, 3, 29)
+
+
+def test_layout_mudado_com_marcador_presente_e_falha(fontes, agora):
+    # o marcador continua, mas a linha do prazo sumiu de todos os itens
+    itens = "".join(f'<h3><a href="https://fapesp.br/{n}">Chamada {n}</a></h3><div>Área: todas</div>' for n in range(1, 6))
+    with pytest.raises(ErroColeta, match="sem prazo"):
+        fapesp.coletar(fontes["fapesp"], rede_falsa({FAPESP_URL: LISTA_FAPESP.format(itens)}), agora)
+
+
+def test_cnpq_prorrogacao_em_linha_separada(fontes, agora):
+    html = "<h1>Abertas para Submissão</h1>" + item_cnpq(
+        5, "Inscrições: 01/11/2026 a 15/12/2026", "<li>Prorrogação das inscrições até 30/01/2027</li>"
+    )
+    e = cnpq.coletar(fontes["cnpq"], rede_falsa({CNPQ_URL: html}), agora)[0]
+    assert e.data_abertura == date(2026, 11, 1)
+    assert e.data_encerramento == date(2027, 1, 30)
+    assert "Prorrogação" in e.prazo_texto
+
+
+def test_cnpq_segue_paginacao_mesmo_com_link_so_numerico(fontes, agora):
+    pagina2 = CNPQ_URL + "?b_start:int=20"
+    p1 = (
+        "<h1>Abertas para Submissão</h1>" + item_cnpq(1) + item_cnpq(2)
+        + f'<nav class="pagination"><a href="{pagina2}">2</a><a href="{pagina2}">»</a></nav>'
+        + '<a class="next" href="https://www.gov.br/cnpq/pt-br/chamadas/Busca_abertas">Próximo »</a>'
+    )
+    p2 = (
+        "<h1>Abertas para Submissão</h1>" + item_cnpq(3)
+        + f'<nav class="pagination"><a href="{CNPQ_URL}?b_start:int=0">1</a></nav>'
+    )
+    pedidos: list[str] = []
+    editais = cnpq.coletar(fontes["cnpq"], rede_falsa({CNPQ_URL: p1, pagina2: p2}, pedidos), agora)
+    assert sorted(e.id for e in editais) == ["cnpq-2026-1", "cnpq-2026-2", "cnpq-2026-3"]
+    assert pedidos == [CNPQ_URL, pagina2]

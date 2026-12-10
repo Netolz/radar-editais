@@ -38,3 +38,28 @@ def conferir_marcador(html: str, marcador: str, url: str) -> None:
         raise MarcadorAusente(
             f'marcador "{marcador}" não está em {url} (layout mudou ou página de bloqueio)'
         )
+
+
+def link_de_edital(titulo: str, url: str) -> bool:
+    """Item que dá para usar: título de verdade e link http(s).
+
+    Um link de imagem sem texto ou um "javascript:" não é edital e não pode
+    derrubar a coleta da fonte inteira.
+    """
+    return len(titulo) >= 3 and url.lower().startswith(("http://", "https://"))
+
+
+def conferir_prazos(editais: list, fonte_id: str, minimo: int = 4, fracao: float = 0.5) -> None:
+    """Acusa layout mudado mesmo com o marcador presente.
+
+    Se mais da metade dos itens vem sem nenhum texto de prazo, o coletor parou
+    de achar a linha do prazo: entregar tudo como "sem prazo informado" seria
+    dado errado no site.
+    """
+    if len(editais) < minimo:
+        return
+    sem_prazo = [e for e in editais if not e.prazo_texto and not e.etapas and not e.fluxo_continuo]
+    if len(sem_prazo) / len(editais) > fracao:
+        raise ErroColeta(
+            f"{fonte_id}: {len(sem_prazo)} de {len(editais)} itens sem prazo; o layout deve ter mudado"
+        )
