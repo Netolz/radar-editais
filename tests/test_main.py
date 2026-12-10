@@ -64,3 +64,18 @@ def test_json_gravado_e_valido_e_releitura_mantem_coletado_em(tmp_path, fontes, 
     e = json.loads((tmp_path / "editais.json").read_text(encoding="utf-8"))["editais"][0]
     assert e["coletado_em"] == agora.isoformat()
     assert e["visto_pela_ultima_vez"] == depois.isoformat()
+
+
+def test_fonte_com_problema_nao_faz_o_comando_falhar(tmp_path, monkeypatch, fontes):
+    """O robô da fase 3 precisa seguir para o commit mesmo com uma fonte em falha."""
+    import coleta.__main__ as principal
+
+    def quebra(fonte, rede, agora):
+        raise RuntimeError("fora do ar")
+
+    monkeypatch.setattr(principal, "COLETORES", {"cnpq": quebra})
+    monkeypatch.setattr(principal, "executar", lambda f, r, p, a: principal.Relatorio(
+        resultados=[principal.Resultado("cnpq", ok=False, situacao="falha", mensagem="fora do ar")]
+    ))
+    assert principal.main(["rodar", "--fonte", "cnpq", "--dados", str(tmp_path)]) == 0
+    assert principal.main(["rodar", "--fonte", "cnpq", "--dados", str(tmp_path), "--estrito"]) == 1

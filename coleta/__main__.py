@@ -222,7 +222,13 @@ def comando_rodar(args: argparse.Namespace) -> int:
             print(f"{r.fonte_id}: {r.situacao.upper()} - {r.mensagem}")
     contagem = Counter(e.status for e in relatorio.editais)
     print(f"Total no arquivo: {len(relatorio.editais)} editais " + str(dict(contagem)))
-    return 0 if all(r.ok for r in relatorio.resultados) else 1
+    problemas = [r for r in relatorio.resultados if not r.ok]
+    if problemas:
+        print(f"ATENÇÃO: {len(problemas)} fonte(s) com problema; detalhes em data/saude_fontes.json")
+    # Fonte com problema não é erro do comando: os dados das outras fontes e o
+    # registro da falha precisam seguir para o portão de qualidade e o commit
+    # (regra 2). Com --estrito, sai com 1 (útil para conferir à mão).
+    return 1 if problemas and args.estrito else 0
 
 
 # ---------------------------------------------------------------- teste de acesso
@@ -276,6 +282,9 @@ def main(argv: list[str] | None = None) -> int:
     grupo.add_argument("--todas", action="store_true", help="todas as fontes com coletor")
     grupo.add_argument("--agenda", choices=["auto"], help="A sempre, B 1x/dia, C às segundas")
     rodar.add_argument("--dados", default=str(PASTA_DADOS), help="pasta dos JSON (padrão: data/)")
+    rodar.add_argument(
+        "--estrito", action="store_true", help="sai com código 1 se alguma fonte falhar"
+    )
     rodar.set_defaults(func=comando_rodar)
 
     teste = sub.add_parser("testar-acesso", help="confere se as fontes A respondem")
