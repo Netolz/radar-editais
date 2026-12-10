@@ -1,0 +1,38 @@
+# Teste de acesso às fontes A a partir dos servidores do GitHub (disparo manual).
+# Para cada URL, registra o código HTTP, o tempo de resposta e se o marcador
+# aparece: código 200 pode ser página de bloqueio. Não grava nada no repositório.
+name: Teste de acesso às fontes
+
+on:
+  workflow_dispatch:
+    inputs:
+      todas_prioridades:
+        description: "Testar também as fontes B e C"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar o pacote de coleta
+        run: pip install -e .
+
+      - name: Testar o acesso
+        run: |
+          if [ "${{ inputs.todas_prioridades }}" = "true" ]; then
+            python -m coleta testar-acesso --todas-prioridades
+          else
+            python -m coleta testar-acesso
+          fi

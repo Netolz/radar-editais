@@ -84,7 +84,10 @@ class Rede:
 
     def _get(self, url: str) -> httpx.Response:
         self._esperar_vez(urlsplit(url).netloc.lower())
-        return self._cliente.get(url)
+        inicio = self._relogio()
+        resposta = self._cliente.get(url)
+        resposta.extensions["segundos_radar"] = self._relogio() - inicio
+        return resposta
 
     def _permitido(self, url: str) -> bool:
         if not self._respeitar_robots:
@@ -114,13 +117,12 @@ class Rede:
         for tentativa in range(TENTATIVAS):
             if tentativa:
                 self._dormir(ESPERA_INICIAL_S * 2 ** (tentativa - 1))
-            inicio = self._relogio()
             try:
                 resp = self._get(url)
             except httpx.HTTPError as erro:
                 ultimo_erro = f"{type(erro).__name__}: {erro}"
                 continue
-            segundos = self._relogio() - inicio
+            segundos = resp.extensions["segundos_radar"]
             if resp.status_code == 429 or resp.status_code >= 500:
                 ultimo_erro = f"HTTP {resp.status_code}"
                 continue

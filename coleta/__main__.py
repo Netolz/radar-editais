@@ -244,7 +244,7 @@ def comando_testar_acesso(args: argparse.Namespace) -> int:
                         marcador = "a definir"
                     else:
                         marcador = "presente" if tem_marcador(resp.texto, fonte.marcador) else "AUSENTE"
-                    linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.1f} s | {marcador} |"
+                    linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.2f} s | {marcador} |"
                 except ErroRede as erro:
                     linha = f"| {fonte.id} | {url} | erro | - | {erro} |"
                 print(linha, flush=True)
