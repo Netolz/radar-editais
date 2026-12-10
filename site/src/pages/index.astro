@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import { caminho } from "../lib/caminhos";
+import { dadosStatus, formatarData, lerArquivo, listaPrincipal, textoPrazo } from "../lib/editais";
+import { classeStatus } from "../lib/status";
+
+const arquivo = lerArquivo();
+const { ativos, recentes } = listaPrincipal(arquivo.editais);
+const atualizado = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+}).format(new Date(arquivo.atualizado_em));
+---
+
+<Base
+  titulo="Radar de Editais"
+  descricao={`${ativos.length} editais de fomento abertos ou em fluxo contínuo, ordenados pelo prazo.`}
+>
+  <p class="resumo">
+    <strong>{ativos.length}</strong> editais abertos, em fluxo contínuo ou sem prazo informado.
+    Dados coletados em {atualizado}.
+  </p>
+
+  <ol class="lista">
+    {
+      ativos.map(({ e, status }) => (
+        <li class="item">
+          <div class="linha">
+            <span class={`selo ${classeStatus(status)}`} data-status={JSON.stringify(dadosStatus(e))}>
+              {status}
+            </span>
+            <span class="prazo">{textoPrazo(e)}</span>
+          </div>
+          <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
+          <div class="orgao">{e.orgao}</div>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    recentes.length > 0 && (
+      <>
+        <h2>Encerrados nos últimos 60 dias</h2>
+        <ol class="lista">
+          {recentes.map(({ e, status }) => (
+            <li class="item encerrado">
+              <div class="linha">
+                <span class={`selo ${classeStatus(status)}`} data-status={JSON.stringify(dadosStatus(e))}>
+                  {status}
+                </span>
+                <span class="prazo">
+                  {e.data_encerramento ? `Encerrou em ${formatarData(e.data_encerramento)}` : ""}
+                </span>
+              </div>
+              <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
+              <div class="orgao">{e.orgao}</div>
+            </li>
+          ))}
+        </ol>
+      </>
+    )
+  }
+</Base>
+
+<script>
+  import { atualizarSelos } from "../lib/status";
+  atualizarSelos();
+</script>
+
+<style>
+  .resumo {
+    color: var(--suave);
+  }
+  h2 {
+    font-size: 1.1rem;
+    margin-top: 2rem;
+  }
+  .lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .item {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+  }
+  .item.encerrado {
+    opacity: 0.8;
+  }
+  .linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .prazo {
+    font-weight: 600;
+  }
+  .titulo {
+    display: block;
+    margin: 0.3rem 0 0.15rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .titulo:hover {
+    text-decoration: underline;
+  }
+  .orgao {
+    color: var(--suave);
+    font-size: 0.88rem;
+  }
+</style>

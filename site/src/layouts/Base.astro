@@ -1,0 +1,120 @@
+---
+import { caminho } from "../lib/caminhos";
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  tipo?: "website" | "article";
+}
+
+const { titulo, descricao, tipo = "website" } = Astro.props;
+const urlCanonica = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={urlCanonica} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Radar de Editais" />
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href={caminho()}>Radar de Editais</a>
+      <span class="sub">Editais de fomento do Brasil, atualizados automaticamente</span>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="rodape">
+      <p class="aviso">
+        Confira sempre o edital oficial; em caso de divergência, ele prevalece.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --fundo: #f6f7f9;
+    --cartao: #ffffff;
+    --texto: #1c2330;
+    --suave: #5b6576;
+    --borda: #dfe3ea;
+    --destaque: #0b5cad;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background: var(--fundo);
+    line-height: 1.5;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+  }
+  a {
+    color: var(--destaque);
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  .topo {
+    background: #0f2742;
+    color: #fff;
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+  }
+  .topo .marca {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+  .topo .sub {
+    color: #c9d6e6;
+    font-size: 0.9rem;
+  }
+  .rodape {
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    color: var(--suave);
+    font-size: 0.9rem;
+  }
+  .aviso {
+    border-left: 4px solid #d29b00;
+    background: #fff8e1;
+    padding: 0.5rem 0.75rem;
+    color: var(--texto);
+  }
+  .selo {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .s-aberto { background: #e3f4e8; color: #1b6b34; }
+  .s-encerrando { background: #fff1d6; color: #8a5300; }
+  .s-encerrado { background: #eceef1; color: #4d5562; }
+  .s-fluxo { background: #e2edfb; color: #0b4f99; }
+  .s-previsto { background: #efe7fb; color: #5b2d99; }
+  .s-sem-prazo { background: #fff; color: #4d5562; border-color: #c4cad4; }
+  .s-retirado { background: #fde8e8; color: #9b1c1c; }
+</style>

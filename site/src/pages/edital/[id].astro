@@ -1,0 +1,163 @@
+---
+// Uma página para cada edital do arquivo (inclusive os antigos), para nenhum
+// link compartilhado quebrar. Só a lista usa a janela de 60 dias.
+import Base from "../../layouts/Base.astro";
+import { caminho } from "../../lib/caminhos";
+import {
+  dadosStatus,
+  formatarData,
+  lerArquivo,
+  statusHoje,
+  textoPrazo,
+  type Edital,
+} from "../../lib/editais";
+import { classeStatus } from "../../lib/status";
+
+export function getStaticPaths() {
+  return lerArquivo().editais.map((edital) => ({ params: { id: edital.id }, props: { edital } }));
+}
+
+const { edital: e } = Astro.props as { edital: Edital };
+const status = statusHoje(e);
+// A prévia do link (Open Graph) mostra o prazo, nunca o status.
+const descricao = `${e.orgao} · ${textoPrazo(e)}`;
+---
+
+<Base titulo={`${e.titulo} — Radar de Editais`} descricao={descricao} tipo="article">
+  <p><a href={caminho()}>← Todos os editais</a></p>
+
+  <article class="edital">
+    <div class="linha">
+      <span class={`selo ${classeStatus(status)}`} data-status={JSON.stringify(dadosStatus(e))}>
+        {status}
+      </span>
+      <span class="orgao">{e.orgao}</span>
+    </div>
+    <h1>{e.titulo}</h1>
+
+    <p class="prazo">{textoPrazo(e)}</p>
+
+    {
+      e.etapas.length > 0 && (
+        <table class="etapas">
+          <caption>Prazos</caption>
+          <tbody>
+            {e.data_abertura && (
+              <tr>
+                <th scope="row">Abertura</th>
+                <td>{formatarData(e.data_abertura)}</td>
+              </tr>
+            )}
+            {e.etapas.map((x) => (
+              <tr>
+                <th scope="row">{x.nome}</th>
+                <td>{formatarData(x.data)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+
+    {
+      e.prazo_texto && (
+        <p class="fonte-prazo">
+          Como a fonte escreveu: <q>{e.prazo_texto}</q>
+        </p>
+      )
+    }
+
+    {e.resumo && <p class="texto">{e.resumo}</p>}
+
+    <p>
+      <a class="botao" href={e.url} rel="noopener">Ver o edital no site oficial</a>
+    </p>
+
+    {
+      e.documentos.length > 0 && (
+        <>
+          <h2>Documentos</h2>
+          <ul>
+            {e.documentos.map((d) => (
+              <li>
+                <a href={d.url} rel="noopener">
+                  {d.titulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <p class="meta">
+      Abrangência: {e.abrangencia.join(", ") || "não informada"} · Visto na fonte em{" "}
+      {formatarData(e.visto_pela_ultima_vez.slice(0, 10))}
+    </p>
+  </article>
+</Base>
+
+<script>
+  import { atualizarSelos } from "../../lib/status";
+  atualizarSelos();
+</script>
+
+<style>
+  .edital {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+  }
+  .linha {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .orgao {
+    color: var(--suave);
+  }
+  h1 {
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin: 0.5rem 0;
+  }
+  h2 {
+    font-size: 1.05rem;
+  }
+  .prazo {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .etapas {
+    border-collapse: collapse;
+    margin: 0.5rem 0 1rem;
+  }
+  .etapas caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .etapas th,
+  .etapas td {
+    text-align: left;
+    padding: 0.3rem 1rem 0.3rem 0;
+    border-bottom: 1px solid var(--borda);
+    font-weight: normal;
+  }
+  .fonte-prazo,
+  .meta {
+    color: var(--suave);
+    font-size: 0.9rem;
+  }
+  .botao {
+    display: inline-block;
+    background: var(--destaque);
+    color: #fff;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
