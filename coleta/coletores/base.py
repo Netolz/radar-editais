@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from urllib.parse import parse_qsl, urljoin, urlsplit
+
 from selectolax.lexbor import LexborHTMLParser
 
 from coleta.normalizar import limpar_espacos
+
+LIMITE_RESUMO = 600
 
 
 class ErroColeta(Exception):
@@ -29,7 +33,10 @@ def texto_visivel(arvore: LexborHTMLParser) -> str:
 
 
 def tem_marcador(html: str, marcador: str) -> bool:
-    visivel = texto_visivel(ler_html(html)).casefold()
+    if html.lstrip("\ufeff \r\n\t").startswith(("<?xml", "<rss", "{", "[")):
+        visivel = limpar_espacos(html).casefold()  # RSS e JSON não têm "texto na tela"
+    else:
+        visivel = texto_visivel(ler_html(html)).casefold()
     return limpar_espacos(marcador).casefold() in visivel
 
 
@@ -63,3 +70,37 @@ def conferir_prazos(editais: list, fonte_id: str, minimo: int = 4, fracao: float
         raise ErroColeta(
             f"{fonte_id}: {len(sem_prazo)} de {len(editais)} itens sem prazo; o layout deve ter mudado"
         )
+
+
+def cortar_resumo(texto: str | None, limite: int = LIMITE_RESUMO) -> str | None:
+    """Resumo curto, terminando numa frase inteira sempre que der."""
+    texto = limpar_espacos(texto)
+    if len(texto) > limite:
+        corte = texto.rfind(". ", 0, limite)
+        texto = texto[: corte + 1] if corte > 0 else texto[:limite].rstrip() + "…"
+    return texto or None
+
+
+def _b_start(url: str) -> int | None:
+    for chave, valor in parse_qsl(urlsplit(url).query):
+        if chave in ("b_start:int", "b_start") and valor.isdigit():
+            return int(valor)
+    return None
+
+
+def proxima_pagina(html: str, url_pagina: str) -> str | None:
+    """Continuação da lista: o link com o menor b_start depois do atual.
+
+    O texto do link não importa ("Próximo", "2", "»"). O "Próximo »" do gov.br
+    sem b_start leva para a página vizinha do site, não para a lista, e é
+    ignorado.
+    """
+    atual = _b_start(url_pagina) or 0
+    caminho = urlsplit(url_pagina).path.rstrip("/")
+    candidatos = []
+    for a in ler_html(html).css("a[href]"):
+        href = urljoin(url_pagina, a.attributes.get("href") or "")
+        inicio = _b_start(href)
+        if inicio is not None and inicio > atual and urlsplit(href).path.rstrip("/") == caminho:
+            candidatos.append((inicio, href))
+    return min(candidatos)[1] if candidatos else None

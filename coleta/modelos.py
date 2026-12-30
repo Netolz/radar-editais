@@ -41,6 +41,19 @@ class Documento(BaseModel):
     url: str = Field(pattern=r"^https?://")
 
 
+class Divulgacao(BaseModel):
+    """Outra fonte que publica (ou parece publicar) a mesma chamada."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fonte_id: str = Field(min_length=1)
+    nome: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https?://")
+    # Preenchido quando a outra publicação tem registro próprio no radar (só
+    # parecida, não fundida); vazio quando as duas viraram um registro só.
+    edital_id: str | None = None
+
+
 class Edital(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -77,6 +90,8 @@ class Edital(BaseModel):
     # Com 4, o status vira "retirado da fonte" (se o prazo ainda não venceu).
     coletas_ausente: int = Field(default=0, ge=0)
 
+    tambem_divulgado_por: list[Divulgacao] = Field(default_factory=list)
+
     @field_validator("coletado_em", "atualizado_em", "visto_pela_ultima_vez")
     @classmethod
     def _com_fuso(cls, valor: datetime) -> datetime:
@@ -88,6 +103,25 @@ class Edital(BaseModel):
     @classmethod
     def _etapas_em_ordem(cls, etapas: list[Etapa]) -> list[Etapa]:
         return sorted(etapas, key=lambda e: e.data)
+
+
+class OpcoesGenerico(BaseModel):
+    """Ajustes dos coletores genéricos (gov.br e RSS), escritos no fontes.yaml."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # gov.br: seletor CSS dos links dos editais. Com `secao`, só valem os links
+    # entre o título (h2, h3...) com esse texto e o título seguinte.
+    seletor: str = "a.govbr-card-content[href], article a.summary[href]"
+    secao: str | None = None
+    # Abre a página de cada edital para achar o prazo e o resumo.
+    abrir_paginas: bool = True
+    # Títulos com um destes textos não são editais (resultado, retificação...).
+    ignorar_titulos: list[str] = Field(default_factory=list)
+    # RSS: publicações mais velhas que isto ficam de fora (vazio = sem limite).
+    idade_maxima_dias: int | None = Field(default=None, gt=0)
+    # Acusa layout mudado quando mais da metade dos itens vem sem prazo.
+    exigir_prazo: bool = True
 
 
 class Fonte(BaseModel):
@@ -103,10 +137,21 @@ class Fonte(BaseModel):
     urls: list[str] = Field(min_length=1)
     url_institucional: str
     marcador: str = Field(min_length=3)
+    # Fonte com várias páginas: marcador próprio por URL (senão vale `marcador`).
+    marcadores: dict[str, str] = Field(default_factory=dict)
+    opcoes: OpcoesGenerico = Field(default_factory=OpcoesGenerico)
     abrangencia_padrao: str
     temas_padrao: list[str] = Field(default_factory=list)
+    # Fonte que atende sempre o mesmo público: só o título pode dizer outra coisa.
+    publico_fixo: list[str] = Field(default_factory=list)
+    # Usados só quando nem o título nem o texto do edital dizem.
+    publico_padrao: list[str] = Field(default_factory=list)
+    tipo_apoio_padrao: list[str] = Field(default_factory=list)
     fase: int
 
     @property
     def marcador_definido(self) -> bool:
         return self.marcador != "A_DEFINIR"
+
+    def marcador_de(self, url: str) -> str:
+        return self.marcadores.get(url, self.marcador)

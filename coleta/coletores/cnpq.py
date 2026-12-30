@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from urllib.parse import parse_qsl, urljoin, urlsplit
+from urllib.parse import urljoin
 
 from selectolax.lexbor import LexborNode
 
@@ -18,8 +18,10 @@ from coleta.coletores.base import (
     ErroColeta,
     conferir_marcador,
     conferir_prazos,
+    cortar_resumo,
     ler_html,
     link_de_edital,
+    proxima_pagina,
 )
 from coleta.modelos import Documento, Edital, Etapa, Fonte
 from coleta.normalizar import (
@@ -38,7 +40,6 @@ MAX_PAGINAS = 10
 _RE_INSCRICOES = re.compile(r"Inscri[çc][õo]es?\s*:?\s*(.*)", re.IGNORECASE)
 _RE_PRORROGACAO = re.compile(r"^(prorroga|novo prazo|nova data)", re.IGNORECASE)
 _RE_CODIGO_URL = re.compile(r"chamada-n[o°º]?-?(\d{1,4})-(\d{4})", re.IGNORECASE)
-_LIMITE_RESUMO = 600
 
 
 def _resumo(corpo: LexborNode | None) -> str | None:
@@ -47,10 +48,7 @@ def _resumo(corpo: LexborNode | None) -> str | None:
     for p in corpo.css("p"):
         texto = limpar_espacos(p.text())
         if len(texto) >= 40:
-            if len(texto) > _LIMITE_RESUMO:
-                corte = texto.rfind(". ", 0, _LIMITE_RESUMO)
-                texto = texto[: corte + 1] if corte > 0 else texto[:_LIMITE_RESUMO].rstrip() + "…"
-            return texto
+            return cortar_resumo(texto)
     return None
 
 
@@ -136,31 +134,6 @@ def extrair(html: str, fonte: Fonte, agora: datetime, url_pagina: str) -> list[E
             )
         )
     return editais
-
-
-def _b_start(url: str) -> int | None:
-    for chave, valor in parse_qsl(urlsplit(url).query):
-        if chave in ("b_start:int", "b_start") and valor.isdigit():
-            return int(valor)
-    return None
-
-
-def proxima_pagina(html: str, url_pagina: str) -> str | None:
-    """Continuação da lista: o link com o menor b_start depois do atual.
-
-    O texto do link não importa ("Próximo", "2", "»"). O "Próximo »" do gov.br
-    sem b_start leva para a página vizinha do site, não para a lista, e é
-    ignorado.
-    """
-    atual = _b_start(url_pagina) or 0
-    caminho = urlsplit(url_pagina).path.rstrip("/")
-    candidatos = []
-    for a in ler_html(html).css("a[href]"):
-        href = urljoin(url_pagina, a.attributes.get("href") or "")
-        inicio = _b_start(href)
-        if inicio is not None and inicio > atual and urlsplit(href).path.rstrip("/") == caminho:
-            candidatos.append((inicio, href))
-    return min(candidatos)[1] if candidatos else None
 
 
 def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:

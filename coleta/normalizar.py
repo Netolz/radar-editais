@@ -13,10 +13,16 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Iterable
+from typing import Collection, Iterable
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
+from coleta.classificar import (
+    abrangencia_no_titulo,
+    classificar_publico,
+    classificar_temas,
+    classificar_tipo_apoio,
+)
 from coleta.modelos import Documento, Edital, Etapa, Fonte
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -40,7 +46,7 @@ MESES = {
 
 # dd/mm/aaaa ou dd/mm/aa; com ponto, só com ano de 4 dígitos ("1.2.26" não é data)
 _RE_DATA_BARRA = re.compile(r"(?<![\d/.])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])")
-_RE_DATA_PONTO = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.])")
+_RE_DATA_PONTO = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\.?\d)")
 _RE_DATA_EXTENSO = re.compile(r"\b(\d{1,2})\s*(?:º|°|o)?\s+de\s+([a-z]+)\s+de\s+(\d{4})\b")
 # "março de 2027", "março 2027", "março/2027" e "03/2027": só o mês, sem dia
 _RE_MES_ANO = re.compile(r"\b([a-z]+)(?:\s*/\s*|\s+de\s+|\s+)(\d{4})\b")
@@ -205,6 +211,26 @@ def numero_ano(titulo: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+_GENERICAS = {
+    "chamada", "chamadas", "edital", "publica", "publico", "interna", "selecao", "processo", "para",
+    "retificada", "retificado", "retificacao", "prorrogada", "prorrogado", "com", "das", "dos",
+}  # fmt: skip
+
+
+def titulos_compativeis(a: str, b: str) -> bool:
+    """Mesmo número/ano só é a mesma chamada se os títulos não falam de coisas diferentes.
+
+    A Embrapii tem três séries com "nº 01/2026" (Centro de Competência, Unidades
+    e Chamada Interna): o número sozinho fundiria editais diferentes.
+    """
+    pa, pb = (
+        {p for p in re.findall(r"[a-z]{3,}", sem_acento(t).lower()) if p not in _GENERICAS}
+        for t in (a, b)
+    )
+    menor = min(pa, pb, key=len)
+    return not menor or len(pa & pb) / len(menor) >= 0.7
+
+
 def calcular_hash(
     *,
     titulo: str,
@@ -245,14 +271,40 @@ def criar_edital(
     documentos: Iterable[Documento] = (),
     abrangencia: list[str] | None = None,
     temas: list[str] | None = None,
+    publico_alvo: list[str] | None = None,
+    tipo_apoio: list[str] | None = None,
+    orgao: str | None = None,
+    texto_classificacao: str | None = None,
 ) -> Edital:
-    """Monta um Edital validado, com encerramento, status e hash calculados."""
+    """Monta um Edital validado, com encerramento, status e hash calculados.
+
+    Tema, público, tipo de apoio e abrangência: o que o coletor passar (campo
+    próprio da fonte) tem preferência; senão, palavras-chave no título e no
+    texto; por último, o padrão da fonte.
+    """
     hoje = agora.astimezone(FUSO).date()
     etapas = sorted(etapas, key=lambda e: e.data)
     documentos = list(documentos)
     prazo = prazo or Prazo(texto=None, precisao="indefinido")
     titulo = limpar_espacos(titulo)
     resumo = limpar_espacos(resumo) or None
+    if not (etapas or prazo.fluxo_continuo) and "fluxo continuo" in sem_acento(titulo).lower():
+        prazo = Prazo(texto=titulo, precisao="indefinido", fluxo_continuo=True)
+    base = texto_classificacao or resumo
+    if temas is None:
+        achados = classificar_temas(titulo, base)
+        temas = list(fonte.temas_padrao) + [t for t in achados if t not in fonte.temas_padrao]
+    if not publico_alvo:
+        publico_alvo = (
+            classificar_publico(titulo)
+            or list(fonte.publico_fixo)
+            or classificar_publico(titulo, base)
+            or list(fonte.publico_padrao)
+        )
+    if not tipo_apoio:
+        tipo_apoio = classificar_tipo_apoio(titulo, base) or list(fonte.tipo_apoio_padrao)
+    if not abrangencia:
+        abrangencia = abrangencia_no_titulo(titulo) or [fonte.abrangencia_padrao]
     data_encerramento = escolher_encerramento(etapas, hoje)
     precisao = "dia" if etapas else ("indefinido" if prazo.precisao == "dia" else prazo.precisao)
     status = calcular_status(
@@ -267,7 +319,7 @@ def criar_edital(
         fonte_id=fonte.id,
         titulo=titulo,
         url=url,
-        orgao=fonte.nome,
+        orgao=orgao or fonte.nome,
         resumo=resumo,
         data_abertura=data_abertura,
         etapas=etapas,
@@ -276,8 +328,10 @@ def criar_edital(
         prazo_precisao=precisao,
         fluxo_continuo=prazo.fluxo_continuo,
         status=status,
-        temas=temas if temas is not None else list(fonte.temas_padrao),
-        abrangencia=abrangencia if abrangencia is not None else [fonte.abrangencia_padrao],
+        tipo_apoio=tipo_apoio,
+        publico_alvo=publico_alvo,
+        temas=temas,
+        abrangencia=abrangencia,
         documentos=documentos,
         coletado_em=agora,
         atualizado_em=agora,
@@ -303,15 +357,28 @@ def _juntar_documentos(a: list[Documento], b: list[Documento]) -> list[Documento
 
 
 def remover_duplicadas(editais: Iterable[Edital]) -> list[Edital]:
-    """Mesmo id, mesma URL canônica ou mesmo número/ano + órgão viram um só."""
+    """Mesmo id, mesma URL canônica ou mesmo número/ano + órgão viram um só.
+
+    O número/ano só vale entre títulos compatíveis (ver titulos_compativeis).
+    """
     resultado: list[Edital] = []
     indice: dict[tuple, int] = {}
+    mesmo_numero: dict[tuple, list[int]] = {}
     for edital in editais:
-        chaves = [("id", edital.id), ("url", url_canonica(edital.url))]
+        chaves: list[tuple] = [("id", edital.id), ("url", url_canonica(edital.url))]
+        posicao = next((indice[c] for c in chaves if c in indice), None)
         na = numero_ano(edital.titulo)
         if na:
-            chaves.append(("numero", edital.orgao, *na))
-        posicao = next((indice[c] for c in chaves if c in indice), None)
+            chave = ("numero", edital.orgao, *na)
+            if posicao is None:
+                posicao = next(
+                    (
+                        i
+                        for i in mesmo_numero.get(chave, [])
+                        if titulos_compativeis(resultado[i].titulo, edital.titulo)
+                    ),
+                    None,
+                )
         if posicao is None:
             posicao = len(resultado)
             resultado.append(edital)
@@ -321,6 +388,8 @@ def remover_duplicadas(editais: Iterable[Edital]) -> list[Edital]:
             resultado[posicao] = primeiro.model_copy(update={"documentos": docs})
         for c in chaves:
             indice.setdefault(c, posicao)
+        if na:
+            mesmo_numero.setdefault(chave, []).append(posicao)
     return resultado
 
 
@@ -342,12 +411,14 @@ def mesclar(
     anteriores: Iterable[Edital],
     coletados: dict[str, list[Edital]],
     agora: datetime,
+    vistos_em_outra_fonte: Collection[str] = (),
 ) -> list[Edital]:
     """Junta a coleta desta execução com o arquivo anterior.
 
     `coletados` só traz as fontes cuja coleta deu certo. Edital nunca é
     apagado: o que sumiu de uma fonte que deu certo ganha mais uma ausência;
-    fonte que falhou não mexe em nada (coleta que falhou não conta).
+    fonte que falhou não mexe em nada (coleta que falhou não conta). Quem ainda
+    está em outra fonte (`vistos_em_outra_fonte`, ver duplicadas.py) não sumiu.
     """
     hoje = agora.astimezone(FUSO).date()
     antigos = {e.id: e for e in anteriores}
@@ -363,6 +434,8 @@ def mesclar(
                     update={
                         "coletado_em": antigo.coletado_em,
                         "atualizado_em": agora if mudou else antigo.atualizado_em,
+                        # refeito a cada execução por ligar_fontes (duplicadas.py)
+                        "tambem_divulgado_por": antigo.tambem_divulgado_por,
                     }
                 )
             resultado[novo.id] = novo.model_copy(
@@ -373,4 +446,9 @@ def mesclar(
                 resultado[antigo.id] = antigo.model_copy(
                     update={"coletas_ausente": antigo.coletas_ausente + 1}
                 )
+    for id_visto in vistos_em_outra_fonte:
+        if id_visto in resultado:
+            resultado[id_visto] = resultado[id_visto].model_copy(
+                update={"visto_pela_ultima_vez": agora, "coletas_ausente": 0}
+            )
     return [recalcular_status(resultado[i], hoje) for i in sorted(resultado)]

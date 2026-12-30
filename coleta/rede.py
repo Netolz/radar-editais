@@ -36,6 +36,10 @@ class ErroRede(Exception):
     """A página não pôde ser baixada depois das tentativas."""
 
 
+class PaginaRecusada(ErroRede):
+    """O site respondeu, mas com erro definitivo para esta URL (404, 403...)."""
+
+
 class BloqueadoPorRobots(ErroRede):
     """O robots.txt do site não permite acessar esta URL."""
 
@@ -140,12 +144,21 @@ class Rede:
             return resp
         raise ErroRede(f"{ultimo_erro} em {url} depois de {TENTATIVAS} tentativas")
 
+    def baixar_bytes(self, url: str) -> bytes:
+        """Arquivo binário (ZIP de dados abertos), com as mesmas regras de acesso."""
+        if not self._permitido(url):
+            raise BloqueadoPorRobots(f"robots.txt não permite {url}")
+        resp = self._tentar(url)
+        if resp.status_code >= 400:
+            raise PaginaRecusada(f"HTTP {resp.status_code} em {url}")
+        return resp.content
+
     def baixar(self, url: str, seguir_meta_refresh: bool = True) -> Resposta:
         if not self._permitido(url):
             raise BloqueadoPorRobots(f"robots.txt não permite {url}")
         resp = self._tentar(url)
         if resp.status_code >= 400:
-            raise ErroRede(f"HTTP {resp.status_code} em {url}")
+            raise PaginaRecusada(f"HTTP {resp.status_code} em {url}")
         _ajustar_codificacao(resp)
         resposta = Resposta(str(resp.url), resp.status_code, resp.text, resp.extensions["segundos_radar"])
         if seguir_meta_refresh:
