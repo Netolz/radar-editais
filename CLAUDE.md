@@ -156,7 +156,16 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Respostas em português simples, mesmo quando a skill traz modelo em inglês.
 
 ## Estado atual
-- Fase concluída: 2 (fontes prioritárias, 30/12/2026). Próxima: 3 (no ar)
+- Fase concluída: 2 (fontes prioritárias, 30/12/2026). Em andamento: 3 (no ar).
+  Código, workflow e visual novo prontos e no main em 30/12/2026; faltam só as
+  provas que dependem do GitHub Actions, com a fila parada por incidente deles:
+  - ler 52846498551 (teste de acesso) e conferir a execução "Radar" do main e o
+    site em https://netolz.github.io/radar-editais/;
+  - conferir as duas simulações no ramo simulacao (portão barrando a queda e
+    issues de fonte com problema), rodar o radar.yml no main, ver as issues
+    fecharem e apagar o ramo e o worktree da simulação.
+- Visual refeito em 30/12/2026 (docs/design/DESIGN.md): Lighthouse no celular 100
+  em início, editais, edital, fontes e sobre.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
   Actions; o site só é publicado na fase 3)
