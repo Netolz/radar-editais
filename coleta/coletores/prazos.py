@@ -30,6 +30,7 @@ _BLOCOS = {
     "tbody", "td", "th", "thead", "tr", "ul",
 }  # fmt: skip
 _IGNORAR = {"script", "style", "noscript", "template", "nav", "header", "footer", "form", "svg"}
+_SEM_NOME = "prazo prorrogado"  # o aviso não diz de qual etapa; recebe o nome da substituída
 _LIMITE_LINHA_TABELA = 600
 _LIMITE_FRASE = 200
 _LIMITE_ROTULO = 120
@@ -38,7 +39,7 @@ _LIMITE_TEXTO_PRAZO = 400
 _RE_FRASES = re.compile(r"(?<=[.;!?])\s+(?=[A-ZÀ-Ú])")
 _RE_ROTULO = re.compile(
     r"\binscric(?:ao|oes)\b|\bsubmiss(?:ao|oes)\b|\bcandidaturas?\b"
-    r"|\b(?:envio|apresentacao|recebimento|entrega|encaminhamento) (?:d[aeo]s? )?(?:\w+ ){0,2}(?:propostas?|projetos?)\b"
+    r"|\b(?:envio|apresentacao|recebimento|entrega|encaminhamento) (?:d[aeo]s? )?(?:\w+ ){0,2}(?:pre-)?(?:propostas?|projetos?)\b"
     r"|\bprazo (?:de|para)(?: o)? envio\b"
     r"|\b(?:propostas?|documentacao)\b.{0,40}\b(?:encaminhad|enviad|apresentad|submetid|protocolad)[ao]s?\b"
 )
@@ -47,8 +48,13 @@ _RE_FORA = re.compile(
     r"|palestra|contratac|homologa|\brespostas?\b|impugna|cadastramento de instituic|pagamento"
     r"|prestacao de contas|\bmanual\b|\bmodelos?\b|\bportaria\b|\balterac|retifica|\bpublicad[ao]s?\b"
     r"|modificado em|atualizad[ao] em|\bformato,? pdf|\d\s?[km]b\b|\brelacao d|\blista d|avaliac|analise"
-    r"|disponibilizac|validacao|\besgotament"
+    r"|disponibilizac|validacao|\besgotament|\bsuspens"
 )
+# Prorrogação, reabertura, retificação: o prazo novo é a data depois de "até" ou "para".
+_RE_MUDANCA = re.compile(r"\bprorrog|\breabert|\bnov[ao] (?:prazo|data|periodo)\b|\bretifica|\baltera")
+_RE_PRAZO_MUDOU = re.compile(r"\bprazo (?:final )?(?:foi )?prorrogado|\bprorroga\w* (?:d?o )?prazo\b|\bnov[ao] (?:prazo|data)\b")
+# Num aviso desses, estas palavras não tiram a frase da conta.
+_RE_DE_AVISO = re.compile(r"\bpublicad[ao]s?\b|\baltera\w*|\bretifica\w*")
 _RE_ABERTURA = re.compile(
     r"\b(?:abertura|inicio) d[aeo]s? (?:\w+ )?"
     r"(?:processo|prazo|periodo|inscric|chamada|submiss|selecao|recebimento|envio|candidatura)"
@@ -155,6 +161,18 @@ def _inicio_sem_ano(normal: str, fim: date) -> date | None:
     return None
 
 
+def _novo_prazo(normal: str) -> date | None:
+    """A data que passou a valer, numa frase de prorrogação ou reabertura."""
+    if not _RE_MUDANCA.search(normal):
+        return None
+    for m in reversed(list(re.finditer(r"\b(?:ate|para)\b", normal))):
+        depois = normal[m.end() :]
+        if datas := encontrar_datas(depois):
+            # "para inscrição, publicada em 10/01/2027" fala da publicação, não do prazo
+            return None if re.search(r"\bpublicad[ao]s? (?:em|no dia)\b", depois) else datas[0]
+    return None
+
+
 def _proxima(datas: list[date], hoje: date) -> date:
     return next((d for d in datas if d >= hoje), datas[-1])
 
@@ -166,6 +184,8 @@ def achar_prazos(linhas: list[str], hoje: date) -> PrazosAchados:
     textos: dict[date | None, str] = {}  # texto de onde saiu cada prazo
     inicios: dict[date, date] = {}  # fim do intervalo -> início
     aberturas: list[date] = []  # datas de abertura fora de intervalo
+    novos: dict[date, set[date]] = {}  # prazo prorrogado -> outras datas da mesma frase
+    comuns: set[date] = set()  # prazos que a página dá fora de um aviso de prorrogação
     fluxo = False
 
     for i, frase in enumerate(frases):
@@ -176,6 +196,13 @@ def achar_prazos(linhas: list[str], hoje: date) -> PrazosAchados:
                 aberturas.append(datas[0])
                 continue
         rotulo = _RE_ROTULO.search(normal)
+        novo = _novo_prazo(normal)
+        if novo and (rotulo or (_RE_PRAZO_MUDOU.search(normal) and "execuc" not in normal)):
+            if not _RE_FORA.search(_RE_DE_AVISO.sub(" ", normal)):
+                novos[novo] = set(encontrar_datas(frase)) - {novo}
+                etapas.setdefault(novo, Etapa(nome=_nome_etapa(frase) if rotulo else _SEM_NOME, data=novo))
+                textos.setdefault(novo, frase)
+                continue
         if not rotulo or _RE_FORA.search(normal):
             continue
         # Só vale data depois do rótulo: "Em 16/12/2026 saiu a nova versão ... para
@@ -207,11 +234,26 @@ def achar_prazos(linhas: list[str], hoje: date) -> PrazosAchados:
                 inicios[datas[0]] = inicio
         fluxo = fluxo or achado.fluxo_continuo
         nome = "Fim do fluxo contínuo" if achado.fluxo_continuo else _nome_etapa(trecho)
+        comuns.update(datas)
         for d in datas:
             etapas.setdefault(d, Etapa(nome=nome, data=d))
             textos.setdefault(d, trecho)
         if not datas and achado.fluxo_continuo:
             textos.setdefault(None, trecho)
+
+    # O prazo prorrogado toma o lugar do anterior da mesma etapa.
+    for novo in sorted(novos):
+        nome = etapas[novo].nome
+        antes = [d for d in etapas if d < novo and (nome == _SEM_NOME or etapas[d].nome in (nome, _SEM_NOME))]
+        velhos = {d for d in antes if d in novos[novo]}
+        if not velhos and novo not in comuns:
+            velhos = set(sorted(antes)[-1:])
+        for d in velhos:
+            nome = etapas[d].nome if nome == _SEM_NOME else nome
+            etapas.pop(d)
+            if d in inicios:
+                inicios.setdefault(novo, inicios[d])
+        etapas[novo] = Etapa(nome="Envio de propostas" if nome == _SEM_NOME else nome, data=novo)
 
     abertura = None
     vigentes: list[date] = []

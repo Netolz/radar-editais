@@ -82,3 +82,65 @@ def test_data_com_ponto_no_fim_da_frase():
 def test_linha_de_tabela_vira_uma_linha_so():
     html = "<table><tr><td><p>Submissão da proposta</p></td><td>20/02/2027</td></tr></table><p>a<br>b</p>"
     assert linhas_visiveis(ler_html(html).body) == ["Submissão da proposta | 20/02/2027", "a", "b"]
+
+
+# ------------------------------------------------------------ prorrogação e reabertura
+
+
+@pytest.mark.parametrize(
+    "linhas, esperado",
+    [
+        (["Inscrições: 01/12/2026 a 15/01/2027", "Inscrições prorrogadas até 15/02/2027"], [date(2027, 2, 15)]),
+        (["O prazo de inscrição foi prorrogado de 15/01/2027 para 15/02/2027."], [date(2027, 2, 15)]),
+        (["Inscrições até 15/01/2027", "Retificação: inscrições até 15/02/2027"], [date(2027, 2, 15)]),
+        (["Inscrições até 15/01/2027", "Publicada a prorrogação das inscrições até 15/02/2027"], [date(2027, 2, 15)]),
+        (["Inscrições até 15/01/2027", "Prazo prorrogado até 15/02/2027"], [date(2027, 2, 15)]),
+        # duas prorrogações seguidas
+        (
+            ["Inscrições até 05/01/2027", "Inscrições prorrogadas até 15/01/2027", "Inscrições prorrogadas até 15/02/2027"],
+            [date(2027, 2, 15)],
+        ),
+        # a página já foi atualizada: o aviso repete a data, e a 1ª chamada continua valendo
+        (
+            ["1ª chamada: inscrições até 15/01/2027", "2ª chamada: inscrições até 15/02/2027",
+             "Inscrições da 2ª chamada prorrogadas até 15/02/2027"],
+            [date(2027, 1, 15), date(2027, 2, 15)],
+        ),
+        # prorrogar uma etapa não mexe na outra
+        (
+            ["Envio de pré-propostas até 10/01/2027", "Inscrições até 15/03/2027", "Inscrições prorrogadas até 30/03/2027"],
+            [date(2027, 1, 10), date(2027, 3, 30)],
+        ),
+    ],
+)
+def test_prorrogacao_substitui_o_prazo_antigo(linhas, esperado):
+    assert datas(*linhas) == esperado
+
+
+def test_prorrogacao_guarda_a_abertura():
+    achados = achar_prazos(["Inscrições: 01/12/2026 a 15/01/2027", "Inscrições prorrogadas até 15/02/2027"], HOJE)
+    assert achados.abertura == date(2026, 12, 1)
+
+
+def test_reabertura_da_tabela_da_capes():
+    # OBEDUC-EI: sem a terceira linha, o edital saía "encerrado" oito dias antes da hora
+    linhas = [
+        "Início do período de submissão de propostas | 24/08/2026",
+        "Encerramento do período de submissão de propostas | 05/10/2026",
+        "Reabertura do período de submissão de propostas | Da data de publicação do Edital de Alteração no "
+        "Diário Oficial da União até as 17h (horário oficial de Brasília) do dia 13/10/2026",
+    ]
+    assert datas(*linhas)[-1] == date(2026, 10, 13)
+
+
+@pytest.mark.parametrize(
+    "linha",
+    [
+        "09/07/2026 | Prorrogação do Edital nº 1/2026 - Inscrições, formato pdf, 65,6kb",
+        "Retificação do edital publicada em 10/01/2027: regras para inscrição",
+        "O prazo de execução dos projetos poderá ser prorrogado até 31/12/2028",
+        "Inscrições suspensas em 20/12/2026 por decisão judicial",
+    ],
+)
+def test_aviso_que_nao_muda_o_prazo_fica_de_fora(linha):
+    assert datas(linha) == []
