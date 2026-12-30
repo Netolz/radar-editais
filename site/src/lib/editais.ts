@@ -2,8 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { ItemLista } from "./filtros";
-import { calcularStatus, comparar, diasEntre, emAberto, encerramento, hojeSaoPaulo, type DadosStatus } from "./status";
+import type { ItemLista } from "./filtros.ts";
+import { calcularStatus, comparar, diasEntre, emAberto, encerramento, hojeSaoPaulo, type DadosStatus } from "./status.ts";
 
 export interface Documento {
   titulo: string;
@@ -45,7 +45,6 @@ export interface SaudeFonte {
   url_institucional?: string; // falta nos dados gravados antes da fase 3
   situacao: "ok" | "falha" | "zerada";
   ultima_coleta_ok: string | null;
-  itens: number;
 }
 
 const JANELA_DIAS = 60;
