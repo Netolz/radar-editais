@@ -25,3 +25,6 @@ Thumbs.db
 
 # Arquivos de trabalho das skills superpowers
 .superpowers/
+
+# Licença da Remotion não deixa claro que se pode republicar (ver skills/ORIGEM.md)
+.claude/skills/remotion-best-practices/
