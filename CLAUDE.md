@@ -108,21 +108,30 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
     alterada, e mostrar quantos editais vieram. Commits pequenos.
 
 ## Estado atual
-- Fase concluída: 1 (fundação, 09/12/2026). Próxima: 2 (fontes prioritárias)
-- Datas conferidas pelo usuário contra o site oficial em 5 editais (CNPq 31 e
-  34/2026; FAPESP 18515 com pré-proposta, 18378 com prazo vago, 18407): todas
-  batem.
+- Fase concluída: 2 (fontes prioritárias, 30/12/2026). Próxima: 3 (no ar)
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
   Actions; o site só é publicado na fase 3)
-- Fontes funcionando: cnpq (11 editais em 09/12/2026), fapesp (20)
-- Teste de acesso pelo GitHub Actions (09/12/2026): as 8 URLs das fontes A
-  respondem 200 com a página certa; nenhuma bloqueada, sem alternativa a decidir.
-- Red test da fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3).
+- Fontes funcionando em 30/12/2026, com o número de editais da coleta real:
+  bndes 6, capes 37, cnpq 12, embrapii 8, fapesc 3,
+  fapesp 19, finep 34, minc 1, transferegov 25. No arquivo: 150.
+- Conferências (como e quando, em docs/fontes/):
+  - Fase 1: 5 editais do CNPq e da FAPESP, datas conferidas pelo usuário.
+  - Fase 2, pelo Claude: FINEP com 34 de 34 chamadas do gabarito e prazos iguais;
+    tema e público certos em 26 de 30 editais sorteados (87%; meta 85%).
+- Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 a
+  fazer com /red-test.
 - Pendências:
-  - Fase 2: definir os marcadores de transferegov, finep e bndes. A URL de
-    seleção de fundos do BNDES hoje abre "Modalidades e Critérios de Seleção de
-    Fundos de Investimentos": conferir se ainda é a página das chamadas.
+  - Ler o teste de acesso das 6 fontes A pelo GitHub Actions disparado em
+    30/12/2026 (gh run view 52846498551 --log) antes de ligar o robô na fase 3.
+  - "3 dias seguidos sem erro" (fase 2) só se prova com o robô no ar: conferir o
+    campo sem_falha_desde de cada fonte A em data/saude_fontes.json, a partir do
+    3º dia depois da fase 3. É o Claude quem confere, no começo da fase 4.
+  - A API da FINEP responde sem login. Se fechar, usar Playwright; nunca a
+    credencial que aparece no código da página (docs/fontes/finep.md).
+  - Transferegov: quase todos os programas vencem em 31/12. Lista curta em
+    janeiro é esperada; o portão de qualidade da fase 3 não pode tratar isso
+    como erro da coleta (olhar vencimento por data, não só a queda de abertos).
   - Fase 3: no radar.yml, usar actions/checkout@v7, setup-python@v7 e
     setup-node@v7 com node 24 (as versões antigas rodam em Node 20, que o
     GitHub está desligando); a coleta sai com 0 mesmo com fonte em falha, então
