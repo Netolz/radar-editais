@@ -4,6 +4,8 @@
     python -m coleta rodar --todas
     python -m coleta rodar --agenda auto
     python -m coleta testar-acesso
+    python -m coleta portao --antes PASTA --avisos ARQUIVO
+    python -m coleta avisar ARQUIVO
 
 Só este módulo grava os arquivos de data/.
 """
@@ -14,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -34,6 +37,7 @@ from coleta.normalizar import (
     mesclar,
     remover_duplicadas,
 )
+from coleta.portao import conferir, montar_avisos, sincronizar_issues
 from coleta.rede import ErroRede, Rede
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -103,6 +107,7 @@ def _registrar_saude(
             "nome": fonte.nome,
             "prioridade": fonte.prioridade,
             "url": fonte.urls[0],
+            "url_institucional": fonte.url_institucional,
             "ultima_tentativa": agora.isoformat(),
             "situacao": resultado.situacao,
             "mensagem": resultado.mensagem,
@@ -113,6 +118,8 @@ def _registrar_saude(
     registro.setdefault("conteudo_mudou_em", None)
     registro["falhas_seguidas"] = 0 if resultado.situacao != "falha" else anterior.get("falhas_seguidas", 0) + 1
     registro["zeradas_seguidas"] = 0 if resultado.situacao != "zerada" else anterior.get("zeradas_seguidas", 0) + 1
+    # falha e zerada alternadas também são problema seguido (issue no portao.py)
+    registro["problemas_seguidos"] = 0 if resultado.ok else anterior.get("problemas_seguidos", 0) + 1
     # Prova dos "3 dias seguidos sem erro": início da sequência atual de coletas boas.
     # Mais de 2 dias sem coletar quebra a sequência, porque ninguém testou a fonte.
     ultima_ok = anterior.get("ultima_coleta_ok")
@@ -261,6 +268,34 @@ def comando_rodar(args: argparse.Namespace) -> int:
     return 1 if problemas and args.estrito else 0
 
 
+# ---------------------------------------------------------------- portão e avisos
+
+
+def comando_portao(args: argparse.Namespace) -> int:
+    """Se a coleta nova não passar, devolve os editais anteriores; a saúde nova fica."""
+    antes, pasta = Path(args.antes), Path(args.dados)
+    motivos = conferir(
+        ler_editais(antes),
+        ler_json(pasta / "editais.json", {"editais": []}),
+        agora_sp().date(),
+        args.aceitar_queda,
+    )
+    if motivos:
+        shutil.copy(antes / "editais.json", pasta / "editais.json")
+        print("COLETA NÃO PUBLICADA: " + "; ".join(motivos))
+    else:
+        print("Portão de qualidade: coleta aprovada.")
+    saude = ler_json(pasta / "saude_fontes.json", {})
+    gravar_json(Path(args.avisos), montar_avisos(motivos, carregar_fontes(), saude))
+    return 0
+
+
+def comando_avisar(args: argparse.Namespace) -> int:
+    # sem ler_json: arquivo que falta tem de dar erro, não fechar todas as issues
+    sincronizar_issues(json.loads(Path(args.avisos).read_text(encoding="utf-8")))
+    return 0
+
+
 # ---------------------------------------------------------------- teste de acesso
 
 
@@ -321,6 +356,19 @@ def main(argv: list[str] | None = None) -> int:
     teste = sub.add_parser("testar-acesso", help="confere se as fontes A respondem")
     teste.add_argument("--todas-prioridades", action="store_true")
     teste.set_defaults(func=comando_testar_acesso)
+
+    portao = sub.add_parser("portao", help="confere a coleta nova antes do commit")
+    portao.add_argument("--antes", required=True, help="cópia da pasta data/ feita antes da coleta")
+    portao.add_argument("--avisos", required=True, help="arquivo que recebe as issues a abrir")
+    portao.add_argument("--dados", default=str(PASTA_DADOS), help="pasta dos JSON (padrão: data/)")
+    portao.add_argument(
+        "--aceitar-queda", action="store_true", help="publica mesmo com queda nos abertos"
+    )
+    portao.set_defaults(func=comando_portao)
+
+    avisar = sub.add_parser("avisar", help="abre e fecha as issues do portão (usa o gh)")
+    avisar.add_argument("avisos", help="arquivo gravado pelo comando portao")
+    avisar.set_defaults(func=comando_avisar)
 
     args = parser.parse_args(argv)
     return args.func(args)
