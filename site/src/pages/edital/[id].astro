@@ -90,6 +90,23 @@ const descricao = `${e.orgao} · ${textoPrazo(e)}`;
       )
     }
 
+    {
+      (e.tambem_divulgado_por ?? []).length > 0 && (
+        <>
+          <h2>Também divulgado por</h2>
+          <ul>
+            {(e.tambem_divulgado_por ?? []).map((d) => (
+              <li>
+                <a href={d.edital_id ? caminho(`edital/${d.edital_id}`) : d.url} rel="noopener">
+                  {d.nome}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
     <p class="meta">
       Abrangência: {e.abrangencia.join(", ") || "não informada"} · Visto na fonte em{" "}
       {formatarData(e.visto_pela_ultima_vez.slice(0, 10))}

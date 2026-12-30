@@ -14,6 +14,13 @@ export interface Documento {
   url: string;
 }
 
+export interface Divulgacao {
+  fonte_id: string;
+  nome: string;
+  url: string;
+  edital_id: string | null; // tem página própria no radar
+}
+
 export interface Edital {
   id: string;
   fonte_id: string;
@@ -35,6 +42,7 @@ export interface Edital {
   atualizado_em: string;
   visto_pela_ultima_vez: string;
   coletas_ausente: number;
+  tambem_divulgado_por?: Divulgacao[]; // falta nos dados gravados antes da fase 2
 }
 
 interface Arquivo {
