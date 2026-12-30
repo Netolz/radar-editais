@@ -21,6 +21,7 @@ USER_AGENT = f"RadarEditais/0.1 (+https://github.com/Netolz/radar-editais; {EMAI
 TIMEOUT_S = 30.0
 INTERVALO_POR_DOMINIO_S = 1.0
 TENTATIVAS = 3
+FALHAS_PARA_DESISTIR = 3  # endereços seguidos sem resposta: o site está fora do ar
 ESPERA_INICIAL_S = 2.0  # 2 s, depois 4 s
 ESPERA_MAXIMA_S = 120.0  # teto para o Retry-After de um 429
 
@@ -69,6 +70,7 @@ class Rede:
         self._dormir = dormir
         self._relogio = relogio
         self._ultimo_acesso: dict[str, float] = {}
+        self._falhas_seguidas: dict[str, int] = {}
         self._robots: dict[str, RobotFileParser] = {}
         self._respeitar_robots = respeitar_robots
 
@@ -124,6 +126,9 @@ class Rede:
 
         Com 429, respeita o Retry-After do site (até ESPERA_MAXIMA_S).
         """
+        dominio = urlsplit(url).netloc.lower()
+        if self._falhas_seguidas.get(dominio, 0) >= FALHAS_PARA_DESISTIR:
+            raise ErroRede(f"{dominio} parou de responder nesta execução; {url} não foi tentada")
         ultimo_erro = "erro desconhecido"
         espera = 0.0
         for tentativa in range(TENTATIVAS):
@@ -141,7 +146,9 @@ class Rede:
                 if resp.status_code == 429 and pedido.isdigit():
                     espera = min(float(pedido), ESPERA_MAXIMA_S)
                 continue
+            self._falhas_seguidas[dominio] = 0
             return resp
+        self._falhas_seguidas[dominio] = self._falhas_seguidas.get(dominio, 0) + 1
         raise ErroRede(f"{ultimo_erro} em {url} depois de {TENTATIVAS} tentativas")
 
     def baixar_bytes(self, url: str) -> bytes:

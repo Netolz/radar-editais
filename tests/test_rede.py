@@ -143,3 +143,34 @@ def test_sem_charset_nenhum_vale_utf8():
     corpo = "<html><body>Inscrições</body></html>".encode("utf-8")
     rede, _ = montar(lambda req: httpx.Response(200, content=corpo, headers={"content-type": "text/html"}))
     assert "Inscrições" in rede.baixar("https://a.gov.br/x").texto
+
+
+def test_site_travado_nao_prende_a_coleta_inteira():
+    """gov.br parado: 37 páginas da Capes levavam 56 minutos de espera."""
+    relogio = Relogio()
+    pedidos = []
+
+    def responder(request):
+        pedidos.append(request.url.host)
+        if request.url.host == "bom.br":
+            return httpx.Response(200, text="ok")
+        relogio.t += 30
+        raise httpx.ReadTimeout("parado", request=request)
+
+    rede, _ = montar(responder, relogio)
+    for i in range(37):
+        with pytest.raises(ErroRede):
+            rede.baixar(f"https://parado.br/{i}")
+    assert relogio.t < 6 * 60
+    assert rede.baixar("https://bom.br/").texto == "ok"  # os outros sites seguem
+
+
+def test_pagina_com_erro_isolado_nao_desliga_o_site():
+    def responder(request):
+        return httpx.Response(500 if request.url.path.startswith("/ruim") else 200, text="ok")
+
+    rede, _ = montar(responder)
+    for i in range(8):
+        with pytest.raises(ErroRede):
+            rede.baixar(f"https://a.br/ruim{i}")
+        assert rede.baixar(f"https://a.br/bom{i}").texto == "ok"
