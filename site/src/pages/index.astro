@@ -222,7 +222,7 @@ const secoes = [
     padding-top: clamp(1.5rem, 5vw, 3rem);
     /* --R raio; --k quanto cabe para cada lado do centro, em raios */
     --R: min(84vw, 34rem);
-    --k: 0.56;
+    --k: 0.52;
     padding-bottom: calc(var(--R) + 1.25rem);
   }
   .texto {
@@ -295,12 +295,14 @@ const secoes = [
   }
   .ponto {
     --a: calc(var(--t) * 0.94 * asin(min(1, var(--k) / var(--f))));
+    /* para fora do eixo (o sinal de --t), para nenhum ponto cair sobre as legendas */
+    --fora: calc(var(--t) / max(var(--t), -1 * var(--t)) * var(--f) * 22px);
     width: 9px;
     height: 9px;
     border-radius: 50%;
     background: var(--menta);
     transform: translate(
-      calc(sin(var(--a)) * var(--f) * var(--R) - 50%),
+      calc(sin(var(--a)) * var(--f) * var(--R) + var(--fora) - 50%),
       calc(50% - cos(var(--a)) * var(--f) * var(--R))
     );
   }
