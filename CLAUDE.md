@@ -34,20 +34,26 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
   - normalizar.py         datas BR, etapas, status, duplicadas na mesma fonte
   - classificar.py        temas, público-alvo, tipo de apoio e UF por palavras-chave
   - duplicadas.py         a mesma chamada em mais de uma fonte
-  - portao.py             portão de qualidade antes do commit
+  - portao.py             portão de qualidade antes do commit e issues automáticas
   - alertas.py            Telegram, com registro em data/alertas_enviados.json
   - coletores/            um arquivo por fonte (cnpq.py, fapesp.py, finep.py...)
   - coletores/genericos/  govbr.py, rss.py, html_lista.py, ia.py
   - __main__.py           python -m coleta rodar --fonte X | --todas | --agenda auto
+                          (e portao / avisar, usados pelo radar.yml)
 - data/editais.json, data/saude_fontes.json, data/alertas_enviados.json
                           saída versionada; nunca editar à mão
 - fontes.yaml             cadastro das fontes (com marcador e abrangencia_padrao)
-- site/                   Astro; lê ../data/*.json no build
+- site/                   Astro; lê ../data/*.json no build. As regras (status,
+                          prazo, ordem, filtros, .ics) ficam em src/lib, puras, e
+                          valem no build e no navegador; testes em site/tests
 - tests/                  pytest; tests/fixtures/ guarda HTML real das fontes
-- docs/                   PLANO.md, red-tests.md e fontes/ (notas e gabaritos)
+- video/                  vídeo de 12 s da página Sobre, em Remotion; fora do site e
+                          do workflow, só gera site/public/radar.mp4 e radar.jpg
+- docs/                   PLANO.md, red-tests.md, fontes/ (notas e gabaritos) e
+                          design/ (DESIGN.md: cores, letra, forma, movimento, marca)
 - .claude/                settings.json (regras de bloqueio) e skills/
-                          (proxima-fase, red-test; Ponytail e Superpowers, de
-                          terceiros, com versões em skills/ORIGEM.md)
+                          (proxima-fase, red-test; Ponytail, Superpowers e as de
+                          design, de terceiros, com versões em skills/ORIGEM.md)
 - .github/workflows/      radar.yml (coleta e publicação; testes quando há código novo)
                           e teste-acesso.yml (disparo manual)
 
@@ -56,10 +62,12 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
   .venv\Scripts\python -m pip install -e ".[dev]" (Windows) ou
   .venv/bin/python -m pip install -e ".[dev]" (Linux/macOS). Os comandos abaixo
   usam esse python (.venv\Scripts\python no Windows).
-- pytest
+- pytest e, no diretório site/, npm test
 - python -m coleta rodar --todas (sai com 0 mesmo se uma fonte falhar; a falha
   fica em data/saude_fontes.json; --estrito sai com 1)
 - python -m coleta testar-acesso
+- gh workflow run radar.yml (coleta agora). Com -f aceitar_queda=true, publica
+  mesmo com queda de mais de 40%: só depois de conferir que a queda é verdadeira
 - no diretório site/: npm install e npm run dev (Astro 7 pede Node >= 22.23.4)
 
 ## Regras
@@ -120,6 +128,20 @@ com a ferramenta Skill antes de começar; não siga de memória.
 - Fase com várias partes: writing-plans e depois executing-plans.
 - Pedido que não está no docs/PLANO.md: brainstorming.
 - Antes de dizer que terminou: verification-before-completion.
+
+O usuário também pediu as skills de design ao longo de todo o projeto. Mexeu no
+que a pessoa vê (página, componente, CSS, texto, imagem, mensagem do Telegram):
+- Primeiro leia docs/design/DESIGN.md: a direção já está escolhida. Siga; se
+  mudar algo de propósito, atualize o arquivo.
+- Página ou componente: frontend-design, taste-skill e impeccable. Textos:
+  taste-copywriting.
+- Animação: impeccable, em reference/animate.md (é a "animate" que ele pediu).
+- Marca, ícone ou peça nova: brandkit. Imagem parada (prévia, cartaz): canvas-design.
+- Vídeo: remotion-best-practices (fora do git; se faltar, ORIGEM.md diz de onde
+  baixar).
+- Antes de dizer que terminou: ver as páginas em 320, 375, 768 e 1440 px, usar só
+  o teclado, ligar "reduzir movimento" e medir o Lighthouse no celular (90 ou mais;
+  em 30/12/2026 deu 100).
 
 Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Não pare para pedir aprovação nem para o usuário escolher como executar: as
