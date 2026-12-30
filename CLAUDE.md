@@ -46,7 +46,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 - tests/                  pytest; tests/fixtures/ guarda HTML real das fontes
 - docs/                   PLANO.md, red-tests.md e fontes/ (notas e gabaritos)
 - .claude/                settings.json (regras de bloqueio) e skills/
-                          (proxima-fase, red-test)
+                          (proxima-fase, red-test; Ponytail e Superpowers, de
+                          terceiros, com versões em skills/ORIGEM.md)
 - .github/workflows/      radar.yml (coleta e publicação; testes quando há código novo)
                           e teste-acesso.yml (disparo manual)
 
@@ -106,6 +107,29 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
     .env; .env fica no .gitignore.
 14. Antes de dizer que terminou: rodar pytest e uma coleta real da fonte
     alterada, e mostrar quantos editais vieram. Commits pequenos.
+
+## Skills em todo trabalho
+O usuário pediu Ponytail e Superpowers em tudo daqui para a frente. Chame a skill
+com a ferramenta Skill antes de começar; não siga de memória.
+- Sempre que mexer em código: ponytail, nível full. Antes do commit final de uma
+  fase ou correção: ponytail-review no que mudou.
+- Função ou correção nova: test-driven-development (o teste falha antes).
+- Erro, teste quebrado ou fonte com falha: systematic-debugging antes de corrigir.
+- Fase com várias partes: writing-plans e depois executing-plans.
+- Pedido que não está no docs/PLANO.md: brainstorming.
+- Antes de dizer que terminou: verification-before-completion.
+
+Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
+- Não pare para pedir aprovação nem para o usuário escolher como executar: as
+  fases do PLANO.md já estão aprovadas. Escolha, siga e registre a escolha.
+- Trabalho direto no main, sem worktree, branch ou PR. Subagentes, só se o
+  usuário pedir; sem eles, execute e revise na própria sessão.
+- O "mínimo de código" do Ponytail não corta as regras acima: fixture, teste,
+  marcador, validação e registro de falha continuam obrigatórios.
+- Código que já existe não é apagado por ter nascido sem teste antes.
+- Nada publicado em repositório de terceiros (diagnosing-superpowers oferece
+  abrir issue) e ponytail-task-to-pr só quando o usuário chamar.
+- Respostas em português simples, mesmo quando a skill traz modelo em inglês.
 
 ## Estado atual
 - Fase concluída: 2 (fontes prioritárias, 30/12/2026). Próxima: 3 (no ar)

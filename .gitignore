@@ -22,3 +22,6 @@ site/.astro/
 .cache/
 .DS_Store
 Thumbs.db
+
+# Arquivos de trabalho das skills superpowers
+.superpowers/
