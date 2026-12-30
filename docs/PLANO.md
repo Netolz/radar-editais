@@ -110,9 +110,9 @@ Todo edital, venha de onde vier, sai no mesmo formato; o status é sempre calcul
 | `fluxo_continuo` | sim/não | não | sim |
 | `status` | calculado | aberto · encerrando (até 7 dias) · encerrado · fluxo contínuo · previsto · sem prazo informado · retirado da fonte | sim |
 | `valor_total`, `valor_por_projeto` | R$ | 5.000.000 | não |
-| `tipo_apoio` | lista | não reembolsável · crédito · bolsa · prêmio · investimento · contratação de inovação | não |
-| `publico_alvo` | lista | ICT · empresa · MPE/startup · OSC · cooperativa · pesquisador · município · estudante | não |
-| `temas` | lista | agro · socioambiental · clima · CT&I · saúde · social · cultura · energia | não |
+| `tipo_apoio` | lista | não reembolsável · crédito · incentivo fiscal · bolsa · prêmio · investimento · contratação de inovação | não |
+| `publico_alvo` | lista | ICT · empresa · MPE/startup · OSC · cooperativa · pesquisador · professor · estudante · município · estado · consórcio público · empresa pública · fundo de investimento | não |
+| `temas` | lista | agro · socioambiental · clima · cti · saúde · social · cultura · energia · educação · infraestrutura · segurança | não |
 | `abrangencia` | lista | nacional · SP · MG · GO · internacional | não |
 | `documentos` | lista de links | PDF do edital, anexos, retificações | não |
 | `coletado_em`, `atualizado_em` | data e hora | 2026-12-04T09:00-03:00 | sim |
@@ -123,7 +123,7 @@ Todo edital, venha de onde vier, sai no mesmo formato; o status é sempre calcul
 Regras do normalizador:
 
 - **Id estável:** vem do código da própria fonte (número da chamada, id na URL) ou da URL canônica. O título só entra em último caso, porque muda quando a chamada é retificada.
-- **Duplicadas:** mesma URL canônica, ou mesmo número/ano + mesmo órgão, viram um registro só (a FAPESP repete chamadas em várias seções). Fora disso nada é fundido; a página do edital mostra "também divulgado por".
+- **Duplicadas:** mesma URL canônica, ou mesmo número/ano + mesmo órgão + títulos compatíveis, viram um registro só (a FAPESP repete chamadas em várias seções; a Embrapii tem três séries com o mesmo "nº 01/2026"). Fora disso nada é fundido; a página do edital mostra "também divulgado por".
 - **Prazos:** `prazo_texto` guarda o que a fonte escreveu. Se não der para virar data exata, `prazo_precisao` registra isso e o status fica "sem prazo informado"; nunca se inventa um dia. Em chamada com etapas, `data_encerramento` é a próxima etapa; depois que a última passa, fica a data dela e o status vira encerrado.
 - **Página válida:** cada fonte tem um `marcador`, um texto que só existe na página certa. Sem o marcador, a coleta conta como falha (layout mudou ou página de bloqueio); com o marcador e zero itens, a fonte está vazia de verdade.
 - **Nada se apaga, nada vira zumbi:** edital que some da fonte continua no arquivo; se ficar ausente por 4 coletas seguidas bem-sucedidas, sem prazo vencido, passa a "retirado da fonte". Coleta que falhou não entra na conta.
@@ -197,7 +197,7 @@ Pronto quando:
 
 - [ ] `pytest` passa.
 - [ ] Uma coleta real traz todas as chamadas abertas das duas páginas, sem duplicadas (no teste de 04/12/2026 eram 11 do CNPq e 21 da FAPESP).
-- [ ] Datas conferidas à mão em 5 editais contra o site oficial, incluindo um com pré-proposta e um com prazo vago.
+- [ ] Datas conferidas em 5 editais contra o site oficial, incluindo um com pré-proposta e um com prazo vago.
 - [ ] O teste de acesso mostra quais fontes A respondem ao GitHub Actions com o marcador presente. Se alguma for bloqueada, a alternativa (ver Riscos) está decidida antes da fase 2.
 - [ ] O site local mostra a lista ordenada por prazo.
 
@@ -206,14 +206,14 @@ Pronto quando:
 1. Transferegov: programas com janela aberta para proponentes voluntários, a partir do CSV diário. Conferir nos dados reais os valores de situação. Como a extração diária termina até as 9h, só considerar desatualizado o arquivo com mais de 2 dias.
 2. Coletor genérico gov.br e coletor genérico RSS.
 3. BNDES (lista de páginas) e Embrapii.
-4. FINEP: no primeiro dia da fase, abrir o site no navegador e anotar as chamadas abertas (nome e prazo) em `docs/fontes/finep-gabarito.md`. Depois investigar a API interna do site; se não existir, Playwright, com o navegador guardado em cache entre execuções. Registrar o que foi descoberto em `docs/fontes/finep.md`.
+4. FINEP: no primeiro dia da fase, o Claude abre o site no navegador e anota as chamadas abertas (nome e prazo) em `docs/fontes/finep-gabarito.md`. Depois investigar a API interna do site; se não existir, Playwright, com o navegador guardado em cache entre execuções. Registrar o que foi descoberto em `docs/fontes/finep.md`.
 5. Classificação por palavras-chave (temas, público-alvo, tipo de apoio e UF), com a `abrangencia_padrao` da fonte quando o edital não disser.
 6. Duplicadas entre fontes só pela regra do modelo de dados (mesma URL, ou mesmo número/ano + órgão); nos demais casos, "também divulgado por".
 
 Pronto quando:
 
 - [ ] As fontes A coletam sem erro, e com itens, por 3 dias seguidos.
-- [ ] Numa amostra de 30 editais conferida à mão, pelo menos 85% têm tema e público-alvo corretos.
+- [ ] Numa amostra de 30 editais conferida pelo Claude contra a página oficial, pelo menos 85% têm tema e público-alvo corretos.
 - [ ] A FINEP traz todas as chamadas do gabarito anotado no navegador.
 
 ### Fase 3 — No ar
@@ -293,7 +293,7 @@ O Claude Code trabalha melhor com três coisas: um `CLAUDE.md` na raiz com as re
 ### Como usar
 
 1. Use o kit `radar-editais.zip`: descompacte e abra a pasta no Claude Code (app desktop ou terminal). Ele já traz o `CLAUDE.md`, este plano em `docs/PLANO.md`, regras de bloqueio em `.claude/settings.json` (nunca forçar push, nunca ler o `.env`) e os comandos `/proxima-fase` e `/red-test`.
-2. Digite `/proxima-fase`. O Claude Code lê o "Estado atual" do `CLAUDE.md`, descobre a fase seguinte, mostra o plano, executa, confere sozinho os critérios que dá para conferir e para quando precisa de você (login, conferência de datas, gabarito, tokens).
+2. Digite `/proxima-fase`. O Claude Code lê o "Estado atual" do `CLAUDE.md`, descobre a fase seguinte, mostra o plano, executa e confere sozinho, inclusive datas e gabaritos. Só para quando precisa de algo que ele não pode fazer (login, tokens, autorizar gasto).
 3. Uma fase por sessão. No fim de cada uma, ele atualiza o "Estado atual", faz commit e envia ao GitHub.
 4. `/red-test` revisa a fase atual como um revisor cético e já corrige o que encontrar.
 5. Prefira rodar no seu computador: as coletas precisam acessar os sites das fontes. Numa sessão na nuvem, a rede vem limitada por padrão; libere os domínios das fontes ou mude o acesso para Full nas configurações do ambiente ([Claude Code Docs](https://code.claude.com/docs/en/cloud-environments.md)).
@@ -310,7 +310,7 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 ## Antes de começar
 - O plano completo está em docs/PLANO.md. Execute só a fase pedida; não adiante fases.
 - Para avançar, o usuário digita /proxima-fase (.claude/skills/proxima-fase).
-  Uma fase por sessão; pare nos pontos que precisam do usuário.
+  Uma fase por sessão, sem passos manuais para o usuário (só login, token e gasto).
 - Nomes no código em português sem acento (data_encerramento). Comentários,
   mensagens e commits em português.
 - Adapte os comandos ao sistema operacional da máquina (Windows, macOS ou Linux).
@@ -318,7 +318,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 ## Estrutura
 - coleta/                 pacote Python
   - modelos.py            Edital e Fonte (pydantic)
-  - normalizar.py         datas BR, etapas, status, duplicadas, classificação
+  - normalizar.py         datas BR, etapas, status, duplicadas na mesma fonte
+  - classificar.py        temas, público-alvo, tipo de apoio e UF por palavras-chave
+  - duplicadas.py         a mesma chamada em mais de uma fonte
   - portao.py             portão de qualidade antes do commit
   - alertas.py            Telegram, com registro em data/alertas_enviados.json
   - coletores/            um arquivo por fonte (cnpq.py, fapesp.py, finep.py...)
@@ -394,7 +396,7 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 | Fase | Cole no Claude Code |
 | --- | --- |
 | 1 | Leia o CLAUDE.md e o docs/PLANO.md. Vamos executar só a Fase 1. Antes de escrever código, mostre a lista de arquivos que vai criar e suas dúvidas. Depois implemente, rode os testes e uma coleta real do CNPq e da FAPESP, e me mostre 5 editais com as datas para eu conferir no site oficial, um deles com pré-proposta. Crie também o teste-acesso.yml (código HTTP + marcador), envie ao GitHub e me diga como dispará-lo. |
-| 2 | Fase 2 do docs/PLANO.md. Anotei hoje as chamadas abertas da FINEP em docs/fontes/finep-gabarito.md. Comece pelo Transferegov, só com a janela de proponentes voluntários, e pelos coletores genéricos gov.br e RSS. Para a FINEP, abra o site com Playwright, observe as requisições de rede e me diga se existe uma API JSON antes de decidir como coletar. |
+| 2 | Fase 2 do docs/PLANO.md. Anote pelo navegador as chamadas abertas da FINEP em docs/fontes/finep-gabarito.md. Comece pelo Transferegov, só com a janela de proponentes voluntários, e pelos coletores genéricos gov.br e RSS. Para a FINEP, abra o site com Playwright, observe as requisições de rede e me diga se existe uma API JSON antes de decidir como coletar. |
 | 3 | Fase 3: crie o radar.yml como workflow único, com os dois caminhos do plano (coleta com portão de qualidade; testes quando há código novo), coleta às 7h e às 16h de Brasília (em UTC, num minuto quebrado como :17), permissions, concurrency com cancel-in-progress: false e git pull --rebase. Configure o base do Astro e gere página para todo edital. Depois simule a falha de uma fonte e uma queda de 50% nos dados e me mostre as issues abertas. |
 | 4a | Fase 4a: a planilha de fontes está em data/fontes\_planilha.csv. Gere o fontes.yaml sugerindo tipo de coletor, marcador e abrangência padrão de cada fonte, me mostre o resumo por tipo e ative as fontes gov.br, RSS e lista HTML. |
 | 4b | Fase 4b: implemente o coletor ia com hash do texto principal, um nível de link por edital e o limite de gasto que eu definir. Rode em 10 fontes e me mostre o custo e quantos editais vieram com prazo. |
@@ -452,7 +454,7 @@ A fase 0 é sua e leva uma tarde: contas, configuração e login do GitHub, inst
 - [ ] Para a fase 4b, se quiser a camada de IA: conta no Console da Anthropic com limite de gasto mensal.
 - [ ] Decidir o nome final e se vale ter domínio próprio.
 
-O gabarito da FINEP não entra aqui: ele é anotado no primeiro dia da fase 2, para não chegar desatualizado.
+O gabarito da FINEP não entra aqui: o Claude levanta no primeiro dia da fase 2, para não chegar desatualizado.
 
 ## Fontes consultadas
 

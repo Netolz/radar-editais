@@ -6,7 +6,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 ## Antes de começar
 - O plano completo está em docs/PLANO.md. Execute só a fase pedida; não adiante fases.
 - Para avançar, o usuário digita /proxima-fase (.claude/skills/proxima-fase).
-  Uma fase por sessão; pare nos pontos que precisam do usuário.
+  Uma fase por sessão, sem passos manuais para o usuário: anotar e conferir é
+  trabalho do Claude. Só pare para login, token nos Secrets, conta ou gasto.
 - Primeira vez (o usuário escreve "prepare o projeto"), nesta ordem:
   1. Se existir config-claude/ e não existir .claude/, renomeie config-claude/
      para .claude/.
@@ -30,7 +31,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 ## Estrutura
 - coleta/                 pacote Python
   - modelos.py            Edital e Fonte (pydantic)
-  - normalizar.py         datas BR, etapas, status, duplicadas, classificação
+  - normalizar.py         datas BR, etapas, status, duplicadas na mesma fonte
+  - classificar.py        temas, público-alvo, tipo de apoio e UF por palavras-chave
+  - duplicadas.py         a mesma chamada em mais de uma fonte
   - portao.py             portão de qualidade antes do commit
   - alertas.py            Telegram, com registro em data/alertas_enviados.json
   - coletores/            um arquivo por fonte (cnpq.py, fapesp.py, finep.py...)
