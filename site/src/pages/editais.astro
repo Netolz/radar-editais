@@ -2,13 +2,14 @@
 import Cartao from "../components/Cartao.astro";
 import Base from "../layouts/Base.astro";
 import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
-import { calcularStatus, emAberto, hojeSaoPaulo } from "../lib/status";
+import { calcularStatus, emAberto, grupoPrazo, hojeSaoPaulo } from "../lib/status";
 
 const hoje = hojeSaoPaulo();
 const saude = lerSaude();
 const lista = listaPrincipal(lerArquivo().editais, hoje);
 const aberto = lista.map((e) => emAberto(calcularStatus(e, hoje)));
 const abertos = aberto.filter(Boolean).length;
+const grupos = lista.map((e) => grupoPrazo(e, hoje));
 
 const opcoes = (valores: string[], nome = (v: string) => v) =>
   [...new Set(valores)].map((v) => [v, nome(v)]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
@@ -48,21 +49,23 @@ const filtros = [
   titulo="Buscar editais — Radar de Editais"
   descricao="Busque editais de fomento por tema, público, tipo de apoio, estado, fonte e prazo."
 >
-  <h1>Buscar editais</h1>
-
-  <form role="search">
-    <div class="busca">
-      <label class="so-leitor" for="q">Buscar por texto</label>
+  <div class="cabecalho escuro trilho">
+    <h1>Buscar editais</h1>
+    <form class="busca" id="busca" role="search">
+      <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
       <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
-    </div>
-    <details>
+    </form>
+  </div>
+
+  <div class="mesa trilho">
+    <details class="filtros">
       <summary>Filtros<span data-quantos></span></summary>
       <div class="grade">
         {
           filtros.map((f) => (
             <label>
               {f.rotulo}
-              <select class="campo" name={f.nome}>
+              <select class="campo" name={f.nome} form="busca" data-rotulo={f.rotulo}>
                 <option value="">{f.vazio}</option>
                 {f.opcoes.map(([valor, nome]) => (
                   <option value={valor}>{nome}</option>
@@ -73,20 +76,33 @@ const filtros = [
         }
       </div>
     </details>
-  </form>
-  <noscript><p>A busca e os filtros precisam de JavaScript; a lista abaixo funciona sem ele.</p></noscript>
 
-  <p class="contagem">
-    <span role="status" data-contagem>{abertos} editais</span>
-    <button type="button" class="link" data-limpar hidden>Limpar filtros</button>
-  </p>
+    <section aria-label="Resultados">
+      <noscript><p>A busca e os filtros precisam de JavaScript; a lista abaixo funciona sem ele.</p></noscript>
+      <div class="contagem">
+        <p class="larga" role="status" data-contagem tabindex="-1">{abertos} editais</p>
+        <button type="button" class="link" data-limpar hidden>Limpar tudo</button>
+      </div>
+      <p class="escolhidos" data-escolhidos hidden></p>
+      <p class="suave" data-nada hidden>Tente uma palavra mais curta ou tire um dos filtros.</p>
 
-  <ul class="lista" id="lista">
-    {lista.map((e, i) => <Cartao e={e} oculto={!aberto[i]} />)}
-  </ul>
-  <p hidden data-encerrados>
-    <button type="button" class="botao claro"></button>
-  </p>
+      <ul class="lista" id="lista">
+        {
+          lista.map((e, i) => (
+            <Fragment>
+              {aberto[i] && grupos[i] !== grupos[i - 1] && (
+                <li class="grupo"><h2>{grupos[i]}</h2></li>
+              )}
+              <Cartao e={e} oculto={!aberto[i]} />
+            </Fragment>
+          ))
+        }
+      </ul>
+      <p hidden data-encerrados>
+        <button type="button" class="botao claro"></button>
+      </p>
+    </section>
+  </div>
 </Base>
 
 <script>
@@ -94,26 +110,30 @@ const filtros = [
 
   import { combina, normalizar, palavrasBusca } from "../lib/filtros";
   import { atualizar } from "../lib/pagina";
-  import { comparar, hojeSaoPaulo } from "../lib/status";
+  import { comparar, grupoPrazo, hojeSaoPaulo } from "../lib/status";
 
   const hoje = hojeSaoPaulo();
-  const form = document.querySelector("form")!;
+  const form = document.querySelector<HTMLFormElement>("#busca")!;
   const lista = document.querySelector<HTMLElement>("#lista")!;
   const contagem = document.querySelector<HTMLElement>("[data-contagem]")!;
   const quantos = document.querySelector<HTMLElement>("[data-quantos]")!;
   const limpar = document.querySelector<HTMLElement>("[data-limpar]")!;
   const encerrados = document.querySelector<HTMLElement>("[data-encerrados]")!;
   const detalhes = document.querySelector("details")!;
+  const escolhidos = document.querySelector<HTMLElement>("[data-escolhidos]")!;
+  const nada = document.querySelector<HTMLElement>("[data-nada]")!;
+  const selects = [...detalhes.querySelectorAll("select")];
 
   const itens = [...lista.querySelectorAll<HTMLElement>("[data-e]")].map((li) => {
     const dados = atualizar(li, hoje);
     // parte por parte: o textContent do cartão inteiro cola "SP" em "Área"
-    const partes = [...li.children].map((c) => c.textContent);
+    const partes = [...li.querySelectorAll("[data-busca]")].map((c) => c.textContent);
     const texto = [...partes, ...dados.temas, ...dados.publico, ...dados.apoio].join(" ");
-    return { li, id: li.dataset.id!, texto, dados };
+    return { li, id: li.dataset.id!, texto, dados, grupo: grupoPrazo(dados, hoje) };
   });
   itens.sort((a, b) => comparar(a.dados, b.dados, hoje));
-  if (itens.some(({ li }, i) => lista.children[i] !== li)) lista.append(...itens.map(({ li }) => li));
+  const cartoes = lista.querySelectorAll("[data-e]");
+  if (itens.some(({ li }, i) => cartoes[i] !== li)) lista.append(...itens.map(({ li }) => li));
 
   let indice: MiniSearch | undefined; // montado só quando alguém busca
   function acharTexto(q: string): Set<string> | null {
@@ -142,15 +162,35 @@ const filtros = [
     const passa = (i: (typeof itens)[number], f: URLSearchParams) =>
       (!achados || achados.has(i.id)) && combina(i.dados, f, hoje);
     let visiveis = 0;
+    let grupo = "";
+    lista.querySelectorAll(".grupo").forEach((g) => g.remove());
     for (const i of itens) {
       i.li.hidden = !passa(i, filtros);
-      if (!i.li.hidden) visiveis++;
+      if (i.li.hidden) continue;
+      visiveis++;
+      if (i.grupo !== grupo) i.li.insertAdjacentHTML("beforebegin", `<li class="grupo"><h2>${(grupo = i.grupo)}</h2></li>`);
     }
     contagem.textContent = visiveis ? plural(visiveis, "edital").replace("editals", "editais") : "Nenhum edital encontrado";
 
-    const usados = [...filtros.keys()].filter((n) => n !== "q").length;
-    quantos.textContent = usados ? ` (${usados})` : "";
+    nada.hidden = visiveis > 0;
+    const usados = selects.filter((s) => s.value);
+    quantos.textContent = usados.length ? ` (${usados.length})` : "";
     limpar.hidden = !filtros.size;
+    escolhidos.hidden = !usados.length;
+    escolhidos.replaceChildren(
+      ...usados.map((s) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = `${s.dataset.rotulo}: ${s.selectedOptions[0].text}`;
+        b.ariaLabel = `Tirar filtro ${b.textContent}`;
+        b.addEventListener("click", () => {
+          s.value = "";
+          aplicar();
+          contagem.focus();
+        });
+        return b;
+      }),
+    );
 
     // quem busca um edital que acabou de fechar precisa saber que ele existe
     const comTodos = new URLSearchParams(filtros);
@@ -168,13 +208,16 @@ const filtros = [
       if (campo instanceof HTMLInputElement || campo instanceof HTMLSelectElement) campo.value = valor;
     }
     // valor que não existe na lista deixa o select sem opção: volta para "Todos"
-    for (const s of form.querySelectorAll("select")) if (s.selectedIndex < 0) s.selectedIndex = 0;
+    for (const s of selects) if (s.selectedIndex < 0) s.selectedIndex = 0;
   }
 
   lerUrl();
   aplicar();
-  detalhes.open = matchMedia("(min-width: 700px)").matches || quantos.textContent !== "";
-  form.addEventListener("input", aplicar);
+  // Ao lado da lista, os filtros ficam sempre à vista; no celular, abrem no toque.
+  const larga = matchMedia("(min-width: 960px)");
+  detalhes.open = larga.matches;
+  larga.addEventListener("change", () => (detalhes.open = larga.matches));
+  document.addEventListener("input", aplicar); // os selects ficam fora do <form>, ligados por form="busca"
   form.addEventListener("submit", (ev) => ev.preventDefault());
   limpar.addEventListener("click", () => {
     form.reset();
@@ -188,38 +231,138 @@ const filtros = [
 
 <style>
   .busca {
-    margin-bottom: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .mesa {
+    display: grid;
+    gap: 0.5rem 3.5rem;
+    padding-top: 1rem;
   }
   summary {
-    padding: 0.6rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 48px;
+    padding-inline: 1.25rem;
+    border-radius: 99px;
+    background: var(--folha);
+    color: var(--mata);
     font-weight: 600;
-    color: var(--destaque);
     cursor: pointer;
+  }
+  summary::after {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.3rem 0.2rem 0 auto;
+    border: solid var(--verde);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary::after {
+    margin-top: 0.3rem;
+    rotate: 225deg;
   }
   .grade {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 0.9rem;
+    padding-block: 1rem;
   }
   .grade label {
-    font-size: 0.85rem;
-    color: var(--suave);
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 500;
   }
   .contagem {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 44px;
-    margin: 0.5rem 0;
-    font-weight: 600;
+    gap: 1rem;
+    min-height: 3.5rem;
   }
-  .link {
-    font: inherit;
-    border: 0;
-    background: none;
-    color: var(--destaque);
-    text-decoration: underline;
-    cursor: pointer;
+  .contagem p {
+    margin: 0;
+    color: var(--mata);
+    font-size: 1.3rem;
+    outline: 0;
+  }
+  .escolhidos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+  }
+  .escolhidos :global(button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     min-height: 44px;
+    padding: 0.3rem 1rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--folha);
+    color: var(--mata);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .escolhidos :global(button:hover) {
+    background: var(--linha);
+  }
+  .escolhidos :global(button::after) {
+    content: "";
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: linear-gradient(45deg, transparent 43%, currentColor 0 57%, transparent 0),
+      linear-gradient(-45deg, transparent 43%, currentColor 0 57%, transparent 0);
+  }
+  .lista :global(.grupo h2) {
+    padding-block: 2.25rem 0.9rem;
+    font-size: 1.3rem;
+  }
+  .lista :global(.grupo:first-child h2) {
+    padding-top: 0.5rem;
+  }
+  [data-encerrados] {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 960px) {
+    .mesa {
+      grid-template-columns: 15rem 1fr;
+      align-items: start;
+      padding-top: 2rem;
+    }
+    .filtros {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      margin: -4px;
+      padding: 4px;
+    }
+    summary {
+      min-height: 3.5rem;
+      padding: 0;
+      background: none;
+      font-size: 1.3rem;
+      font-stretch: 118%;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      pointer-events: none;
+    }
+    summary::after {
+      content: none;
+    }
+    .grade {
+      padding-block: 0.25rem;
+    }
   }
 </style>

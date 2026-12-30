@@ -17,56 +17,75 @@ const comProblema = fontes.filter(([, f]) => f.situacao !== "ok").length;
   titulo="Fontes monitoradas — Radar de Editais"
   descricao={`As ${fontes.length} fontes oficiais que o radar acompanha e quando cada uma foi lida pela última vez.`}
 >
-  <h1>Fontes monitoradas</h1>
-  <p class="suave">
-    O radar lê {fontes.length} fontes oficiais.{" "}
-    {
-      comProblema
-        ? "Quando a leitura de uma fonte falha, o site continua mostrando os editais da última leitura boa."
-        : "Todas responderam na última leitura."
-    }
-  </p>
+  <div class="cabecalho escuro trilho">
+    <h1>Fontes monitoradas</h1>
+    <p>
+      O radar lê {fontes.length} fontes oficiais.{" "}
+      {
+        comProblema
+          ? "Quando a leitura de uma fonte falha, o site continua mostrando os editais da última leitura boa."
+          : "Todas responderam na última leitura."
+      }
+    </p>
+  </div>
 
-  <ul class="lista">
-    {
-      fontes.map(([id, f]) => (
-        <li>
-          <p class="linha">
-            <a class="nome" href={f.url_institucional ?? f.url} rel="noopener">{f.nome}</a>
-            <span class={`selo ${SITUACAO[f.situacao][0]}`}>{SITUACAO[f.situacao][1]}</span>
-          </p>
-          <p class="suave">
-            Lida {FREQUENCIA[f.prioridade]}. Última leitura boa:{" "}
-            {f.ultima_coleta_ok ? dataHora(f.ultima_coleta_ok) : "nenhuma até agora"}.
-          </p>
-          <p>
-            <a href={caminho("editais") + `?fonte=${id}`}>
+  <div class="trilho">
+    <ul class="lista">
+      {
+        fontes.map(([id, f]) => (
+          <li>
+            <h2><a href={f.url_institucional ?? f.url} rel="noopener">{f.nome}</a></h2>
+            <p><span class={`selo ${SITUACAO[f.situacao][0]}`}>{SITUACAO[f.situacao][1]}</span></p>
+            <p class="leitura">
+              <span>Última leitura boa: {f.ultima_coleta_ok ? dataHora(f.ultima_coleta_ok) : "nenhuma"}</span>
+              <span class="suave">Lida {FREQUENCIA[f.prioridade]}</span>
+            </p>
+            <a class="botao claro" href={caminho("editais") + `?fonte=${id}`}>
               Ver editais<span class="so-leitor"> de {f.nome}</span>
             </a>
-          </p>
-        </li>
-      ))
-    }
-  </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </Base>
 
 <style>
+  .lista {
+    padding-top: 1rem;
+  }
   li {
-    background: var(--cartao);
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-    padding: 0.8rem 0.95rem;
-  }
-  p {
-    margin: 0.2rem 0;
-  }
-  .linha {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    gap: 0.75rem 2rem;
+    justify-items: start;
     align-items: center;
-    gap: 0.6rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--linha);
   }
-  .nome {
+  li p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.35rem;
+  }
+  h2 a {
+    color: var(--mata);
+    text-decoration-color: #8fb0a3;
+  }
+  h2 a:hover {
+    text-decoration-color: currentColor;
+  }
+  .leitura span {
+    display: block;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .leitura .suave {
+    font-weight: 400;
+  }
+  @media (min-width: 760px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) 8rem 20rem auto;
+    }
   }
 </style>

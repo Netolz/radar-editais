@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import { caminho } from "../lib/caminhos";
+---
+
+<Base titulo="Página não encontrada — Radar de Editais" descricao="Este endereço não existe no Radar de Editais.">
+  <div class="escuro trilho">
+    <h1>Esta página não existe</h1>
+    <p>O endereço pode ter mudado ou estar incompleto. Procure o edital pelo nome ou pelo órgão.</p>
+    <form class="busca" action={caminho("editais")} role="search">
+      <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
+      <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+      <button class="botao">Buscar</button>
+    </form>
+  </div>
+</Base>
+
+<style>
+  div {
+    padding-block: clamp(2rem, 8vw, 6rem) clamp(3rem, 10vw, 8rem);
+  }
+  p {
+    margin: 1.1rem 0 1.75rem;
+    max-width: 34rem;
+    color: var(--menta);
+    font-size: 1.1rem;
+  }
+  :global(.rodape) {
+    margin-top: 0;
+    border-top: 1px solid var(--faixa-3);
+  }
+</style>

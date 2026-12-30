@@ -1,7 +1,7 @@
 ---
 import { caminho } from "../lib/caminhos";
 import { itemLista, nomeAbrangencia, type Edital } from "../lib/editais";
-import { calcularStatus, classeStatus, hojeSaoPaulo, textoPrazo } from "../lib/status";
+import { blocoData, calcularStatus, classeStatus, hojeSaoPaulo, textoFalta, textoPrazo } from "../lib/status";
 
 interface Props {
   e: Edital;
@@ -11,56 +11,153 @@ interface Props {
 const { e, oculto = false } = Astro.props;
 const hoje = hojeSaoPaulo();
 const status = calcularStatus(e, hoje);
+const [dia, mes] = blocoData(e, hoje);
 ---
 
 <li class="cartao" data-id={e.id} data-e={JSON.stringify(itemLista(e))} hidden={oculto}>
-  <p class="linha">
-    <span class={`selo ${classeStatus(status)}`} data-selo>{status}</span>
-    <strong data-prazo>{textoPrazo(e, hoje)}</strong>
+  <p class="data" aria-hidden="true"><b data-dia>{dia}</b><span data-mes>{mes}</span></p>
+  <div class="corpo">
+    <a class="titulo" href={caminho(`edital/${e.id}`)} data-busca>{e.titulo}</a>
+    <p class="orgao">
+      <span data-busca>{e.orgao}</span>
+      <span data-busca>{e.abrangencia.map(nomeAbrangencia).join(", ")}</span>
+    </p>
+    {e.resumo && <p class="trecho" data-busca>{e.resumo}</p>}
+  </div>
+  <p class="situacao">
+    <span class={`selo ${classeStatus(status)}`} data-selo data-busca>{status}</span>
+    <strong data-falta>{textoFalta(e, hoje)}</strong>
+    <span class="completo" data-prazo data-busca>{textoPrazo(e, hoje)}</span>
   </p>
-  <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
-  <p class="orgao">{e.orgao} · {e.abrangencia.map(nomeAbrangencia).join(", ")}</p>
-  {e.resumo && <p class="trecho">{e.resumo}</p>}
 </li>
 
 <style>
   .cartao {
-    background: var(--cartao);
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-    padding: 0.8rem 0.95rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    gap: 0.35rem 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--linha);
   }
   p {
     margin: 0;
   }
-  .linha {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.6rem;
-    align-items: center;
-    font-size: 0.9rem;
+  .data {
+    grid-row: span 2;
+    color: var(--mata);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .data b {
+    display: block;
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 2.1rem;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .data b:empty {
+    display: none;
+  }
+  .corpo {
+    min-width: 0;
   }
   .titulo {
-    display: block;
-    margin: 0.4rem 0 0.2rem;
-    font-weight: 600;
+    color: var(--mata);
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: 1.3;
     text-decoration: none;
     overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
-  .titulo:hover {
+  /* A linha toda abre o edital */
+  .titulo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .titulo:focus-visible {
+    outline: 0;
+  }
+  .cartao:has(.titulo:focus-visible) {
+    outline: 3px solid var(--verde);
+    outline-offset: 3px;
+  }
+  .cartao:hover .titulo {
     text-decoration: underline;
   }
-  .orgao,
-  .trecho {
+  .orgao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-top: 0.25rem;
     color: var(--suave);
-    font-size: 0.88rem;
+    font-size: 0.95rem;
+  }
+  .orgao span:first-child {
+    font-weight: 600;
   }
   .trecho {
-    margin-top: 0.3rem;
+    margin-top: 0.35rem;
+    max-width: 68ch;
+    color: var(--suave);
+    font-size: 0.95rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .situacao {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.7rem;
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+  }
+  .situacao strong {
+    font-weight: 600;
+  }
+  .completo {
+    color: var(--suave);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 759px) {
+    .trecho {
+      display: none;
+    }
+  }
+  @media (min-width: 760px) {
+    .cartao {
+      grid-template-columns: 4.5rem 1fr 11.5rem;
+      column-gap: 1.75rem;
+      padding-block: 1.5rem;
+    }
+    .data {
+      grid-row: auto;
+      font-size: 0.95rem;
+    }
+    .data b {
+      font-size: 2.75rem;
+    }
+    .titulo {
+      font-size: 1.2rem;
+    }
+    .situacao {
+      grid-column: 3;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 0;
+    }
   }
 </style>

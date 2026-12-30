@@ -1,0 +1,428 @@
+/* Base visual do site. As decisões e os motivos estão em docs/design/DESIGN.md. */
+:root {
+  --mata: #05372a;
+  --faixa-1: #064534;
+  --faixa-2: #08523e;
+  --faixa-3: #0b614a;
+  --faixa-4: #0f7358;
+  --rosa: #ff9db8;
+  --verde: #00694c;
+  --folha: #e4f1ea;
+  --nevoa: #f3f7f5;
+  --tinta: #0a231b;
+  --suave: #4c625a;
+  --linha: #d3dfd9;
+  --menta: #cfe6db; /* texto de apoio sobre o verde-mata */
+  color-scheme: light;
+  accent-color: var(--verde);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--tinta);
+  font-family: var(--fonte);
+  line-height: 1.55;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  outline: 0;
+}
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+.larga {
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+h1,
+h2 {
+  margin: 0;
+  color: var(--mata);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
+}
+a {
+  color: var(--verde);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--rosa);
+  color: var(--mata);
+}
+
+/* Largura do conteúdo; o fundo vai de ponta a ponta. */
+.trilho {
+  padding-inline: max(1.25rem, calc((100% - 72rem) / 2));
+}
+.suave {
+  color: var(--suave);
+  font-size: 0.95rem;
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pular {
+  position: absolute;
+  z-index: 2;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 99px;
+  background: var(--rosa);
+  color: var(--mata);
+  font-weight: 600;
+}
+.pular:focus {
+  top: 0.75rem;
+}
+
+/* Tudo o que fica sobre o verde-mata */
+.escuro,
+.topo,
+.rodape {
+  background: var(--mata);
+  color: #fff;
+}
+:is(.escuro, .topo, .rodape) :is(h1, h2, a) {
+  color: inherit;
+}
+:is(.escuro, .topo, .rodape) :focus-visible {
+  outline-color: var(--rosa);
+}
+
+/* Abertura das páginas internas, com o meio-disco apoiado na borda de baixo */
+.cabecalho {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
+}
+.cabecalho > p {
+  margin: 1rem 0 0;
+  max-width: 58ch;
+  color: var(--menta);
+  font-size: 1.15rem;
+}
+@media (min-width: 960px) {
+  .cabecalho,
+  .aviso {
+    --lado: max(1.25rem, calc((100% - 72rem) / 2));
+    background: radial-gradient(
+      circle at calc(100% - var(--lado) - 11.2rem) 100%,
+      var(--rosa) 2.4rem,
+      var(--faixa-4) calc(2.4rem + 1px) 4.6rem,
+      var(--faixa-3) calc(4.6rem + 1px) 6.8rem,
+      var(--faixa-2) calc(6.8rem + 1px) 9rem,
+      var(--faixa-1) calc(9rem + 1px) 11.2rem,
+      var(--mata) calc(11.2rem + 1px)
+    );
+  }
+  .cabecalho > * {
+    max-width: 40rem;
+  }
+}
+
+.topo {
+  position: relative;
+  box-shadow: 0 1px var(--mata); /* sem fio claro entre blocos em tela com zoom de 125% */
+  display: flex;
+  flex-wrap: wrap; /* letra aumentada pelo leitor: o menu desce em vez de sair da tela */
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.75rem;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+.marca span {
+  max-width: 6em; /* nome em duas linhas no celular */
+}
+.simbolo {
+  height: 2.4rem;
+  width: auto;
+}
+nav {
+  display: flex;
+  gap: 0.25rem;
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.7rem;
+  border-radius: 99px;
+  text-decoration: none;
+  font-weight: 500;
+}
+nav a:hover {
+  background: var(--faixa-2);
+}
+.topo nav {
+  margin-right: -0.7rem;
+}
+@media (max-width: 359px) {
+  .topo {
+    column-gap: 0.5rem;
+  }
+  .topo nav {
+    gap: 0;
+    margin-right: -0.4rem;
+  }
+  .topo nav a {
+    padding-inline: 0.4rem;
+  }
+}
+.topo nav a[aria-current] {
+  background: var(--rosa);
+  color: var(--mata);
+}
+
+.rodape {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem;
+}
+.aviso {
+  margin: 0;
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  font-stretch: 118%;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@media (min-width: 960px) {
+  .aviso {
+    --lado: 0rem;
+    min-height: 13rem;
+    padding-right: 50%;
+  }
+}
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--faixa-3);
+  color: var(--menta);
+  font-size: 0.95rem;
+}
+.pe p {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+.pe nav {
+  flex-wrap: wrap;
+  margin-inline: -0.7rem;
+}
+
+.botao,
+.campo {
+  font: inherit;
+  min-height: 48px;
+  border-radius: 99px;
+}
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--verde);
+  color: #fff;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.botao:hover {
+  background: var(--mata);
+}
+.botao:active {
+  scale: 0.98;
+}
+.botao.claro {
+  background: var(--folha);
+  color: var(--mata);
+}
+.botao.claro:hover {
+  background: var(--linha);
+}
+.escuro .botao {
+  background: var(--rosa);
+  color: var(--mata);
+}
+.escuro .botao:hover {
+  background: #fff;
+}
+.link {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  color: var(--verde);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.campo {
+  width: 100%;
+  border: 1px solid #788d85;
+  background: #fff;
+  color: var(--tinta);
+  padding: 0.4rem 1.15rem;
+}
+.campo::placeholder {
+  color: #5c7169;
+  opacity: 1;
+}
+select.campo {
+  appearance: none;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2300694c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 1.1rem center / 0.75rem;
+}
+/* Busca: campo e botão na mesma pílula */
+.busca {
+  display: flex;
+  max-width: 38rem;
+  padding: 5px;
+  border-radius: 99px;
+  background: #fff;
+}
+.busca .campo {
+  min-width: 0;
+  border: 0;
+  background: none;
+}
+.busca .campo:focus-visible {
+  outline: 0;
+}
+.busca:has(.campo:focus-visible) {
+  outline: 3px solid var(--rosa);
+  outline-offset: 3px;
+}
+.escuro .busca .botao:hover {
+  background: var(--mata);
+  color: #fff;
+}
+
+.selo {
+  display: inline-block;
+  padding: 0.12rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.s-aberto {
+  background: var(--folha);
+  color: #00563e;
+}
+.s-encerrando {
+  background: var(--rosa);
+  color: #3f0a1b;
+}
+.s-encerrado {
+  background: #e6ebe9;
+  color: #465a52;
+}
+.s-fluxo {
+  background: #dcebfa;
+  color: #0a4679;
+}
+.s-previsto {
+  background: #ebe5fa;
+  color: #4d2d94;
+}
+.s-sem-prazo {
+  box-shadow: inset 0 0 0 1px #9fb1aa;
+  color: #465a52;
+}
+.s-retirado {
+  background: #f6e3d7;
+  color: #77340d;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .marca {
+    font-size: 1.15rem;
+  }
+  .marca span {
+    max-width: none;
+  }
+  nav {
+    gap: 0.5rem;
+  }
+  nav a {
+    padding-inline: 1.1rem;
+  }
+  .topo nav {
+    margin-right: 0;
+  }
+}
+
+/* Troca suave entre páginas, onde o navegador sabe fazer */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.18s;
+  }
+}

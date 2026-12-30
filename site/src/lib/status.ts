@@ -74,6 +74,40 @@ export function textoPrazo(dados: DadosStatus, hoje: string): string {
   return "Prazo não informado pela fonte";
 }
 
+// Quanto falta, em palavras; vazio quando não há dia marcado ou o edital fechou.
+export function textoFalta(dados: DadosStatus, hoje: string): string {
+  const fim = encerramento(dados, hoje);
+  const status = calcularStatus(dados, hoje);
+  if (status === "previsto") return `abre em ${formatarData(dados.data_abertura!)}`;
+  if (!fim || !emAberto(status)) return "";
+  const dias = diasEntre(hoje, fim);
+  if (!dias) return "último dia";
+  return dias === 1 ? "falta 1 dia" : `faltam ${dias} dias`;
+}
+
+const mesPorExtenso = (iso: string, month: "short" | "long") =>
+  new Intl.DateTimeFormat("pt-BR", { month, timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)).replace(".", "");
+
+export const diaMes = (iso: string): [string, string] => [String(Number(iso.slice(8))), mesPorExtenso(iso, "short")];
+
+// [dia, mês] do bloco grande da lista; sem dia, o motivo vai no lugar do mês.
+export function blocoData(dados: DadosStatus, hoje: string): [string, string] {
+  const fim = encerramento(dados, hoje);
+  if (fim) return diaMes(fim);
+  return ["", dados.fluxo_continuo ? "fluxo contínuo" : "sem dia marcado"];
+}
+
+// Título do trecho da lista em que o edital cai, na mesma ordem de comparar().
+export function grupoPrazo(dados: DadosStatus, hoje: string): string {
+  const status = calcularStatus(dados, hoje);
+  if (!emAberto(status)) return "Encerrados";
+  if (status === "fluxo contínuo") return "Fluxo contínuo";
+  const fim = encerramento(dados, hoje);
+  if (!fim) return "Sem dia marcado";
+  const mes = mesPorExtenso(fim, "long");
+  return `${mes[0].toUpperCase()}${mes.slice(1)} de ${fim.slice(0, 4)}`;
+}
+
 // Prazo mais próximo primeiro; depois sem prazo, fluxo contínuo e encerrados
 // (do mais recente para o mais antigo).
 export function comparar(a: DadosStatus, b: DadosStatus, hoje: string): number {

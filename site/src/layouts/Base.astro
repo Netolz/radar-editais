@@ -1,5 +1,9 @@
 ---
+import { Font } from "astro:assets";
+
+import Marca from "../components/Marca.astro";
 import { caminho } from "../lib/caminhos";
+import "../estilo.css";
 
 interface Props {
   titulo: string;
@@ -24,9 +28,11 @@ const menu = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
-    <meta name="theme-color" content="#0f2742" />
+    <meta name="theme-color" content="#05372a" />
     <link rel="canonical" href={urlCanonica} />
     <link rel="icon" type="image/svg+xml" href={caminho("icone.svg")} />
+    <link rel="apple-touch-icon" href={caminho("icone-180.png")} />
+    <Font cssVariable="--fonte" preload />
     <meta property="og:type" content={tipo} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
@@ -39,188 +45,32 @@ const menu = [
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <header>
-      <div class="topo">
-        <a class="marca" href={caminho()}>
-          <img src={caminho("icone.svg")} alt="" width="28" height="28" />
-          Radar de Editais
-        </a>
-        <nav aria-label="Principal">
-          {
-            menu.map(([nome, href]) => (
-              <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
-                {nome}
-              </a>
-            ))
-          }
-        </nav>
-      </div>
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+    <header class="topo trilho">
+      <a class="marca" href={caminho()}><Marca /><span>Radar de Editais</span></a>
+      <nav aria-label="Principal">
+        {
+          menu.map(([nome, href]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
+              {nome}
+            </a>
+          ))
+        }
+      </nav>
     </header>
-    <main>
+    <main id="conteudo" tabindex="-1">
       <slot />
     </main>
-    <footer>
-      <p class="aviso">
-        Confira sempre o edital oficial; em caso de divergência, ele prevalece.
-      </p>
+    <footer class="rodape trilho">
+      <p class="aviso">Confira sempre o edital oficial; em caso de divergência, ele prevalece.</p>
+      <div class="pe">
+        <a class="marca" href={caminho()}><Marca /><span>Radar de Editais</span></a>
+        <p>Feito com dados públicos, sem vínculo com os órgãos que publicam os editais.</p>
+        <nav aria-label="Rodapé">
+          {menu.map(([nome, href]) => <a href={href}>{nome}</a>)}
+          <a href="https://github.com/Netolz/radar-editais" rel="noopener">Código no GitHub</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --fundo: #f6f7f9;
-    --cartao: #ffffff;
-    --texto: #1c2330;
-    --suave: #566072;
-    --borda: #dfe3ea;
-    --destaque: #0b5cad;
-    --topo: #0f2742;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--texto);
-    background: var(--fundo);
-    line-height: 1.5;
-  }
-  * {
-    box-sizing: border-box;
-  }
-  [hidden] {
-    display: none !important;
-  }
-  body {
-    margin: 0;
-  }
-  a {
-    color: var(--destaque);
-  }
-  :focus-visible {
-    outline: 3px solid #f0a92e;
-    outline-offset: 2px;
-  }
-  main,
-  footer {
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 1rem;
-  }
-  h1 {
-    font-size: 1.45rem;
-    line-height: 1.3;
-    margin: 0.5rem 0;
-    overflow-wrap: anywhere;
-  }
-  h2 {
-    font-size: 1.1rem;
-    margin: 0;
-  }
-  header {
-    background: var(--topo);
-  }
-  .topo {
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 0.5rem 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0 1rem;
-  }
-  .topo a {
-    color: #fff;
-    text-decoration: none;
-    padding: 0.6rem 0;
-  }
-  .topo .marca {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    font-size: 1.15rem;
-  }
-  .topo nav {
-    display: flex;
-    gap: 1.25rem;
-  }
-  .topo nav a {
-    border-bottom: 2px solid transparent;
-  }
-  .topo nav a:hover,
-  .topo nav a[aria-current] {
-    border-color: #f0a92e;
-  }
-  .aviso {
-    border-left: 4px solid #d29b00;
-    background: #fff8e1;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.9rem;
-  }
-  .lista {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.6rem;
-  }
-  .suave {
-    color: var(--suave);
-    font-size: 0.9rem;
-  }
-  .botao,
-  .campo {
-    font: inherit;
-    min-height: 44px;
-    border-radius: 8px;
-  }
-  .botao {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--destaque);
-    background: var(--destaque);
-    color: #fff;
-    padding: 0.4rem 1rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .botao.claro {
-    background: var(--cartao);
-    color: var(--destaque);
-  }
-  .campo {
-    width: 100%;
-    border: 1px solid #8a94a6;
-    background: var(--cartao);
-    color: var(--texto);
-    padding: 0.4rem 0.6rem;
-  }
-  .busca {
-    display: flex;
-    gap: 0.5rem;
-    margin: 1rem 0;
-  }
-  .so-leitor {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .selo {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.1rem 0.55rem;
-    border-radius: 999px;
-    white-space: nowrap;
-    border: 1px solid transparent;
-  }
-  .s-aberto { background: #e3f4e8; color: #1b6b34; }
-  .s-encerrando { background: #fff1d6; color: #8a5300; }
-  .s-encerrado { background: #eceef1; color: #4d5562; }
-  .s-fluxo { background: #e2edfb; color: #0b4f99; }
-  .s-previsto { background: #efe7fb; color: #5b2d99; }
-  .s-sem-prazo { background: #fff; color: #4d5562; border-color: #c4cad4; }
-  .s-retirado { background: #fde8e8; color: #9b1c1c; }
-</style>

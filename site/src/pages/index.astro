@@ -2,15 +2,31 @@
 import Cartao from "../components/Cartao.astro";
 import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
-import { dataHora, itemLista, lerArquivo, lerSaude, listaPrincipal } from "../lib/editais";
+import { dataHora, itemLista, lerArquivo, lerSaude, listaPrincipal, nomeTema } from "../lib/editais";
 import { combina } from "../lib/filtros";
-import { calcularStatus, emAberto, hojeSaoPaulo } from "../lib/status";
+import { angulo, distancia } from "../lib/radar";
+import {
+  calcularStatus, comparar, diaMes, diasEntre, DIAS_ENCERRANDO, emAberto, encerramento, hojeSaoPaulo,
+} from "../lib/status";
 
 const hoje = hojeSaoPaulo();
 const arquivo = lerArquivo();
 const lista = listaPrincipal(arquivo.editais, hoje);
-const abertos = lista.filter((e) => emAberto(calcularStatus(e, hoje))).length;
-const fontes = Object.keys(lerSaude()).length;
+const fontes = Object.entries(lerSaude()).sort(([, a], [, b]) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+// Os abertos vão também como dados: contagens e pontos são refeitos no navegador.
+const abertos = lista
+  .filter((e) => emAberto(calcularStatus(e, hoje)))
+  .sort((a, b) => comparar(a, b, hoje));
+const dados = abertos.map((e) => ({ ...itemLista(e), id: e.id, titulo: e.titulo, orgao: e.orgao }));
+const pontos = abertos.flatMap((e, i) => {
+  const fim = encerramento(e, hoje);
+  return fim ? [{ i, dias: diasEntre(hoje, fim) }] : [];
+});
+const faixas: [string, number][] = [["6 meses", 180], ["3 meses", 90], ["30 dias", 30], ["7 dias", 7]];
+const conta = (campo: "temas" | "fonte_id", valor: string) =>
+  abertos.filter((e) => [e[campo]].flat().includes(valor)).length;
+const temas = [...new Set(abertos.flatMap((e) => e.temas))].sort((a, b) => conta("temas", b) - conta("temas", a));
 
 const MOSTRAR = 6;
 // `candidatos` é mais largo que `filtro`: se o site ficar uns dias sem build, o
@@ -39,43 +55,112 @@ const secoes = [
   titulo="Radar de Editais"
   descricao="Editais de fomento do Brasil num só lugar, com busca, filtros e prazos, atualizados duas vezes por dia."
 >
-  <h1>Editais de fomento do Brasil num só lugar</h1>
-  <p class="suave">
-    {abertos} editais em aberto, de {fontes} fontes oficiais. Atualizado em {dataHora(arquivo.atualizado_em)}.
-  </p>
+  <section class="abertura escuro">
+    <div class="disco" aria-hidden="true" data-disco data-pagina={caminho("edital")}>
+      {faixas.map(([, dias], i) => <i class="faixa" style={`--f:${distancia(dias)};--cor:var(--faixa-${i + 1})`} />)}
+      <i class="varredura"></i>
+      {faixas.map(([nome, dias]) => <span class="legenda" style={`--f:${distancia(dias)}`}>{nome}</span>)}
+      {
+        pontos.map(({ i, dias }) => (
+          <i
+            class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO }]}
+            data-i={i}
+            style={`--f:${distancia(dias).toFixed(4)};--t:${angulo(i).toFixed(4)}`}
+          />
+        ))
+      }
+      <p class="hoje">hoje<b data-hoje>{diaMes(hoje).join(" ")}</b></p>
+    </div>
 
-  <form class="busca" action={caminho("editais")} role="search">
-    <label class="so-leitor" for="q">Buscar editais</label>
-    <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
-    <button class="botao">Buscar</button>
-  </form>
+    <div class="trilho">
+      <div class="texto">
+        <h1>Editais de fomento abertos, na&nbsp;ordem do&nbsp;prazo</h1>
+        <p class="chamada">
+          <strong><span data-total>{abertos.length}</span> editais em aberto</strong> em {fontes.length} fontes
+          oficiais, como FINEP, CNPq, BNDES e FAPESP. Grátis e sem cadastro.
+        </p>
+        <form class="busca" action={caminho("editais")} role="search">
+          <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
+          <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+          <button class="botao">Buscar</button>
+        </form>
+        <p class="leitura" data-leitura>
+          Cada ponto é um edital com dia marcado. Quanto mais perto do centro, menos dias faltam; os rosa fecham em até 7 dias.
+        </p>
+      </div>
+    </div>
+  </section>
 
   {
     secoes.map((s) => (
-      <section data-filtro={s.filtro} data-mostrar={MOSTRAR}>
+      <section class="secao trilho" data-filtro={s.filtro} data-mostrar={MOSTRAR}>
         <div class="cabeca">
           <h2>{s.titulo}</h2>
           <a href={caminho("editais") + "?" + s.filtro} data-todos hidden={s.total <= MOSTRAR}>
             Ver todos ({s.total})<span class="so-leitor">: {s.titulo}</span>
           </a>
         </div>
-        <ul class="lista">
-          {s.editais.map((e) => (
-            <Cartao e={e} oculto={!s.visiveis.includes(e)} />
-          ))}
-        </ul>
-        <p class="suave" data-vazio hidden={s.total > 0}>{s.vazio}</p>
+        <div>
+          <ul class="lista">
+            {s.editais.map((e) => (
+              <Cartao e={e} oculto={!s.visiveis.includes(e)} />
+            ))}
+          </ul>
+          <p class="suave vazio" data-vazio hidden={s.total > 0}>{s.vazio}</p>
+        </div>
       </section>
     ))
   }
 
-  <p><a class="botao" href={caminho("editais")}>Ver todos os editais em aberto</a></p>
+  <section class="areas trilho">
+    <h2>Procurar por área</h2>
+    <ul>
+      {
+        temas.map((t) => (
+          <li>
+            <a href={caminho("editais") + `?tema=${t}`}>
+              {nomeTema(t)}<sup data-conta="temas" data-valor={t}>{conta("temas", t)}</sup>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="secao trilho">
+    <div class="cabeca">
+      <h2>De onde vêm os editais</h2>
+      <a href={caminho("fontes")}>Ver as fontes<span class="so-leitor"> monitoradas</span></a>
+    </div>
+    <div>
+      <p class="explica">
+        Um robô lê as páginas oficiais todo dia, por volta das 7h e das 16h, e cada edital leva ao site do órgão.
+        Última atualização: {dataHora(arquivo.atualizado_em)}.
+      </p>
+      <ul class="fontes">
+        {
+          fontes.map(([id, f]) => (
+            <li>
+              <a href={caminho("editais") + `?fonte=${id}`}>{f.nome}</a>
+              <span><b data-conta="fonte" data-valor={id}>{conta("fonte_id", id)}</b> em aberto</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a class="botao" href={caminho("editais")}>Ver todos os editais em aberto</a></p>
+    </div>
+  </section>
+
+  <script type="application/json" id="abertos" set:html={JSON.stringify(dados).replace(/</g, "\\u003c")} />
 </Base>
 
 <script>
-  import { combina } from "../lib/filtros";
+  import { combina, type ItemLista } from "../lib/filtros";
   import { atualizar } from "../lib/pagina";
-  import { hojeSaoPaulo } from "../lib/status";
+  import { distancia } from "../lib/radar";
+  import {
+    calcularStatus, diaMes, diasEntre, DIAS_ENCERRANDO, emAberto, encerramento, formatarData, hojeSaoPaulo, textoFalta,
+  } from "../lib/status";
 
   const hoje = hojeSaoPaulo();
   document.querySelectorAll<HTMLElement>("[data-filtro]").forEach((secao) => {
@@ -90,21 +175,343 @@ const secoes = [
     todos.hidden = total <= mostrar;
     secao.querySelector<HTMLElement>("[data-vazio]")!.hidden = total > 0;
   });
+
+  type Aberto = ItemLista & { id: string; titulo: string; orgao: string };
+  const itens: Aberto[] = JSON.parse(document.querySelector("#abertos")!.textContent!);
+  const abertos = itens.filter((e) => emAberto(calcularStatus(e, hoje)));
+  document.querySelector("[data-total]")!.textContent = String(abertos.length);
+  document.querySelectorAll<HTMLElement>("[data-conta]").forEach((el) => {
+    const campo = el.dataset.conta as "temas" | "fonte";
+    el.textContent = String(abertos.filter((e) => [e[campo]].flat().includes(el.dataset.valor!)).length);
+  });
+
+  const disco = document.querySelector<HTMLElement>("[data-disco]")!;
+  const leitura = document.querySelector<HTMLElement>("[data-leitura]")!;
+  const explicacao = leitura.textContent;
+  disco.querySelector("[data-hoje]")!.textContent = diaMes(hoje).join(" ");
+  const doPonto = (alvo: EventTarget | null) => {
+    const ponto = (alvo as HTMLElement).closest<HTMLElement>(".ponto");
+    return ponto && itens[Number(ponto.dataset.i)];
+  };
+  disco.querySelectorAll<HTMLElement>(".ponto").forEach((p) => {
+    const e = doPonto(p)!;
+    const dias = diasEntre(hoje, encerramento(e, hoje)!);
+    p.hidden = !abertos.includes(e);
+    p.style.setProperty("--f", String(distancia(Math.max(0, dias))));
+    p.classList.toggle("perto", dias <= DIAS_ENCERRANDO);
+  });
+  // Atalho para quem usa mouse; os mesmos editais estão na lista, com link.
+  disco.addEventListener("pointerover", (ev) => {
+    const e = doPonto(ev.target);
+    if (!e) return;
+    const prazo = `${formatarData(encerramento(e, hoje)!)}, ${textoFalta(e, hoje)}`;
+    leitura.replaceChildren(Object.assign(document.createElement("b"), { textContent: prazo }), `${e.titulo} (${e.orgao})`);
+  });
+  disco.addEventListener("pointerout", () => (leitura.textContent = explicacao));
+  disco.addEventListener("click", (ev) => {
+    const e = doPonto(ev.target);
+    if (e) location.href = `${disco.dataset.pagina}${e.id}/`;
+  });
 </script>
 
 <style>
-  section {
-    margin: 1.75rem 0;
+  /* Abertura: o meio-disco. Tudo sai de um ponto só, o "hoje", na linha de baixo. */
+  .abertura {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(1.5rem, 5vw, 3rem);
+    /* --R raio; --k quanto cabe para cada lado do centro, em raios */
+    --R: min(84vw, 34rem);
+    --k: 0.56;
+    padding-bottom: calc(var(--R) + 1.25rem);
+  }
+  .texto {
+    position: relative;
+    max-width: 36rem;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 1.3rem + 3.6vw, 3.3rem);
+    line-height: 1.04;
+  }
+  .chamada {
+    margin: 1.1rem 0 1.5rem;
+    max-width: 34rem;
+    color: var(--menta);
+    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+  }
+  .chamada strong {
+    color: #fff;
+    font-weight: 600;
+  }
+  .leitura {
+    margin: 1.25rem 0 0;
+    max-width: 30rem;
+    min-height: 4.7em;
+    color: var(--menta);
+    font-size: 0.95rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .leitura :global(b) {
+    display: block;
+    color: var(--rosa);
+    font-weight: 600;
+  }
+
+  .disco {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+  }
+  .disco > * {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .faixa,
+  .varredura {
+    width: calc(2 * var(--f) * var(--R));
+    height: calc(2 * var(--f) * var(--R));
+    border-radius: 50%;
+    translate: -50% 50%;
+  }
+  .faixa {
+    background: var(--cor);
+  }
+  .varredura {
+    --f: 1;
+    background: conic-gradient(rgb(207 230 219 / 0.2) 0 16deg, transparent 0);
+    rotate: 100deg;
+  }
+  .disco .legenda {
+    bottom: calc(var(--f) * var(--R) - 1.7em);
+    translate: -50%;
+    color: var(--menta);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .ponto {
+    --a: calc(var(--t) * 0.94 * asin(min(1, var(--k) / var(--f))));
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--menta);
+    transform: translate(
+      calc(sin(var(--a)) * var(--f) * var(--R) - 50%),
+      calc(50% - cos(var(--a)) * var(--f) * var(--R))
+    );
+  }
+  .ponto.perto {
+    background: var(--rosa);
+  }
+  .hoje {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    width: calc(0.34 * var(--R));
+    height: calc(0.17 * var(--R));
+    margin: 0;
+    padding-bottom: 0.3rem;
+    translate: -50%;
+    border-radius: 99rem 99rem 0 0;
+    background: var(--rosa);
+    color: var(--mata);
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+  .hoje b {
+    font-stretch: 118%;
+    font-weight: 700;
+  }
+
+  @media (min-width: 960px) {
+    .abertura {
+      --R: min(46vw, 39rem);
+      --k: 0.45;
+      min-height: calc(var(--R) + 2rem);
+      padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .disco {
+      left: calc(50% + 19.5rem);
+    }
+    .leitura {
+      margin-top: 2rem;
+    }
+    .legenda,
+    .hoje {
+      font-size: 0.9rem;
+    }
+    .hoje b {
+      font-size: 1.15rem;
+    }
+    .ponto {
+      width: 13px;
+      height: 13px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .abertura {
+      --k: 0.5;
+    }
+  }
+  @media (hover: hover) and (min-width: 960px) {
+    .ponto {
+      cursor: pointer;
+      transition: scale 0.15s;
+    }
+    /* área maior para acertar com o mouse */
+    .ponto::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+    }
+    .ponto:hover {
+      z-index: 1;
+      scale: 1.7;
+      background: #fff;
+    }
+  }
+  @media (hover: none) {
+    .disco {
+      pointer-events: none;
+    }
+  }
+  /* Uma varredura só, que acende os pontos ao passar */
+  @media (prefers-reduced-motion: no-preference) {
+    .varredura {
+      animation: varre 1.7s linear 0.2s backwards;
+    }
+    .ponto {
+      animation: acende 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(0.35s + (var(--t) + 1) * 0.7s);
+    }
+  }
+  @keyframes varre {
+    from {
+      rotate: -110deg;
+    }
+  }
+  @keyframes acende {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+  }
+
+  .secao {
+    display: grid;
+    gap: 1rem 3rem;
+    padding-top: clamp(3rem, 7vw, 5rem);
   }
   .cabeca {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  .cabeca a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+  }
+  .vazio {
+    margin: 0;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--linha);
+  }
+  @media (min-width: 960px) {
+    .secao {
+      grid-template-columns: 15rem 1fr;
+    }
+    .cabeca {
+      display: block;
+    }
+    .cabeca a {
+      margin-top: 0.4rem;
+    }
+  }
+
+  /* Áreas: o bloco rosa, com os nomes no lugar da imagem */
+  .areas {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    background: var(--rosa);
+  }
+  .areas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem clamp(1.25rem, 3vw, 2.5rem);
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .areas li a {
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--mata);
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1rem + 2.3vw, 2.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.15s;
+  }
+  .areas li a:hover {
+    text-decoration-color: currentColor;
+  }
+  .areas :focus-visible {
+    outline-color: var(--mata);
+  }
+  sup {
+    margin-left: 0.3em;
+    font-stretch: 100%;
+    font-weight: 600;
+    font-size: 0.42em;
+    letter-spacing: 0;
+    vertical-align: 0.9em;
+    line-height: 0;
+  }
+
+  .explica {
+    margin: 0 0 1.5rem;
+    max-width: 62ch;
+    font-size: 1.05rem;
+  }
+  .fontes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0 2.5rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .fontes li {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    min-height: 44px;
+    min-height: 3.25rem;
+    border-top: 1px solid var(--linha);
+    color: var(--suave);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
   }
-  .cabeca a {
-    padding: 0.5rem 0;
+  .fontes a {
+    padding-block: 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .fontes span {
     white-space: nowrap;
+  }
+  .fontes b {
+    color: var(--tinta);
   }
 </style>

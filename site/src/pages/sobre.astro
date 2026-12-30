@@ -7,52 +7,132 @@ import { caminho } from "../lib/caminhos";
   titulo="Sobre — Radar de Editais"
   descricao="O que é o Radar de Editais, de onde vêm os dados e como os prazos são calculados."
 >
-  <h1>Sobre o Radar de Editais</h1>
-  <p>
-    O radar reúne editais de fomento publicados por órgãos do Brasil: apoio à pesquisa, inovação,
-    cultura, políticas sociais e outros. O acesso é gratuito e não pede cadastro.
-  </p>
+  <div class="cabecalho escuro trilho">
+    <h1>Sobre o Radar de Editais</h1>
+    <p>
+      O radar reúne editais de fomento publicados por órgãos do Brasil: apoio à pesquisa, inovação, cultura,
+      políticas sociais e outros. O acesso é gratuito e não pede cadastro.
+    </p>
+  </div>
 
-  <h2>De onde vêm os dados</h2>
-  <p>
-    Um robô lê as páginas públicas e os dados abertos das{" "}
-    <a href={caminho("fontes")}>fontes monitoradas</a> e atualiza este site duas vezes por dia, por volta
-    das 7h e das 16h. Cada edital traz o link para a página oficial; o radar não guarda cópia dos documentos.
-  </p>
+  <div class="trilho texto">
+    <section>
+      <h2>O radar em 12 segundos</h2>
+      <div class="video">
+        <video
+          controls
+          playsinline
+          muted
+          preload="none"
+          width="1280"
+          height="720"
+          poster={caminho("radar.jpg")}
+          src={caminho("radar.mp4")}
+          aria-label="Vídeo sem som sobre como o radar funciona"
+          aria-describedby="video-texto"></video>
+        <p id="video-texto">
+          Todo edital tem um último dia. O radar lê as fontes oficiais e marca cada prazo. O que fecha primeiro
+          aparece primeiro. O vídeo não tem som.
+        </p>
+      </div>
+    </section>
 
-  <h2>O edital oficial sempre prevalece</h2>
-  <p>
-    A leitura é automática e pode errar ou atrasar. Antes de se inscrever, confira o prazo, as regras e
-    possíveis retificações no site do órgão. O radar não tem vínculo com os órgãos que publicam os editais.
-  </p>
+    <section>
+      <h2>De onde vêm os dados</h2>
+      <div>
+        <p>
+          Um robô lê as páginas públicas e os dados abertos das{" "}
+          <a href={caminho("fontes")}>fontes monitoradas</a> e atualiza este site duas vezes por dia, por volta
+          das 7h e das 16h. Cada edital traz o link para a página oficial; o radar não guarda cópia dos documentos.
+        </p>
+      </div>
+    </section>
 
-  <h2>Como ler os prazos</h2>
-  <ul>
-    <li><strong>Encerrando:</strong> o prazo termina em até 7 dias. O último dia ainda conta.</li>
-    <li><strong>Chamadas com etapas:</strong> aparece a próxima data, como a da pré-proposta.</li>
-    <li>
-      <strong>Sem prazo informado:</strong> a fonte não publicou um dia exato. O radar mostra o texto dela e
-      não inventa data.
-    </li>
-    <li><strong>Retirado da fonte:</strong> o edital sumiu da página oficial antes de o prazo acabar.</li>
-  </ul>
-  <p>
-    Tema, público e tipo de apoio são definidos por palavras-chave e podem não refletir todo o conteúdo do
-    edital.
-  </p>
+    <section>
+      <h2>O edital oficial sempre prevalece</h2>
+      <div>
+        <p>
+          A leitura é automática e pode errar ou atrasar. Antes de se inscrever, confira o prazo, as regras e
+          possíveis retificações no site do órgão. O radar não tem vínculo com os órgãos que publicam os editais.
+        </p>
+      </div>
+    </section>
 
-  <h2>Achou um erro?</h2>
-  <p>
-    Conte em <a href="https://github.com/Netolz/radar-editais/issues" rel="noopener">github.com/Netolz/radar-editais</a>,
-    com o link do edital. O código do projeto também está lá.
-  </p>
+    <section>
+      <h2>Como ler os prazos</h2>
+      <div>
+        <ul>
+          <li><strong>Encerrando:</strong> o prazo termina em até 7 dias. O último dia ainda conta.</li>
+          <li><strong>Chamadas com etapas:</strong> aparece a próxima data, como a da pré-proposta.</li>
+          <li>
+            <strong>Sem prazo informado:</strong> a fonte não publicou um dia exato. O radar mostra o texto dela e
+            não inventa data.
+          </li>
+          <li><strong>Retirado da fonte:</strong> o edital sumiu da página oficial antes de o prazo acabar.</li>
+        </ul>
+        <p>
+          Tema, público e tipo de apoio são definidos por palavras-chave e podem não refletir todo o conteúdo do
+          edital.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Achou um erro?</h2>
+      <div>
+        <p>
+          Conte em <a href="https://github.com/Netolz/radar-editais/issues" rel="noopener">github.com/Netolz/radar-editais</a>,
+          com o link do edital. O código do projeto também está lá.
+        </p>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  h2 {
-    margin-top: 1.5rem;
+  section {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-block: clamp(1.75rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--linha);
+  }
+  section:last-child {
+    border-bottom: 0;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--mata);
+  }
+  .video p {
+    margin-top: 0.9rem;
+    color: var(--suave);
+    font-size: 1rem;
+  }
+  section div {
+    max-width: 66ch;
+    font-size: 1.05rem;
+  }
+  section .video {
+    max-width: none;
+  }
+  section :is(p, ul) {
+    margin: 0;
+  }
+  section ul {
+    padding: 0;
+    list-style: none;
+  }
+  section ul + p {
+    margin-top: 1rem;
   }
   li {
-    margin: 0.4rem 0;
+    margin-bottom: 0.7rem;
+  }
+  @media (min-width: 960px) {
+    section {
+      grid-template-columns: 19rem 1fr;
+    }
   }
 </style>

@@ -4,7 +4,9 @@
 import Base from "../../layouts/Base.astro";
 import { caminho } from "../../lib/caminhos";
 import { itemLista, lerArquivo, nomeAbrangencia, nomeTema, type Edital } from "../../lib/editais";
-import { calcularStatus, classeStatus, formatarData, hojeSaoPaulo, textoPrazo } from "../../lib/status";
+import {
+  blocoData, calcularStatus, classeStatus, formatarData, hojeSaoPaulo, textoFalta, textoPrazo,
+} from "../../lib/status";
 
 export function getStaticPaths() {
   return lerArquivo().editais.map((edital) => ({ params: { id: edital.id }, props: { edital } }));
@@ -14,6 +16,10 @@ const { edital: e } = Astro.props as { edital: Edital };
 const hoje = hojeSaoPaulo();
 const status = calcularStatus(e, hoje);
 const prazo = textoPrazo(e, hoje);
+const [numero, mes] = blocoData(e, hoje);
+const datas = [...(e.data_abertura ? [{ nome: "Abertura", data: e.data_abertura }] : []), ...e.etapas].sort((a, b) =>
+  a.data.localeCompare(b.data),
+);
 const temAgenda = e.etapas.some((x) => x.data >= hoje); // igual a [id].ics.ts
 const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const ficha = [
@@ -28,114 +34,340 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
 ---
 
 <Base titulo={`${e.titulo} — Radar de Editais`} descricao={`${e.orgao} · ${prazo}`} tipo="article">
-  <p><a href={caminho("editais")}>← Todos os editais</a></p>
-
   <article data-e={JSON.stringify(itemLista(e))}>
-    <p class="linha">
-      <span class={`selo ${classeStatus(status)}`} data-selo>{status}</span>
-      <span class="suave">{e.orgao}</span>
-    </p>
-    <h1>{e.titulo}</h1>
-    <p class="prazo" data-prazo>{prazo}</p>
+    <header class="escuro trilho">
+      <a class="volta" href={caminho("editais")}>Todos os editais</a>
+      <h1>{e.titulo}</h1>
+      <p>{e.orgao}</p>
+    </header>
 
-    <p class="acoes">
-      <a class="botao" href={e.url} rel="noopener">Ver o edital no site oficial</a>
-      {
-        temAgenda && (
-          <a class="botao claro" href={caminho(`edital/${e.id}.ics`)} data-agenda>
-            Adicionar prazo à agenda
-          </a>
-        )
-      }
-    </p>
+    <div class="corpo trilho">
+      <aside class="painel">
+        <p class="quando" aria-hidden="true"><b data-dia>{numero}</b><span data-mes>{mes}</span></p>
+        <p class="situacao">
+          <span class={`selo ${classeStatus(status)}`} data-selo>{status}</span>
+          <strong data-falta>{textoFalta(e, hoje)}</strong>
+        </p>
+        <p data-prazo>{prazo}</p>
+        {e.prazo_texto && !prazo.includes(e.prazo_texto) && <p class="fonte">Como a fonte escreveu: <q>{e.prazo_texto}</q></p>}
+        <p class="acoes">
+          <a class="botao" href={e.url} rel="noopener">Ver o edital no site oficial</a>
+          {
+            temAgenda && (
+              <a class="botao claro" href={caminho(`edital/${e.id}.ics`)} data-agenda>
+                Adicionar prazo à agenda
+              </a>
+            )
+          }
+        </p>
+      </aside>
 
-    {e.resumo && <p>{e.resumo}</p>}
+      <div class="conteudo">
+        {e.resumo && <p class="resumo">{e.resumo}</p>}
 
-    <dl>
-      {e.data_abertura && <div><dt>Abertura</dt><dd>{formatarData(e.data_abertura)}</dd></div>}
-      {e.etapas.map((x) => <div><dt>{x.nome}</dt><dd>{formatarData(x.data)}</dd></div>)}
-      {ficha.map(([nome, valor]) => <div><dt>{nome}</dt><dd>{valor}</dd></div>)}
-    </dl>
+        {
+          datas.length > 0 && (
+            <section>
+              <h2>Datas</h2>
+              <ol class="datas">
+                {datas.map((x) => (
+                  <li data-quando={x.data} class:list={{ passou: x.data < hoje }}>
+                    <span>{x.nome}</span>
+                    <time datetime={x.data}>{formatarData(x.data)}</time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
 
-    {e.prazo_texto && <p class="suave">Prazo como a fonte escreveu: <q>{e.prazo_texto}</q></p>}
+        {
+          ficha.length > 0 && (
+            <section>
+              <h2>Sobre a chamada</h2>
+              <dl>
+                {ficha.map(([nome, valor]) => <div><dt>{nome}</dt><dd>{valor}</dd></div>)}
+              </dl>
+            </section>
+          )
+        }
 
-    {
-      e.documentos.length > 0 && (
-        <>
-          <h2>Documentos</h2>
-          <ul>
-            {e.documentos.map((d) => (
-              <li><a href={d.url} rel="noopener">{d.titulo}</a></li>
-            ))}
-          </ul>
-        </>
-      )
-    }
+        {
+          e.documentos.length > 0 && (
+            <section>
+              <h2>Documentos</h2>
+              <ul class="links">
+                {e.documentos.map((d) => (
+                  <li><a href={d.url} rel="noopener">{d.titulo}</a></li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
 
-    {
-      e.tambem_divulgado_por.length > 0 && (
-        <>
-          <h2>Também divulgado por</h2>
-          <ul>
-            {e.tambem_divulgado_por.map((d) => (
-              <li><a href={d.edital_id ? caminho(`edital/${d.edital_id}`) : d.url} rel="noopener">{d.nome}</a></li>
-            ))}
-          </ul>
-        </>
-      )
-    }
+        {
+          e.tambem_divulgado_por.length > 0 && (
+            <section>
+              <h2>Também divulgado por</h2>
+              <ul class="links">
+                {e.tambem_divulgado_por.map((d) => (
+                  <li><a href={d.edital_id ? caminho(`edital/${d.edital_id}`) : d.url} rel="noopener">{d.nome}</a></li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
 
-    <p class="suave">
-      Visto na fonte em {dia(e.visto_pela_ultima_vez)}.
-      {e.atualizado_em !== e.coletado_em && ` O texto na fonte mudou em ${dia(e.atualizado_em)}.`}
-    </p>
+        <p class="suave visto">
+          Visto na fonte em {dia(e.visto_pela_ultima_vez)}.
+          {e.atualizado_em !== e.coletado_em && ` O texto na fonte mudou em ${dia(e.atualizado_em)}.`}
+        </p>
+      </div>
+    </div>
   </article>
 </Base>
 
 <script>
   import { atualizar } from "../../lib/pagina";
   import { hojeSaoPaulo } from "../../lib/status";
-  atualizar(document.querySelector<HTMLElement>("[data-e]")!, hojeSaoPaulo());
+  const hoje = hojeSaoPaulo();
+  atualizar(document.querySelector<HTMLElement>("[data-e]")!, hoje);
+  document
+    .querySelectorAll<HTMLElement>("[data-quando]")
+    .forEach((li) => li.classList.toggle("passou", li.dataset.quando! < hoje));
 </script>
 
 <style>
-  article {
-    background: var(--cartao);
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    padding: 1rem 1.2rem;
-    overflow-wrap: anywhere;
+  header {
+    padding-block: 0.5rem clamp(2rem, 5vw, 3.5rem);
   }
-  .linha,
-  .acoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
+  .volta {
+    display: inline-flex;
     align-items: center;
-    margin: 0;
+    gap: 0.6rem;
+    min-height: 44px;
+    color: var(--menta);
+    font-weight: 500;
   }
-  .prazo {
-    font-weight: 700;
+  .volta::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid;
+    border-width: 0 0 2px 2px;
+    rotate: 45deg;
+  }
+  h1 {
+    margin-top: 0.75rem;
+    max-width: 26em;
+    font-size: clamp(1.55rem, 1.2rem + 1.7vw, 2.5rem);
+    line-height: 1.14;
+  }
+  header p {
+    margin: 0.9rem 0 0;
+    color: var(--menta);
     font-size: 1.1rem;
   }
+  .corpo {
+    display: grid;
+    gap: 2rem 4rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* O prazo, em bloco chapado; fica rosa quando está acabando */
+  .painel {
+    margin-inline: -1.25rem;
+    padding: 1.5rem 1.25rem;
+    background: var(--folha);
+  }
+  .painel:has(.s-encerrando) {
+    background: var(--rosa);
+    color: var(--mata);
+  }
+  .painel p {
+    margin: 0;
+  }
+  .painel .quando {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    color: var(--mata);
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .quando b {
+    font-size: clamp(4.5rem, 3.5rem + 4vw, 6.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .quando b:empty {
+    display: none;
+  }
+  .painel .situacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    margin: 1.1rem 0 0.4rem;
+  }
+  .painel .s-encerrando {
+    background: var(--mata);
+    color: #fff;
+  }
+  .painel .s-aberto {
+    background: #fff;
+  }
+  .painel .fonte {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .painel .acoes {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+  .painel .botao.claro {
+    background: #fff;
+  }
+  .painel .botao.claro:hover {
+    background: var(--mata);
+    color: #fff;
+  }
+  .painel:has(.s-encerrando) .botao:not(.claro) {
+    background: var(--mata);
+  }
+  .painel:has(.s-encerrando) .botao:not(.claro):hover {
+    background: var(--verde);
+  }
+
+  .conteudo {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+    max-width: 44rem;
+  }
+  .resumo {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+  h2 {
+    margin-bottom: 0.9rem;
+    font-size: 1.35rem;
+  }
+  .datas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Linha do tempo: o que passou, vazado; a próxima data, rosa */
+  .datas li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0 0 1.1rem 2rem;
+    font-weight: 600;
+  }
+  .datas li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0.3rem;
+    width: 1rem;
+    height: 1rem;
+    border: 3px solid var(--verde);
+    border-radius: 50%;
+    background: var(--verde);
+  }
+  .datas li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.5rem - 1px);
+    top: 0.5rem;
+    bottom: -0.5rem;
+    width: 2px;
+    background: var(--linha);
+  }
+  .datas .passou {
+    color: var(--suave);
+    font-weight: 400;
+  }
+  .datas .passou::before {
+    border-color: #8fa39b;
+    background: #fff;
+  }
+  .datas li:first-child:not(.passou)::before,
+  .datas .passou + li:not(.passou)::before {
+    border-color: var(--mata);
+    background: var(--rosa);
+  }
+  time {
+    font-variant-numeric: tabular-nums;
+  }
   dl {
-    margin: 1rem 0;
-    border-top: 1px solid var(--borda);
+    margin: 0;
   }
   dl div {
     display: grid;
-    grid-template-columns: minmax(7rem, 1fr) 2fr;
-    gap: 0.75rem;
-    padding: 0.45rem 0;
-    border-bottom: 1px solid var(--borda);
+    gap: 0 1.5rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--linha);
   }
   dt {
     color: var(--suave);
+    font-size: 0.95rem;
   }
   dd {
     margin: 0;
+    font-weight: 500;
   }
-  li {
-    padding: 0.25rem 0;
+  dd::first-letter {
+    text-transform: uppercase;
+  }
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links li {
+    border-top: 1px solid var(--linha);
+  }
+  .links a {
+    display: block;
+    padding-block: 0.7rem;
+  }
+  .visto {
+    margin: 0;
+  }
+  @media (min-width: 560px) {
+    dl div {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+  @media (min-width: 960px) {
+    .corpo {
+      grid-template-columns: 1fr 21rem;
+      align-items: start;
+    }
+    .conteudo {
+      grid-row: 1;
+      padding-top: 3rem;
+    }
+    .painel {
+      grid-column: 2;
+      position: sticky;
+      top: 0;
+      margin: -2.5rem 0 0;
+      padding: 2rem 1.75rem;
+    }
+    h1 {
+      max-width: 21em;
+    }
   }
 </style>
