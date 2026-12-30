@@ -17,7 +17,7 @@ import os
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -106,6 +106,14 @@ def _registrar_saude(
     registro.setdefault("conteudo_mudou_em", None)
     registro["falhas_seguidas"] = 0 if resultado.situacao != "falha" else anterior.get("falhas_seguidas", 0) + 1
     registro["zeradas_seguidas"] = 0 if resultado.situacao != "zerada" else anterior.get("zeradas_seguidas", 0) + 1
+    # Prova dos "3 dias seguidos sem erro": início da sequência atual de coletas boas.
+    # Mais de 2 dias sem coletar quebra a sequência, porque ninguém testou a fonte.
+    ultima_ok = anterior.get("ultima_coleta_ok")
+    em_dia = ultima_ok and agora - datetime.fromisoformat(ultima_ok) <= timedelta(days=2)
+    if not resultado.ok:
+        registro["sem_falha_desde"] = None
+    elif not (em_dia and anterior.get("sem_falha_desde")):
+        registro["sem_falha_desde"] = agora.isoformat()
     if resultado.ok:
         assinatura = _assinatura(editais)
         if assinatura != anterior.get("assinatura"):

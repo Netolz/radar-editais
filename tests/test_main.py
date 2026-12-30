@@ -79,3 +79,24 @@ def test_fonte_com_problema_nao_faz_o_comando_falhar(tmp_path, monkeypatch, font
     ))
     assert principal.main(["rodar", "--fonte", "cnpq", "--dados", str(tmp_path)]) == 0
     assert principal.main(["rodar", "--fonte", "cnpq", "--dados", str(tmp_path), "--estrito"]) == 1
+
+
+def test_sem_falha_desde_mede_a_sequencia_de_coletas_boas(tmp_path, fontes, agora):
+    def coletar(quando, ok=True):
+        def coletor(fonte, rede, agora):
+            if not ok:
+                raise RuntimeError("fora do ar")
+            return [edital(fonte, agora, 1)]
+
+        executar([fontes["cnpq"]], Rede(), tmp_path, quando, {"cnpq": coletor})
+        saude = json.loads((tmp_path / "saude_fontes.json").read_text(encoding="utf-8"))
+        return saude["fontes"]["cnpq"]["sem_falha_desde"]
+
+    assert coletar(agora) == agora.isoformat()
+    assert coletar(agora + timedelta(days=1)) == agora.isoformat()
+    assert coletar(agora + timedelta(days=2), ok=False) is None
+    volta = agora + timedelta(days=3)
+    assert coletar(volta) == volta.isoformat()
+    # uma semana sem coletar não conta como uma semana sem erro
+    depois = volta + timedelta(days=7)
+    assert coletar(depois) == depois.isoformat()
