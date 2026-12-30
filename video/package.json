@@ -1,0 +1,16 @@
+{
+  "name": "radar-editais-video",
+  "private": true,
+  "description": "Vídeo de 12 s que explica o radar (página Sobre e redes sociais). Fora do site e da coleta: só é usado para gerar site/public/radar.mp4.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --public-dir=../site/src/fontes",
+    "gerar": "remotion render src/index.ts Radar ../site/public/radar.mp4 --public-dir=../site/src/fontes --codec=h264 --crf=26 --muted"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "@remotion/fonts": "4.0.553",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.553"
+  }
+}
