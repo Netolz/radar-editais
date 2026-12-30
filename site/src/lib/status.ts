@@ -1,16 +1,22 @@
-// Cálculo do status pelas datas, igual ao de coleta/normalizar.py.
-// Roda no build e de novo no navegador de quem abre a página, com o relógio dela,
-// no fuso America/Sao_Paulo. O status nunca é copiado da fonte.
+// Status, prazo e ordem calculados pelas datas, com a mesma regra de
+// coleta/normalizar.py. Roda no build e de novo no navegador de quem abre a
+// página, no fuso America/Sao_Paulo. O status nunca é copiado da fonte.
 
 export const DIAS_ENCERRANDO = 7;
 export const LIMITE_AUSENCIAS = 4;
 
+export interface Etapa {
+  nome: string;
+  data: string; // aaaa-mm-dd
+}
+
 export interface DadosStatus {
-  etapas: string[]; // datas ISO (aaaa-mm-dd)
+  etapas: Etapa[];
   data_encerramento: string | null;
   data_abertura: string | null;
   fluxo_continuo: boolean;
   coletas_ausente: number;
+  prazo_texto: string | null;
 }
 
 export function hojeSaoPaulo(agora: Date = new Date()): string {
@@ -23,17 +29,22 @@ export function hojeSaoPaulo(agora: Date = new Date()): string {
   }).format(agora);
 }
 
-function diasEntre(de: string, ate: string): number {
+export function diasEntre(de: string, ate: string): number {
   return Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+}
+
+export function formatarData(iso: string): string {
+  const [ano, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${ano}`;
 }
 
 export function encerramento(dados: DadosStatus, hoje: string): string | null {
   if (!dados.etapas.length) return dados.data_encerramento;
-  const datas = [...dados.etapas].sort();
+  const datas = dados.etapas.map((e) => e.data).sort();
   return datas.find((d) => d >= hoje) ?? datas[datas.length - 1];
 }
 
-export function calcularStatus(dados: DadosStatus, hoje: string = hojeSaoPaulo()): string {
+export function calcularStatus(dados: DadosStatus, hoje: string): string {
   const fim = encerramento(dados, hoje);
   if (fim && fim < hoje) return "encerrado";
   if (dados.coletas_ausente >= LIMITE_AUSENCIAS) return "retirado da fonte";
@@ -44,27 +55,48 @@ export function calcularStatus(dados: DadosStatus, hoje: string = hojeSaoPaulo()
   return "aberto";
 }
 
-export function classeStatus(status: string): string {
-  return (
-    {
-      aberto: "s-aberto",
-      encerrando: "s-encerrando",
-      encerrado: "s-encerrado",
-      "fluxo contínuo": "s-fluxo",
-      previsto: "s-previsto",
-      "sem prazo informado": "s-sem-prazo",
-      "retirado da fonte": "s-retirado",
-    } as Record<string, string>
-  )[status] ?? "s-sem-prazo";
+export function emAberto(status: string): boolean {
+  return status !== "encerrado" && status !== "retirado da fonte";
 }
 
-// Atualiza os selos de status da página com a data de hoje de quem está vendo.
-export function atualizarSelos(raiz: ParentNode = document): void {
-  const hoje = hojeSaoPaulo();
-  raiz.querySelectorAll<HTMLElement>("[data-status]").forEach((el) => {
-    const dados: DadosStatus = JSON.parse(el.dataset.status ?? "{}");
-    const status = calcularStatus(dados, hoje);
-    el.textContent = status;
-    el.className = `selo ${classeStatus(status)}`;
-  });
+// Texto do prazo para mostrar (e para a prévia do link): nunca o status.
+export function textoPrazo(dados: DadosStatus, hoje: string): string {
+  const fim = encerramento(dados, hoje);
+  if (dados.fluxo_continuo) return fim ? `Fluxo contínuo até ${formatarData(fim)}` : "Fluxo contínuo";
+  if (fim) {
+    const etapa = dados.etapas.length > 1 && dados.etapas.find((e) => e.data === fim);
+    return `Prazo: ${formatarData(fim)}${etapa ? ` (${etapa.nome.toLowerCase()})` : ""}`;
+  }
+  if (dados.prazo_texto) {
+    // "Data-limite ...: fim de março de 2027" -> "fim de março de 2027"
+    return `Prazo: ${dados.prazo_texto.replace(/^.*?: /, "")} (sem dia exato)`;
+  }
+  return "Prazo não informado pela fonte";
+}
+
+// Prazo mais próximo primeiro; depois sem prazo, fluxo contínuo e encerrados
+// (do mais recente para o mais antigo).
+export function comparar(a: DadosStatus, b: DadosStatus, hoje: string): number {
+  const grupo = (d: DadosStatus) => {
+    const status = calcularStatus(d, hoje);
+    if (!emAberto(status)) return 3;
+    if (status === "fluxo contínuo") return 2;
+    return encerramento(d, hoje) ? 0 : 1;
+  };
+  const ga = grupo(a);
+  const ordem = (encerramento(a, hoje) ?? "").localeCompare(encerramento(b, hoje) ?? "");
+  return ga - grupo(b) || (ga === 3 ? -ordem : ordem);
+}
+
+const CLASSES: Record<string, string> = {
+  aberto: "s-aberto",
+  encerrando: "s-encerrando",
+  encerrado: "s-encerrado",
+  "fluxo contínuo": "s-fluxo",
+  previsto: "s-previsto",
+  "retirado da fonte": "s-retirado",
+};
+
+export function classeStatus(status: string): string {
+  return CLASSES[status] ?? "s-sem-prazo";
 }

@@ -1,0 +1,66 @@
+---
+import { caminho } from "../lib/caminhos";
+import { itemLista, nomeAbrangencia, type Edital } from "../lib/editais";
+import { calcularStatus, classeStatus, hojeSaoPaulo, textoPrazo } from "../lib/status";
+
+interface Props {
+  e: Edital;
+  oculto?: boolean;
+}
+
+const { e, oculto = false } = Astro.props;
+const hoje = hojeSaoPaulo();
+const status = calcularStatus(e, hoje);
+---
+
+<li class="cartao" data-id={e.id} data-e={JSON.stringify(itemLista(e))} hidden={oculto}>
+  <p class="linha">
+    <span class={`selo ${classeStatus(status)}`} data-selo>{status}</span>
+    <strong data-prazo>{textoPrazo(e, hoje)}</strong>
+  </p>
+  <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
+  <p class="orgao">{e.orgao} · {e.abrangencia.map(nomeAbrangencia).join(", ")}</p>
+  {e.resumo && <p class="trecho">{e.resumo}</p>}
+</li>
+
+<style>
+  .cartao {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+  }
+  p {
+    margin: 0;
+  }
+  .linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .titulo {
+    display: block;
+    margin: 0.4rem 0 0.2rem;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .titulo:hover {
+    text-decoration: underline;
+  }
+  .orgao,
+  .trecho {
+    color: var(--suave);
+    font-size: 0.88rem;
+  }
+  .trecho {
+    margin-top: 0.3rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

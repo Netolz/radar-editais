@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import { caminho } from "../lib/caminhos";
+---
+
+<Base
+  titulo="Sobre — Radar de Editais"
+  descricao="O que é o Radar de Editais, de onde vêm os dados e como os prazos são calculados."
+>
+  <h1>Sobre o Radar de Editais</h1>
+  <p>
+    O radar reúne editais de fomento publicados por órgãos do Brasil: apoio à pesquisa, inovação,
+    cultura, políticas sociais e outros. O acesso é gratuito e não pede cadastro.
+  </p>
+
+  <h2>De onde vêm os dados</h2>
+  <p>
+    Um robô lê as páginas públicas e os dados abertos das{" "}
+    <a href={caminho("fontes")}>fontes monitoradas</a> e atualiza este site duas vezes por dia, por volta
+    das 7h e das 16h. Cada edital traz o link para a página oficial; o radar não guarda cópia dos documentos.
+  </p>
+
+  <h2>O edital oficial sempre prevalece</h2>
+  <p>
+    A leitura é automática e pode errar ou atrasar. Antes de se inscrever, confira o prazo, as regras e
+    possíveis retificações no site do órgão. O radar não tem vínculo com os órgãos que publicam os editais.
+  </p>
+
+  <h2>Como ler os prazos</h2>
+  <ul>
+    <li><strong>Encerrando:</strong> o prazo termina em até 7 dias. O último dia ainda conta.</li>
+    <li><strong>Chamadas com etapas:</strong> aparece a próxima data, como a da pré-proposta.</li>
+    <li>
+      <strong>Sem prazo informado:</strong> a fonte não publicou um dia exato. O radar mostra o texto dela e
+      não inventa data.
+    </li>
+    <li><strong>Retirado da fonte:</strong> o edital sumiu da página oficial antes de o prazo acabar.</li>
+  </ul>
+  <p>
+    Tema, público e tipo de apoio são definidos por palavras-chave e podem não refletir todo o conteúdo do
+    edital.
+  </p>
+
+  <h2>Achou um erro?</h2>
+  <p>
+    Conte em <a href="https://github.com/Netolz/radar-editais/issues" rel="noopener">github.com/Netolz/radar-editais</a>,
+    com o link do edital. O código do projeto também está lá.
+  </p>
+</Base>
+
+<style>
+  h2 {
+    margin-top: 1.5rem;
+  }
+  li {
+    margin: 0.4rem 0;
+  }
+</style>

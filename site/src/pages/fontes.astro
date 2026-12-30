@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import { caminho } from "../lib/caminhos";
+import { dataHora, lerSaude } from "../lib/editais";
+
+const fontes = Object.entries(lerSaude()).sort(([, a], [, b]) => a.nome.localeCompare(b.nome, "pt-BR"));
+const FREQUENCIA = { A: "2 vezes por dia", B: "1 vez por dia", C: "1 vez por semana" };
+const SITUACAO = {
+  ok: ["s-aberto", "funcionando"],
+  falha: ["s-retirado", "com falha"],
+  zerada: ["s-encerrando", "sem editais"],
+};
+const comProblema = fontes.filter(([, f]) => f.situacao !== "ok").length;
+---
+
+<Base
+  titulo="Fontes monitoradas — Radar de Editais"
+  descricao={`As ${fontes.length} fontes oficiais que o radar acompanha e quando cada uma foi lida pela última vez.`}
+>
+  <h1>Fontes monitoradas</h1>
+  <p class="suave">
+    O radar lê {fontes.length} fontes oficiais.{" "}
+    {
+      comProblema
+        ? "Quando a leitura de uma fonte falha, o site continua mostrando os editais da última leitura boa."
+        : "Todas responderam na última leitura."
+    }
+  </p>
+
+  <ul class="lista">
+    {
+      fontes.map(([id, f]) => (
+        <li>
+          <p class="linha">
+            <a class="nome" href={f.url_institucional ?? f.url} rel="noopener">{f.nome}</a>
+            <span class={`selo ${SITUACAO[f.situacao][0]}`}>{SITUACAO[f.situacao][1]}</span>
+          </p>
+          <p class="suave">
+            Lida {FREQUENCIA[f.prioridade]}. Última leitura boa:{" "}
+            {f.ultima_coleta_ok ? dataHora(f.ultima_coleta_ok) : "nenhuma até agora"}.
+          </p>
+          <p>
+            <a href={caminho("editais") + `?fonte=${id}`}>
+              Ver editais<span class="so-leitor"> de {f.nome}</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  li {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+  }
+  p {
+    margin: 0.2rem 0;
+  }
+  .linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .nome {
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,225 @@
+---
+import Cartao from "../components/Cartao.astro";
+import Base from "../layouts/Base.astro";
+import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
+import { calcularStatus, emAberto, hojeSaoPaulo } from "../lib/status";
+
+const hoje = hojeSaoPaulo();
+const saude = lerSaude();
+const lista = listaPrincipal(lerArquivo().editais, hoje);
+const aberto = lista.map((e) => emAberto(calcularStatus(e, hoje)));
+const abertos = aberto.filter(Boolean).length;
+
+const opcoes = (valores: string[], nome = (v: string) => v) =>
+  [...new Set(valores)].map((v) => [v, nome(v)]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+
+const filtros = [
+  { nome: "tema", rotulo: "Tema", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.temas), nomeTema) },
+  { nome: "publico", rotulo: "Quem pode participar", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.publico_alvo)) },
+  { nome: "apoio", rotulo: "Tipo de apoio", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.tipo_apoio)) },
+  { nome: "uf", rotulo: "Abrangência", vazio: "Todas", opcoes: opcoes(lista.flatMap((e) => e.abrangencia), nomeAbrangencia) },
+  { nome: "fonte", rotulo: "Fonte", vazio: "Todas", opcoes: opcoes(lista.map((e) => e.fonte_id), (f) => saude[f]?.nome ?? f) },
+  {
+    nome: "prazo",
+    rotulo: "Prazo",
+    vazio: "Qualquer data",
+    opcoes: [7, 15, 30, 60].map((d) => [String(d), `Próximos ${d} dias`]),
+  },
+  {
+    nome: "status",
+    rotulo: "Situação",
+    vazio: "Em aberto",
+    opcoes: [
+      ["encerrando", "Encerrando"],
+      ["aberto", "Aberto"],
+      ["fluxo contínuo", "Fluxo contínuo"],
+      ["previsto", "Previsto"],
+      ["sem prazo informado", "Sem prazo informado"],
+      ["encerrado", "Encerrado"],
+      ["retirado da fonte", "Retirado da fonte"],
+      ["todos", "Todas"],
+    ],
+  },
+  { nome: "novos", rotulo: "Entrada no radar", vazio: "Qualquer data", opcoes: [["1", "Últimos 7 dias"]] },
+];
+---
+
+<Base
+  titulo="Buscar editais — Radar de Editais"
+  descricao="Busque editais de fomento por tema, público, tipo de apoio, estado, fonte e prazo."
+>
+  <h1>Buscar editais</h1>
+
+  <form role="search">
+    <div class="busca">
+      <label class="so-leitor" for="q">Buscar por texto</label>
+      <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+    </div>
+    <details>
+      <summary>Filtros<span data-quantos></span></summary>
+      <div class="grade">
+        {
+          filtros.map((f) => (
+            <label>
+              {f.rotulo}
+              <select class="campo" name={f.nome}>
+                <option value="">{f.vazio}</option>
+                {f.opcoes.map(([valor, nome]) => (
+                  <option value={valor}>{nome}</option>
+                ))}
+              </select>
+            </label>
+          ))
+        }
+      </div>
+    </details>
+  </form>
+  <noscript><p>A busca e os filtros precisam de JavaScript; a lista abaixo funciona sem ele.</p></noscript>
+
+  <p class="contagem">
+    <span role="status" data-contagem>{abertos} editais</span>
+    <button type="button" class="link" data-limpar hidden>Limpar filtros</button>
+  </p>
+
+  <ul class="lista" id="lista">
+    {lista.map((e, i) => <Cartao e={e} oculto={!aberto[i]} />)}
+  </ul>
+  <p hidden data-encerrados>
+    <button type="button" class="botao claro"></button>
+  </p>
+</Base>
+
+<script>
+  import MiniSearch from "minisearch";
+
+  import { combina, normalizar, palavrasBusca } from "../lib/filtros";
+  import { atualizar } from "../lib/pagina";
+  import { comparar, hojeSaoPaulo } from "../lib/status";
+
+  const hoje = hojeSaoPaulo();
+  const form = document.querySelector("form")!;
+  const lista = document.querySelector<HTMLElement>("#lista")!;
+  const contagem = document.querySelector<HTMLElement>("[data-contagem]")!;
+  const quantos = document.querySelector<HTMLElement>("[data-quantos]")!;
+  const limpar = document.querySelector<HTMLElement>("[data-limpar]")!;
+  const encerrados = document.querySelector<HTMLElement>("[data-encerrados]")!;
+  const detalhes = document.querySelector("details")!;
+
+  const itens = [...lista.querySelectorAll<HTMLElement>("[data-e]")].map((li) => {
+    const dados = atualizar(li, hoje);
+    // parte por parte: o textContent do cartão inteiro cola "SP" em "Área"
+    const partes = [...li.children].map((c) => c.textContent);
+    const texto = [...partes, ...dados.temas, ...dados.publico, ...dados.apoio].join(" ");
+    return { li, id: li.dataset.id!, texto, dados };
+  });
+  itens.sort((a, b) => comparar(a.dados, b.dados, hoje));
+  if (itens.some(({ li }, i) => lista.children[i] !== li)) lista.append(...itens.map(({ li }) => li));
+
+  let indice: MiniSearch | undefined; // montado só quando alguém busca
+  function acharTexto(q: string): Set<string> | null {
+    const palavras = palavrasBusca(q);
+    if (!palavras) return null;
+    if (!indice) {
+      indice = new MiniSearch({ fields: ["texto"], processTerm: normalizar });
+      indice.addAll(itens);
+    }
+    const opcoes = {
+      prefix: (t: string) => t.length > 3, // sigla é palavra inteira: "SUS" não é "sustentável"
+      fuzzy: (t: string) => t.length > 7 && 0.15, // um erro de digitação, sem confundir FAPESC com FAPESP
+      combineWith: "AND" as const,
+    };
+    return new Set(indice.search(palavras, opcoes).map((r) => r.id));
+  }
+
+  const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
+
+  function aplicar() {
+    const filtros = new URLSearchParams();
+    for (const [nome, valor] of new FormData(form)) if (valor) filtros.set(nome, String(valor));
+    history.replaceState(null, "", filtros.size ? `?${filtros}` : location.pathname);
+
+    const achados = acharTexto(filtros.get("q") ?? "");
+    const passa = (i: (typeof itens)[number], f: URLSearchParams) =>
+      (!achados || achados.has(i.id)) && combina(i.dados, f, hoje);
+    let visiveis = 0;
+    for (const i of itens) {
+      i.li.hidden = !passa(i, filtros);
+      if (!i.li.hidden) visiveis++;
+    }
+    contagem.textContent = visiveis ? plural(visiveis, "edital").replace("editals", "editais") : "Nenhum edital encontrado";
+
+    const usados = [...filtros.keys()].filter((n) => n !== "q").length;
+    quantos.textContent = usados ? ` (${usados})` : "";
+    limpar.hidden = !filtros.size;
+
+    // quem busca um edital que acabou de fechar precisa saber que ele existe
+    const comTodos = new URLSearchParams(filtros);
+    comTodos.set("status", "todos");
+    const fechados = filtros.get("status") || !filtros.size ? 0 : itens.filter((i) => passa(i, comTodos)).length - visiveis;
+    encerrados.hidden = !fechados;
+    encerrados.querySelector("button")!.textContent =
+      fechados === 1 ? "Mostrar também 1 já encerrado" : `Mostrar também ${fechados} já encerrados`;
+  }
+
+  function lerUrl() {
+    form.reset();
+    for (const [nome, valor] of new URLSearchParams(location.search)) {
+      const campo = form.elements.namedItem(nome);
+      if (campo instanceof HTMLInputElement || campo instanceof HTMLSelectElement) campo.value = valor;
+    }
+    // valor que não existe na lista deixa o select sem opção: volta para "Todos"
+    for (const s of form.querySelectorAll("select")) if (s.selectedIndex < 0) s.selectedIndex = 0;
+  }
+
+  lerUrl();
+  aplicar();
+  detalhes.open = matchMedia("(min-width: 700px)").matches || quantos.textContent !== "";
+  form.addEventListener("input", aplicar);
+  form.addEventListener("submit", (ev) => ev.preventDefault());
+  limpar.addEventListener("click", () => {
+    form.reset();
+    aplicar();
+  });
+  encerrados.addEventListener("click", () => {
+    (form.elements.namedItem("status") as HTMLSelectElement).value = "todos";
+    aplicar();
+  });
+</script>
+
+<style>
+  .busca {
+    margin-bottom: 0.5rem;
+  }
+  summary {
+    padding: 0.6rem 0;
+    font-weight: 600;
+    color: var(--destaque);
+    cursor: pointer;
+  }
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.6rem;
+  }
+  .grade label {
+    font-size: 0.85rem;
+    color: var(--suave);
+  }
+  .contagem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    margin: 0.5rem 0;
+    font-weight: 600;
+  }
+  .link {
+    font: inherit;
+    border: 0;
+    background: none;
+    color: var(--destaque);
+    text-decoration: underline;
+    cursor: pointer;
+    min-height: 44px;
+  }
+</style>

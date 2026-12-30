@@ -1,119 +1,110 @@
 ---
+import Cartao from "../components/Cartao.astro";
 import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
-import { dadosStatus, formatarData, lerArquivo, listaPrincipal, textoPrazo } from "../lib/editais";
-import { classeStatus } from "../lib/status";
+import { dataHora, itemLista, lerArquivo, lerSaude, listaPrincipal } from "../lib/editais";
+import { combina } from "../lib/filtros";
+import { calcularStatus, emAberto, hojeSaoPaulo } from "../lib/status";
 
+const hoje = hojeSaoPaulo();
 const arquivo = lerArquivo();
-const { ativos, recentes } = listaPrincipal(arquivo.editais);
-const atualizado = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "America/Sao_Paulo",
-}).format(new Date(arquivo.atualizado_em));
+const lista = listaPrincipal(arquivo.editais, hoje);
+const abertos = lista.filter((e) => emAberto(calcularStatus(e, hoje))).length;
+const fontes = Object.keys(lerSaude()).length;
+
+const MOSTRAR = 6;
+// `candidatos` é mais largo que `filtro`: se o site ficar uns dias sem build, o
+// navegador ainda acha quem entrou na janela de 7 dias depois dele.
+const secoes = [
+  {
+    titulo: "Encerrando em 7 dias",
+    filtro: "status=encerrando",
+    candidatos: "prazo=14",
+    vazio: "Nenhum edital encerra nos próximos 7 dias.",
+  },
+  {
+    titulo: "Novos nesta semana",
+    filtro: "novos=1",
+    candidatos: "novos=1",
+    vazio: "Nenhum edital novo nos últimos 7 dias.",
+  },
+].map((s) => {
+  const passa = (busca: string) => lista.filter((e) => combina(itemLista(e), new URLSearchParams(busca), hoje));
+  const visiveis = passa(s.filtro);
+  return { ...s, editais: passa(s.candidatos), total: visiveis.length, visiveis: visiveis.slice(0, MOSTRAR) };
+});
 ---
 
 <Base
   titulo="Radar de Editais"
-  descricao={`${ativos.length} editais de fomento abertos ou em fluxo contínuo, ordenados pelo prazo.`}
+  descricao="Editais de fomento do Brasil num só lugar, com busca, filtros e prazos, atualizados duas vezes por dia."
 >
-  <p class="resumo">
-    <strong>{ativos.length}</strong> editais abertos, em fluxo contínuo ou sem prazo informado.
-    Dados coletados em {atualizado}.
+  <h1>Editais de fomento do Brasil num só lugar</h1>
+  <p class="suave">
+    {abertos} editais em aberto, de {fontes} fontes oficiais. Atualizado em {dataHora(arquivo.atualizado_em)}.
   </p>
 
-  <ol class="lista">
-    {
-      ativos.map(({ e, status }) => (
-        <li class="item">
-          <div class="linha">
-            <span class={`selo ${classeStatus(status)}`} data-status={JSON.stringify(dadosStatus(e))}>
-              {status}
-            </span>
-            <span class="prazo">{textoPrazo(e)}</span>
-          </div>
-          <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
-          <div class="orgao">{e.orgao}</div>
-        </li>
-      ))
-    }
-  </ol>
+  <form class="busca" action={caminho("editais")} role="search">
+    <label class="so-leitor" for="q">Buscar editais</label>
+    <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+    <button class="botao">Buscar</button>
+  </form>
 
   {
-    recentes.length > 0 && (
-      <>
-        <h2>Encerrados nos últimos 60 dias</h2>
-        <ol class="lista">
-          {recentes.map(({ e, status }) => (
-            <li class="item encerrado">
-              <div class="linha">
-                <span class={`selo ${classeStatus(status)}`} data-status={JSON.stringify(dadosStatus(e))}>
-                  {status}
-                </span>
-                <span class="prazo">
-                  {e.data_encerramento ? `Encerrou em ${formatarData(e.data_encerramento)}` : ""}
-                </span>
-              </div>
-              <a class="titulo" href={caminho(`edital/${e.id}`)}>{e.titulo}</a>
-              <div class="orgao">{e.orgao}</div>
-            </li>
+    secoes.map((s) => (
+      <section data-filtro={s.filtro} data-mostrar={MOSTRAR}>
+        <div class="cabeca">
+          <h2>{s.titulo}</h2>
+          <a href={caminho("editais") + "?" + s.filtro} data-todos hidden={s.total <= MOSTRAR}>
+            Ver todos ({s.total})<span class="so-leitor">: {s.titulo}</span>
+          </a>
+        </div>
+        <ul class="lista">
+          {s.editais.map((e) => (
+            <Cartao e={e} oculto={!s.visiveis.includes(e)} />
           ))}
-        </ol>
-      </>
-    )
+        </ul>
+        <p class="suave" data-vazio hidden={s.total > 0}>{s.vazio}</p>
+      </section>
+    ))
   }
+
+  <p><a class="botao" href={caminho("editais")}>Ver todos os editais em aberto</a></p>
 </Base>
 
 <script>
-  import { atualizarSelos } from "../lib/status";
-  atualizarSelos();
+  import { combina } from "../lib/filtros";
+  import { atualizar } from "../lib/pagina";
+  import { hojeSaoPaulo } from "../lib/status";
+
+  const hoje = hojeSaoPaulo();
+  document.querySelectorAll<HTMLElement>("[data-filtro]").forEach((secao) => {
+    const filtro = new URLSearchParams(secao.dataset.filtro);
+    const mostrar = Number(secao.dataset.mostrar);
+    let total = 0;
+    secao.querySelectorAll<HTMLElement>("[data-e]").forEach((li) => {
+      li.hidden = !combina(atualizar(li, hoje), filtro, hoje) || ++total > mostrar;
+    });
+    const todos = secao.querySelector<HTMLElement>("[data-todos]")!;
+    todos.firstChild!.textContent = `Ver todos (${total})`;
+    todos.hidden = total <= mostrar;
+    secao.querySelector<HTMLElement>("[data-vazio]")!.hidden = total > 0;
+  });
 </script>
 
 <style>
-  .resumo {
-    color: var(--suave);
+  section {
+    margin: 1.75rem 0;
   }
-  h2 {
-    font-size: 1.1rem;
-    margin-top: 2rem;
-  }
-  .lista {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.6rem;
-  }
-  .item {
-    background: var(--cartao);
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
-  }
-  .item.encerrado {
-    opacity: 0.8;
-  }
-  .linha {
+  .cabeca {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    justify-content: space-between;
     align-items: center;
-    font-size: 0.9rem;
+    gap: 1rem;
+    min-height: 44px;
   }
-  .prazo {
-    font-weight: 600;
-  }
-  .titulo {
-    display: block;
-    margin: 0.3rem 0 0.15rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .titulo:hover {
-    text-decoration: underline;
-  }
-  .orgao {
-    color: var(--suave);
-    font-size: 0.88rem;
+  .cabeca a {
+    padding: 0.5rem 0;
+    white-space: nowrap;
   }
 </style>

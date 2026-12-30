@@ -1,13 +1,9 @@
-// Lê ../data/editais.json (gravado pelo robô de coleta) no momento do build.
+// Lê os arquivos de ../data (gravados pelo robô de coleta) no momento do build.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { calcularStatus, hojeSaoPaulo, type DadosStatus } from "./status";
-
-export interface Etapa {
-  nome: string;
-  data: string;
-}
+import type { ItemLista } from "./filtros";
+import { calcularStatus, comparar, diasEntre, emAberto, encerramento, hojeSaoPaulo, type DadosStatus } from "./status";
 
 export interface Documento {
   titulo: string;
@@ -21,117 +17,124 @@ export interface Divulgacao {
   edital_id: string | null; // tem página própria no radar
 }
 
-export interface Edital {
+export interface Edital extends DadosStatus {
   id: string;
   fonte_id: string;
   titulo: string;
   url: string;
   orgao: string;
   resumo: string | null;
-  data_abertura: string | null;
-  etapas: Etapa[];
-  data_encerramento: string | null;
-  prazo_texto: string | null;
-  prazo_precisao: "dia" | "mes" | "indefinido";
-  fluxo_continuo: boolean;
-  status: string;
-  abrangencia: string[];
+  valor_total: number | null;
+  valor_por_projeto: number | null;
+  tipo_apoio: string[];
+  publico_alvo: string[];
   temas: string[];
+  abrangencia: string[];
   documentos: Documento[];
   coletado_em: string;
   atualizado_em: string;
   visto_pela_ultima_vez: string;
-  coletas_ausente: number;
-  tambem_divulgado_por?: Divulgacao[]; // falta nos dados gravados antes da fase 2
+  tambem_divulgado_por: Divulgacao[];
+  novo: string | null; // calculado em lerArquivo
 }
 
-interface Arquivo {
-  atualizado_em: string;
-  total: number;
-  editais: Edital[];
+export interface SaudeFonte {
+  nome: string;
+  prioridade: "A" | "B" | "C";
+  url: string;
+  url_institucional?: string; // falta nos dados gravados antes da fase 3
+  situacao: "ok" | "falha" | "zerada";
+  ultima_coleta_ok: string | null;
+  itens: number;
 }
 
 const JANELA_DIAS = 60;
 
+const NOMES_TEMAS: Record<string, string> = {
+  agro: "Agro",
+  clima: "Clima",
+  cti: "Ciência, tecnologia e inovação",
+  cultura: "Cultura",
+  educacao: "Educação",
+  energia: "Energia",
+  infraestrutura: "Infraestrutura",
+  saude: "Saúde",
+  seguranca: "Segurança",
+  social: "Social",
+  socioambiental: "Socioambiental",
+};
+
+export const nomeTema = (tema: string) => NOMES_TEMAS[tema] ?? tema;
+export const nomeAbrangencia = (uf: string) => (uf === "nacional" ? "Nacional" : uf);
+
 // O build pode rodar de dentro de site/ (npm run build) ou da raiz do
-// repositório (npx astro build --root site); RADAR_DADOS força outro arquivo.
-export function lerArquivo(): Arquivo {
+// repositório (npx astro build --root site); RADAR_DADOS força outra pasta.
+function lerDados(arquivo: string) {
   const candidatos = [
-    process.env.RADAR_DADOS,
-    resolve(process.cwd(), "..", "data", "editais.json"),
-    resolve(process.cwd(), "data", "editais.json"),
+    process.env.RADAR_DADOS && resolve(process.env.RADAR_DADOS, arquivo),
+    resolve(process.cwd(), "..", "data", arquivo),
+    resolve(process.cwd(), "data", arquivo),
   ].filter((c): c is string => Boolean(c));
   const caminho = candidatos.find((c) => existsSync(c));
   if (!caminho) {
     throw new Error(
-      `data/editais.json não encontrado (procurei em: ${candidatos.join(", ")}). ` +
+      `data/${arquivo} não encontrado (procurei em: ${candidatos.join(", ")}). ` +
         "Rode a coleta antes: python -m coleta rodar --todas",
     );
   }
-  return JSON.parse(readFileSync(caminho, "utf-8")) as Arquivo;
+  return JSON.parse(readFileSync(caminho, "utf-8"));
 }
 
-export function dadosStatus(e: Edital): DadosStatus {
+export function lerArquivo(): { atualizado_em: string; editais: Edital[] } {
+  const arquivo = lerDados("editais.json");
+  // Na primeira coleta de uma fonte, tudo é novo só para o radar.
+  const primeira: Record<string, string> = {};
+  for (const e of arquivo.editais) {
+    const atual = primeira[e.fonte_id];
+    if (!atual || e.coletado_em < atual) primeira[e.fonte_id] = e.coletado_em;
+  }
+  for (const e of arquivo.editais) {
+    e.novo = e.coletado_em > primeira[e.fonte_id] ? e.coletado_em.slice(0, 10) : null;
+  }
+  return arquivo;
+}
+
+export function lerSaude(): Record<string, SaudeFonte> {
+  return lerDados("saude_fontes.json").fontes;
+}
+
+export const dataHora = (iso: string) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(iso));
+
+// O que o navegador precisa para recalcular status, prazo, ordem e filtros.
+export function itemLista(e: Edital): ItemLista {
   return {
-    etapas: e.etapas.map((x) => x.data),
+    etapas: e.etapas,
     data_encerramento: e.data_encerramento,
     data_abertura: e.data_abertura,
     fluxo_continuo: e.fluxo_continuo,
     coletas_ausente: e.coletas_ausente,
+    prazo_texto: e.prazo_texto,
+    fonte: e.fonte_id,
+    temas: e.temas,
+    publico: e.publico_alvo,
+    apoio: e.tipo_apoio,
+    uf: e.abrangencia,
+    novo: e.novo,
   };
 }
 
-export function statusHoje(e: Edital): string {
-  return calcularStatus(dadosStatus(e), hojeSaoPaulo());
-}
-
-export function formatarData(iso: string | null): string {
-  if (!iso) return "";
-  const [ano, mes, dia] = iso.split("-");
-  return `${dia}/${mes}/${ano}`;
-}
-
-// Texto do prazo para mostrar (e para a prévia do link): nunca o status.
-export function textoPrazo(e: Edital): string {
-  if (e.fluxo_continuo) {
-    return e.data_encerramento
-      ? `Fluxo contínuo até ${formatarData(e.data_encerramento)}`
-      : "Fluxo contínuo";
-  }
-  if (e.data_encerramento) {
-    const etapa = e.etapas.find((x) => x.data === e.data_encerramento);
-    const nome = etapa && e.etapas.length > 1 ? ` (${etapa.nome.toLowerCase()})` : "";
-    return `Prazo: ${formatarData(e.data_encerramento)}${nome}`;
-  }
-  if (e.prazo_texto) {
-    // "Data-limite ...: fim de março de 2027" -> "fim de março de 2027"
-    const partes = e.prazo_texto.split(": ");
-    const valor = partes.length > 1 ? partes.slice(1).join(": ") : e.prazo_texto;
-    return `Prazo: ${valor} (sem dia exato)`;
-  }
-  return "Prazo não informado pela fonte";
-}
-
-// Lista da página inicial: abertos e encerrados dos últimos 60 dias.
-// Ordem: prazo mais próximo primeiro; sem prazo e fluxo contínuo no fim.
-export function listaPrincipal(editais: Edital[]) {
-  const hoje = hojeSaoPaulo();
-  const limite = new Date(Date.parse(`${hoje}T00:00:00Z`) - JANELA_DIAS * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-  const comStatus = editais.map((e) => ({ e, status: statusHoje(e) }));
-  const peso = (s: string) => (s === "sem prazo informado" ? 1 : s === "fluxo contínuo" ? 2 : 0);
-  const ativos = comStatus
-    .filter(({ status }) => !["encerrado", "retirado da fonte"].includes(status))
-    .sort(
-      (a, b) =>
-        peso(a.status) - peso(b.status) ||
-        (a.e.data_encerramento ?? "9999").localeCompare(b.e.data_encerramento ?? "9999") ||
-        a.e.titulo.localeCompare(b.e.titulo, "pt-BR"),
-    );
-  const recentes = comStatus
-    .filter(({ status }) => ["encerrado", "retirado da fonte"].includes(status))
-    .filter(({ e }) => (e.data_encerramento ?? e.visto_pela_ultima_vez.slice(0, 10)) >= limite)
-    .sort((a, b) => (b.e.data_encerramento ?? "").localeCompare(a.e.data_encerramento ?? ""));
-  return { ativos, recentes };
+// Abertos e encerrados dos últimos 60 dias, na ordem da lista.
+export function listaPrincipal(editais: Edital[], hoje = hojeSaoPaulo()): Edital[] {
+  return editais
+    .filter(
+      (e) =>
+        emAberto(calcularStatus(e, hoje)) ||
+        diasEntre(encerramento(e, hoje) ?? e.visto_pela_ultima_vez.slice(0, 10), hoje) <= JANELA_DIAS,
+    )
+    .sort((a, b) => comparar(a, b, hoje) || a.titulo.localeCompare(b.titulo, "pt-BR"));
 }
