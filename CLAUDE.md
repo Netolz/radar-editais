@@ -66,7 +66,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 1. Todo coletor devolve list[Edital] validada; só o __main__ grava o JSON.
 2. Uma fonte com erro nunca derruba as outras: capture, registre em
    saude_fontes.json e siga. Cada fonte tem um marcador: sem ele na página, a
-   coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme.
+   coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme;
+   só fonte de até 3 editais, zerada 4 vezes seguidas, passa a valer como vazia.
+   Página de edital que não abriu nunca apaga o prazo já conhecido.
 3. Coletor novo vem com fixture HTML e teste. Testes nunca acessam a internet.
 4. Educação com os sites: User-Agent com e-mail de contato, no máximo 1
    requisição por segundo por domínio, timeout de 30 s, 3 tentativas com espera
@@ -83,8 +85,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 8. Um único workflow coleta e publica. Commit feito com GITHUB_TOKEN não dispara
    outro workflow, então não crie deploy.yml separado. concurrency com
    cancel-in-progress: false. Portão de qualidade antes do commit: queda de mais
-   de 40% nos abertos ou campo obrigatório vazio em massa -> manter os dados
-   anteriores e abrir issue.
+   de 40% nos abertos (sem contar os que venceram pela data) ou campo obrigatório
+   vazio em massa -> manter os dados anteriores e abrir issue.
 9. Git local: sempre git pull --rebase antes do push e nunca git push --force;
    o robô grava dados no main duas vezes por dia, e os dados ficam no main.
    Com o robô ativo (fase 3 em diante), coleta local é só para conferir: antes
@@ -143,8 +145,8 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
   - Fase 1: 5 editais do CNPq e da FAPESP, datas conferidas pelo usuário.
   - Fase 2, pelo Claude: FINEP com 34 de 34 chamadas do gabarito e prazos iguais;
     tema e público certos em 26 de 30 editais sorteados (87%; meta 85%).
-- Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 a
-  fazer com /red-test.
+- Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 feito em
+  30/12/2026 (rodada 4: 1 bloqueador, 7 graves e 10 médios, todos corrigidos).
 - Pendências:
   - Ler o teste de acesso das 6 fontes A pelo GitHub Actions disparado em
     30/12/2026 (gh run view 52846498551 --log) antes de ligar o robô na fase 3.
@@ -154,9 +156,10 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
   - A API da FINEP responde sem login. Se fechar, usar Playwright; nunca a
     credencial que aparece no código da página (docs/fontes/finep.md).
   - Transferegov: quase todos os programas vencem em 31/12. Lista curta em
-    janeiro é esperada; o portão de qualidade da fase 3 não pode tratar isso
-    como erro da coleta (olhar vencimento por data, não só a queda de abertos).
+    janeiro é esperada: só a virada do ano leva os abertos de 62 para 38 (39%).
+    Por isso o portão da fase 3 não conta quem venceu pela data.
   - Fase 3: no radar.yml, usar actions/checkout@v7, setup-python@v7 e
     setup-node@v7 com node 24 (as versões antigas rodam em Node 20, que o
-    GitHub está desligando); a coleta sai com 0 mesmo com fonte em falha, então
+    GitHub está desligando); timeout-minutes: 45 no job da coleta (dura uns 3
+    minutos; site travado custa até 5 minutos cada); a coleta sai com 0 mesmo com fonte em falha, então
     o portão de qualidade é que decide o commit.

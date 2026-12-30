@@ -123,9 +123,9 @@ Todo edital, venha de onde vier, sai no mesmo formato; o status é sempre calcul
 Regras do normalizador:
 
 - **Id estável:** vem do código da própria fonte (número da chamada, id na URL) ou da URL canônica. O título só entra em último caso, porque muda quando a chamada é retificada.
-- **Duplicadas:** mesma URL canônica, ou mesmo número/ano + mesmo órgão + títulos compatíveis, viram um registro só (a FAPESP repete chamadas em várias seções; a Embrapii tem três séries com o mesmo "nº 01/2026"). Fora disso nada é fundido; a página do edital mostra "também divulgado por".
-- **Prazos:** `prazo_texto` guarda o que a fonte escreveu. Se não der para virar data exata, `prazo_precisao` registra isso e o status fica "sem prazo informado"; nunca se inventa um dia. Em chamada com etapas, `data_encerramento` é a próxima etapa; depois que a última passa, fica a data dela e o status vira encerrado.
-- **Página válida:** cada fonte tem um `marcador`, um texto que só existe na página certa. Sem o marcador, a coleta conta como falha (layout mudou ou página de bloqueio); com o marcador e zero itens, a fonte está vazia de verdade.
+- **Duplicadas:** mesma URL canônica, ou mesmo número/ano + mesmo órgão + títulos compatíveis, viram um registro só (a FAPESP repete chamadas em várias seções; a Embrapii tem três séries com o mesmo "nº 01/2026"). Título que não diz o assunto ("Edital de Chamamento Público nº 1/2027") só conta como o mesmo se o prazo também for igual. Fora disso nada é fundido; a página do edital mostra "também divulgado por".
+- **Prazos:** `prazo_texto` guarda o que a fonte escreveu. Se não der para virar data exata, `prazo_precisao` registra isso e o status fica "sem prazo informado"; nunca se inventa um dia. Prorrogação ou reabertura troca o prazo anterior da mesma etapa. Em chamada com etapas, `data_encerramento` é a próxima etapa; depois que a última passa, fica a data dela e o status vira encerrado.
+- **Página válida:** cada fonte tem um `marcador`, um texto que só existe na página certa. Sem o marcador, a coleta conta como falha (layout mudou ou página de bloqueio); com o marcador e zero itens, dispara o alarme, e a fonte de até 3 editais só vale como vazia depois de 4 coletas zeradas seguidas. Página de um edital que não abre, ou que mostra outra coisa no lugar, não apaga o prazo já conhecido.
 - **Nada se apaga, nada vira zumbi:** edital que some da fonte continua no arquivo; se ficar ausente por 4 coletas seguidas bem-sucedidas, sem prazo vencido, passa a "retirado da fonte". Coleta que falhou não entra na conta.
 - **Mudança estrutural:** se mais da metade dos itens de uma fonte aparecer como nova de uma vez, o radar trata como mudança no site: não alerta ninguém e abre uma issue para revisão.
 - **Abrangência:** vem do edital quando ele diz; senão, da `abrangencia_padrao` da fonte (FAPESP = SP, FAPEMIG = MG, FAPEG = GO).
@@ -219,7 +219,7 @@ Pronto quando:
 ### Fase 3 — No ar
 
 1. Um único workflow, `radar.yml`, com dois caminhos. Coleta agendada ou manual: coleta (`--agenda auto`) → portão de qualidade → commit dos dados → build → publicação. Push de código novo: testes → build → publicação. Nada de workflow de deploy separado: commit feito com o token do Actions não dispara outro workflow.
-2. Portão de qualidade antes do commit: se o total de editais abertos cair mais de 40% em relação à coleta anterior, ou um campo obrigatório vier vazio em massa, os dados anteriores são mantidos e uma issue é aberta.
+2. Portão de qualidade antes do commit: se o total de editais abertos cair mais de 40% em relação à coleta anterior (recalculando a anterior com a data de hoje, para não contar quem venceu: só a virada de 2026 para 2027 tira 39%), ou um campo obrigatório vier vazio em massa, os dados anteriores são mantidos e uma issue é aberta.
 3. No YAML: agendamento às 7h e às 16h de Brasília (convertido para UTC, num minuto quebrado como :17), disparo manual, `permissions` (`contents: write`, `pages: write`, `id-token: write`, `issues: write`), `concurrency` com `cancel-in-progress: false` e `git pull --rebase` antes do push.
 4. Fonte que falhar, perder o marcador ou zerar itens depois de ter trazido itens, por 2 coletas seguidas, abre uma issue automática; as outras fontes seguem coletando.
 5. `site` e `base` configurados no `astro.config` para o endereço `usuario.github.io/radar-editais/`.
@@ -347,7 +347,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 1. Todo coletor devolve list[Edital] validada; só o __main__ grava o JSON.
 2. Uma fonte com erro nunca derruba as outras: capture, registre em
    saude_fontes.json e siga. Cada fonte tem um marcador: sem ele na página, a
-   coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme.
+   coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme;
+   só fonte de até 3 editais, zerada 4 vezes seguidas, passa a valer como vazia.
+   Página de edital que não abriu nunca apaga o prazo já conhecido.
 3. Coletor novo vem com fixture HTML e teste. Testes nunca acessam a internet.
 4. Educação com os sites: User-Agent com e-mail de contato, no máximo 1
    requisição por segundo por domínio, timeout de 30 s, 3 tentativas com espera
@@ -364,8 +366,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 8. Um único workflow coleta e publica. Commit feito com GITHUB_TOKEN não dispara
    outro workflow, então não crie deploy.yml separado. concurrency com
    cancel-in-progress: false. Portão de qualidade antes do commit: queda de mais
-   de 40% nos abertos ou campo obrigatório vazio em massa -> manter os dados
-   anteriores e abrir issue.
+   de 40% nos abertos (sem contar os que venceram pela data) ou campo obrigatório
+   vazio em massa -> manter os dados anteriores e abrir issue.
 9. Git local: sempre git pull --rebase antes do push e nunca git push --force;
    o robô grava dados no main duas vezes por dia, e os dados ficam no main.
 10. Astro com site e base para usuario.github.io/radar-editais/; todo link e

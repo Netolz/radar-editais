@@ -59,3 +59,45 @@ Limitações aceitas, sem correção agora:
 - A ordem da lista e a seção de encerrados são montadas no build; o selo de status é recalculado no navegador, mas um edital que encerrou depois do build continua na lista de ativos até o build seguinte (duas vezes por dia a partir da fase 3).
 - O timeout de 30 s do httpx vale por etapa (conexão, cada leitura), não para a página inteira; o `timeout-minutes` do workflow é o teto.
 - Execução agendada, push do robô ao mesmo tempo que o do usuário, Telegram e IA não existem na fase 1: entram nos red tests das fases 3, 5 e 4b.
+
+## Rodada 4 — fase 2 (fontes prioritárias), 30/12/2026
+
+Feita sobre o código da fase 2, com as páginas reais salvas, o CSV do Transferegov, os feeds no ar e simulações de falha. Achou 18 problemas: 1 bloqueador, 7 graves e 10 médios. Todos foram corrigidos, e cada correção de código ganhou um teste que falhava antes.
+
+| Gravidade | Onde | O que quebrava | O que foi feito |
+| --- | --- | --- | --- |
+| Bloqueador | `rede.py` | Site travado prendia a coleta inteira: com o gov.br parado, as 37 páginas da Capes levavam 56 minutos de espera, e o robô seria cortado sem gravar nenhuma fonte | Depois de 3 endereços seguidos sem resposta, o site é deixado de lado naquela execução (5 minutos no mesmo teste); os outros seguem |
+| Grave | `prazos.py`, prorrogação | "Inscrições prorrogadas até", "retificação" e "reabertura" eram ignoradas ou viravam uma segunda etapa. Caso real: o OBEDUC-EI da Capes reabriu até 13/10/2026 e o radar parava em 05/10 | O prazo novo troca o anterior da mesma etapa e guarda a data de abertura; aviso sem "até" ou "para" uma data não mexe em nada |
+| Grave | `paginas.py`, `rss.py`, `bndes.py`, `transferegov.py` | Uma página fora do ar, ou uma página de bloqueio no lugar dela, apagava o prazo e o resumo já publicados; na coleta seguinte tudo "mudava" de novo | O edital sai marcado como incompleto e `mesclar` mantém o que já se sabia |
+| Grave | `rss.py` | O WordPress entrega 10 itens por página do feed: o 11º edital aberto da FAPESC seria dado como "retirado da fonte" | Lê as páginas seguintes (`?paged=2`...) até acabar |
+| Grave | `normalizar.py` e `duplicadas.py` | "Edital de Chamamento Público nº 1/2027", sem assunto no título, era fundido com qualquer outro de mesmo número. Caso real: programas 51896 e 51859 do MinC, abertos ao mesmo tempo em 2023 | Sem assunto no título, só vale como o mesmo se o prazo for igual |
+| Grave | `normalizar.py`, ids | Endereços como `edital.php?id=1` e `?id=2`, ou `/danca/edital` e `/teatro/edital`, davam o mesmo id e um edital sumia | O parâmetro entra no id; no segundo caso, os dois ficam, cada um com o seu id |
+| Grave | `__main__.py` | Fonte com 1 edital (MinC) que esvaziasse de verdade ficava "zerada" para sempre, e o edital antigo continuaria aberto no site | Fonte de até 3 editais, na 4ª coleta zerada seguida, passa a valer como vazia; as maiores continuam em alarme |
+| Grave | `bndes.py`, Periferias | Se a frase "não há chamadas abertas" fosse reescrita, o radar publicaria uma chamada que não existe | Só publica se a página disser que há chamada; frase desconhecida é falha da coleta |
+| Médio | `normalizar.py`, `mesclar` | Edital que trocava de endereço (do PDF para a página) aparecia em dobro | Mantém o id já publicado |
+| Médio | `normalizar.py`, `mesclar` | Quatro coletas manuais em uma hora davam um edital ausente como "retirado da fonte" | Cada ausência só conta com pelo menos 6 horas de intervalo |
+| Médio | `prazos.py` | "Envio de pré-propostas até ..." não era reconhecido como prazo | Reconhecido |
+| Médio | `prazos.py` | "Inscrições suspensas em 20/12/2026" virava o prazo do edital | Data de suspensão fica de fora |
+| Médio | `duplicadas.py` | O mesmo prêmio em 2025 e em 2026 aparecia como "também divulgado por" | Anos diferentes no título não são ligados |
+| Médio | `duplicadas.py` | Comparar todos com todos levava 43 s com 2.000 editais, e o arquivo só cresce | Só compara quem tem palavras ou número em comum: 0,5 s |
+| Médio | `finep.py` | Chamadas de 2015 e 2017, que a FINEP ainda mostra como abertas, apareciam sem nenhum sinal da idade | O resumo começa com a data em que a FINEP publicou |
+| Médio | `finep.py` | Se a FINEP fechasse as chamadas vencidas, as antigas sem prazo virariam maioria e a fonte entraria em falha à toa | O alarme agora olha se o campo `prazoProposto` ainda existe na API |
+| Médio | `base.py` | Com o site fora do ar, a mensagem culpava o layout | A mensagem diz que as páginas não abriram |
+| Médio | `docs/PLANO.md`, fase 3 | O portão de 40% quase bloquearia a publicação na virada do ano: 24 dos 62 abertos (39%) vencem até 31/12 | O portão compara com a coleta anterior recalculada para a data de hoje; `timeout-minutes: 45` anotado para o `radar.yml` |
+
+O que resistiu ao teste:
+
+- As mesmas páginas salvas, antes e depois das correções: 145 editais iguais, com só duas mudanças de conteúdo, as esperadas (prazo do OBEDUC-EI e aviso de publicação em 10 chamadas da FINEP). Nenhum id mudou.
+- Bloqueio na FINEP, lista incompleta, ZIP estragado, colunas trocadas e arquivo velho no Transferegov: tudo vira falha registrada, sem apagar dado.
+- Cada página do BNDES tem o seu marcador; o marcador da FAPESC também vale na página 2 do feed.
+- Virada de ano: "de 15/12 a 20/01/2027" abre em 2026; o Transferegov consulta o ano atual e o anterior.
+- Volume do Transferegov: o pico desde 2023 foi de 92 programas abertos, cerca de 2 minutos de consultas.
+- Linhas de lista de documentos da Capes ("09/07/2026 | Prorrogação do Edital ..., pdf, 65kb") não viram prazo.
+- Uma página com erro isolado não desliga o site inteiro.
+
+Limitações aceitas, sem correção agora:
+
+- Prorrogação publicada só dentro de um PDF não é lida; vale o que está na página.
+- Aviso de suspensão sem data nova não muda o status: o prazo que está na página continua valendo.
+- O teste de acesso pelo GitHub (run 52846498551) ficou na fila por uma instabilidade do próprio GitHub em 30/12/2026. É preciso ler o resultado antes de ligar o robô na fase 3.
+- Execução agendada e push ao mesmo tempo que o do robô só existem a partir da fase 3.
