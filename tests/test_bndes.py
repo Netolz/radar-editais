@@ -4,7 +4,7 @@ import pytest
 
 from conftest import ler_fixture, rede_falsa
 from coleta.coletores import bndes
-from coleta.coletores.base import MarcadorAusente
+from coleta.coletores.base import ErroColeta, MarcadorAusente
 
 DETALHE = (
     "https://www.bndes.gov.br/wps/portal/site/home/mercado-de-capitais/fundos-de-investimentos/"
@@ -76,3 +76,22 @@ def test_cada_pagina_tem_o_seu_marcador(fontes, dia30, paginas):
         com_erro = {**paginas, url: "<html><body>Página em manutenção</body></html>"}
         with pytest.raises(MarcadorAusente):
             bndes.coletar(fontes["bndes"], rede_falsa(com_erro), dia30)
+
+
+def test_periferias_nao_inventa_chamada_quando_a_frase_muda(fontes, dia30, paginas):
+    url = fontes["bndes"].urls[3]
+    original = paginas[url]
+    assert "não há chamadas abertas" in original
+
+    def coletar(frase):
+        paginas[url] = original.replace("não há chamadas abertas", frase)
+        return [e for e in bndes.coletar(fontes["bndes"], rede_falsa(paginas), dia30) if e.id == "bndes-periferias"]
+
+    assert coletar("não há editais abertos") == []
+    assert coletar("nenhuma chamada está aberta") == []
+    assert coletar("consulte o cronograma") == []  # a outra frase ainda diz "Editais abertos: não há"
+    original = original.replace("Editais abertos", "Cronograma")
+    with pytest.raises(ErroColeta, match="Periferias"):
+        coletar("consulte o cronograma")
+    [e] = coletar("há uma chamada aberta. Inscrições até 15/02/2027")
+    assert (e.data_encerramento, e.status) == (date(2027, 2, 15), "aberto")

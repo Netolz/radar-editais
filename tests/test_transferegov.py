@@ -119,3 +119,9 @@ def test_nome_do_orgao():
     assert transferegov.nome_do_orgao("MINISTERIO DA JUSTICA E SEGURANCA PUBLICA") == (
         "Ministério da Justiça e Segurança Pública"
     )
+
+
+def test_programa_sem_descricao_fica_marcado_como_incompleto(editais):
+    # a consulta do 56045 responde 404 na fixture: o resumo antigo não pode ser trocado
+    assert editais["transferegov-56045"].incompleto
+    assert not editais["transferegov-56385"].incompleto

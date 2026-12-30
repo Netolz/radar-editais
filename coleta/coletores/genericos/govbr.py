@@ -112,6 +112,7 @@ def montar(titulo: str, url: str, pagina: PaginaEdital, fonte: Fonte, agora: dat
         prazo=pagina.prazos.prazo,
         publico_alvo=classificar_publico(pagina.publico or ""),
         texto_classificacao=pagina.texto,
+        incompleto=pagina.falhou,
     )
 
 

@@ -12,7 +12,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Collection, Iterable
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from zoneinfo import ZoneInfo
@@ -28,6 +28,8 @@ from coleta.modelos import Documento, Edital, Etapa, Fonte
 FUSO = ZoneInfo("America/Sao_Paulo")
 DIAS_ENCERRANDO = 7
 LIMITE_AUSENCIAS = 4
+# coletas repetidas em seguida (disparo manual) não somam ausências
+INTERVALO_AUSENCIA = timedelta(hours=6)
 
 MESES = {
     "janeiro": 1,
@@ -197,9 +199,11 @@ def id_estavel(
     if codigo and slug(codigo):
         return f"{prefixo}-{slug(codigo)}"
     if url:
-        segmentos = [s for s in urlsplit(url_canonica(url)).path.split("/") if s]
-        if segmentos and slug(segmentos[-1]):
-            return f"{prefixo}-{slug(segmentos[-1])}"
+        partes = urlsplit(url_canonica(url))
+        fim = partes.path.rstrip("/").rsplit("/", 1)[-1]
+        # "edital.php?id=1": sem o parâmetro, todos os editais teriam o mesmo id
+        if slug(f"{fim} {partes.query}"):
+            return f"{prefixo}-{slug(f'{fim} {partes.query}')}"
     if titulo and slug(titulo):
         return f"{prefixo}-{slug(titulo)}"
     raise ValueError("sem código, URL ou título para gerar o id")
@@ -212,9 +216,13 @@ def numero_ano(titulo: str) -> tuple[int, int] | None:
 
 
 _GENERICAS = {
-    "chamada", "chamadas", "edital", "publica", "publico", "interna", "selecao", "processo", "para",
+    "chamada", "chamadas", "chamamento", "edital", "publica", "publico", "interna", "selecao", "processo", "para",
     "retificada", "retificado", "retificacao", "prorrogada", "prorrogado", "com", "das", "dos",
 }  # fmt: skip
+
+
+def _informativas(titulo: str) -> set[str]:
+    return {p for p in re.findall(r"[a-z]{3,}", sem_acento(titulo).lower()) if p not in _GENERICAS}
 
 
 def titulos_compativeis(a: str, b: str) -> bool:
@@ -223,12 +231,22 @@ def titulos_compativeis(a: str, b: str) -> bool:
     A Embrapii tem três séries com "nº 01/2026" (Centro de Competência, Unidades
     e Chamada Interna): o número sozinho fundiria editais diferentes.
     """
-    pa, pb = (
-        {p for p in re.findall(r"[a-z]{3,}", sem_acento(t).lower()) if p not in _GENERICAS}
-        for t in (a, b)
-    )
+    pa, pb = _informativas(a), _informativas(b)
     menor = min(pa, pb, key=len)
     return not menor or len(pa & pb) / len(menor) >= 0.7
+
+
+def mesmo_numero_mesma_chamada(a: Edital, b: Edital) -> bool:
+    """Para dois editais do mesmo órgão com o mesmo número/ano.
+
+    "Edital de Chamamento Público nº 1/2027" não diz do que trata, e o MinC já
+    teve dois assim ao mesmo tempo: sem assunto no título, só o prazo igual prova.
+    """
+    if not titulos_compativeis(a.titulo, b.titulo):
+        return False
+    if _informativas(a.titulo) and _informativas(b.titulo):
+        return True
+    return a.data_encerramento is not None and a.data_encerramento == b.data_encerramento
 
 
 def calcular_hash(
@@ -275,6 +293,7 @@ def criar_edital(
     tipo_apoio: list[str] | None = None,
     orgao: str | None = None,
     texto_classificacao: str | None = None,
+    incompleto: bool = False,
 ) -> Edital:
     """Monta um Edital validado, com encerramento, status e hash calculados.
 
@@ -347,6 +366,7 @@ def criar_edital(
             documentos=documentos,
         ),
         extraido_por="regra",
+        incompleto=incompleto,
     )
 
 
@@ -365,7 +385,15 @@ def remover_duplicadas(editais: Iterable[Edital]) -> list[Edital]:
     indice: dict[tuple, int] = {}
     mesmo_numero: dict[tuple, list[int]] = {}
     for edital in editais:
-        chaves: list[tuple] = [("id", edital.id), ("url", url_canonica(edital.url))]
+        url = url_canonica(edital.url)
+        dono = indice.get(("id", edital.id))
+        if dono is not None and ("url", url) not in indice:
+            primeiro = resultado[dono]
+            if url != url_canonica(primeiro.url) and not titulos_compativeis(primeiro.titulo, edital.titulo):
+                # ".../danca/edital" e ".../teatro/edital" são dois editais
+                sufixo = hashlib.sha256(url.encode()).hexdigest()[:6]
+                edital = edital.model_copy(update={"id": f"{edital.id}-{sufixo}"})
+        chaves: list[tuple] = [("id", edital.id), ("url", url)]
         posicao = next((indice[c] for c in chaves if c in indice), None)
         na = numero_ano(edital.titulo)
         if na:
@@ -375,7 +403,7 @@ def remover_duplicadas(editais: Iterable[Edital]) -> list[Edital]:
                     (
                         i
                         for i in mesmo_numero.get(chave, [])
-                        if titulos_compativeis(resultado[i].titulo, edital.titulo)
+                        if mesmo_numero_mesma_chamada(resultado[i], edital)
                     ),
                     None,
                 )
@@ -407,6 +435,35 @@ def recalcular_status(edital: Edital, hoje: date) -> Edital:
     return edital.model_copy(update={"data_encerramento": data_encerramento, "status": status})
 
 
+def _manter_ids(antigos: dict[str, Edital], fonte_id: str, novos: list[Edital], hoje: date) -> list[Edital]:
+    """O id publicado acompanha o edital, mesmo que o coletor passe a calcular outro.
+
+    Mesmo endereço e título compatível: é o mesmo edital. Endereço novo (do PDF
+    para a página, por exemplo): só se o antigo sumiu nesta coleta, ainda não
+    tinha vencido e tem título idêntico; depois de vencido, é uma edição nova.
+    """
+    ids_novos = {e.id for e in novos}
+    por_url: dict[str, Edital] = {}
+    sumidos: dict[str, list[str]] = {}
+    for e in antigos.values():
+        if e.fonte_id != fonte_id:
+            continue
+        por_url[url_canonica(e.url)] = e
+        vencido = e.data_encerramento is not None and e.data_encerramento < hoje
+        if e.id not in ids_novos and not e.coletas_ausente and not vencido:
+            sumidos.setdefault(slug(e.titulo), []).append(e.id)
+    saida = []
+    for e in novos:
+        mesmo = por_url.get(url_canonica(e.url))
+        candidatos = sumidos.get(slug(e.titulo), [])
+        if mesmo and titulos_compativeis(mesmo.titulo, e.titulo):
+            e = e.model_copy(update={"id": mesmo.id})
+        elif e.id not in antigos and len(candidatos) == 1:
+            e = e.model_copy(update={"id": candidatos.pop()})
+        saida.append(e)
+    return saida
+
+
 def mesclar(
     anteriores: Iterable[Edital],
     coletados: dict[str, list[Edital]],
@@ -425,9 +482,11 @@ def mesclar(
     resultado = dict(antigos)
     for fonte_id, novos in coletados.items():
         ids_novos = set()
-        for novo in novos:
+        for novo in _manter_ids(antigos, fonte_id, novos, hoje):
             ids_novos.add(novo.id)
             antigo = antigos.get(novo.id)
+            if antigo and novo.incompleto:
+                novo = antigo  # a página não abriu: o prazo e o resumo conhecidos ficam
             if antigo:
                 mudou = antigo.hash_conteudo != novo.hash_conteudo
                 novo = novo.model_copy(
@@ -443,9 +502,11 @@ def mesclar(
             )
         for antigo in antigos.values():
             if antigo.fonte_id == fonte_id and antigo.id not in ids_novos:
-                resultado[antigo.id] = antigo.model_copy(
-                    update={"coletas_ausente": antigo.coletas_ausente + 1}
-                )
+                sumido_ha = agora - antigo.visto_pela_ultima_vez
+                if sumido_ha >= INTERVALO_AUSENCIA * (antigo.coletas_ausente + 1):
+                    resultado[antigo.id] = antigo.model_copy(
+                        update={"coletas_ausente": antigo.coletas_ausente + 1}
+                    )
     for id_visto in vistos_em_outra_fonte:
         if id_visto in resultado:
             resultado[id_visto] = resultado[id_visto].model_copy(

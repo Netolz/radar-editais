@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
-from coleta.coletores.base import cortar_resumo, ler_html
+from coleta.coletores.base import cortar_resumo, ler_html, texto_visivel
 from coleta.coletores.prazos import PrazosAchados, achar_prazos, linhas_visiveis
 from coleta.normalizar import limpar_espacos, sem_acento
 from coleta.rede import ErroRede, Rede
@@ -40,6 +40,7 @@ class PaginaEdital:
     texto: str | None = None  # começo do texto corrido, para a classificação
     publico: str | None = None  # trecho "Público-alvo", "Quem pode participar"...
     prazos: PrazosAchados = field(default_factory=PrazosAchados)
+    falhou: bool = False  # não abriu, ou veio outra página no lugar
 
 
 def e_arquivo(url: str) -> bool:
@@ -96,10 +97,19 @@ def ler_pagina(html: str, titulo: str, hoje: date) -> PaginaEdital:
 
 
 def abrir_pagina(url: str, titulo: str, rede: Rede, hoje: date) -> PaginaEdital:
-    """Página fora do ar ou arquivo PDF: o edital segue, sem prazo informado."""
+    """Arquivo PDF não é aberto: o edital segue sem prazo informado.
+
+    Página fora do ar, ou que não fala do edital (bloqueio, manutenção), volta com
+    `falhou`, para o prazo já conhecido não ser apagado.
+    """
     if e_arquivo(url):
         return PaginaEdital()
     try:
-        return ler_pagina(rede.baixar(url).texto, titulo, hoje)
+        html = rede.baixar(url).texto
     except ErroRede:
-        return PaginaEdital()
+        return PaginaEdital(falhou=True)
+    palavras = set(re.findall(r"[a-z]{4,}", sem_acento(titulo).lower()))
+    visivel = sem_acento(texto_visivel(ler_html(html))).lower()
+    if sum(p in visivel for p in palavras) < len(palavras) / 2:
+        return PaginaEdital(falhou=True)
+    return ler_pagina(html, titulo, hoje)

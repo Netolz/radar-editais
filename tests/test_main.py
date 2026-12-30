@@ -100,3 +100,27 @@ def test_sem_falha_desde_mede_a_sequencia_de_coletas_boas(tmp_path, fontes, agor
     # uma semana sem coletar não conta como uma semana sem erro
     depois = volta + timedelta(days=7)
     assert coletar(depois) == depois.isoformat()
+
+
+def test_fonte_pequena_vazia_de_verdade_deixa_de_ser_alarme(tmp_path, fontes, agora):
+    """MinC com 1 edital que saiu da página: ficava "zerada" e aberto para sempre."""
+    f = fontes["minc"]
+
+    def rodar(dia, itens, fonte=f):
+        r = executar([fonte], Rede(), tmp_path, agora + timedelta(days=dia), {fonte.id: lambda *_: itens})
+        return r.resultados[0].situacao, r.editais[0].status
+
+    e = edital(f, agora, 1).model_copy(update={"etapas": [], "data_encerramento": None, "fluxo_continuo": True})
+    rodar(0, [e])
+    assert [rodar(d, [])[0] for d in (1, 2, 3)] == ["zerada"] * 3
+    assert rodar(4, [])[0] == "ok"  # quarta vez seguida: está vazia mesmo
+    assert [rodar(d, [])[1] for d in (5, 6, 7)] == ["fluxo contínuo", "fluxo contínuo", "retirado da fonte"]
+
+
+def test_fonte_grande_zerada_continua_em_alarme(tmp_path, fontes, agora):
+    f = fontes["cnpq"]
+    itens = [edital(f, agora, n) for n in range(1, 6)]
+    executar([f], Rede(), tmp_path, agora, {"cnpq": lambda *_: itens})
+    for dia in range(1, 8):
+        r = executar([f], Rede(), tmp_path, agora + timedelta(days=dia), {"cnpq": lambda *_: []})
+        assert r.resultados[0].situacao == "zerada"

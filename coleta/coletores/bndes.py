@@ -25,13 +25,18 @@ from coleta.coletores.base import (
     texto_visivel,
 )
 from coleta.coletores.genericos.paginas import abrir_pagina
-from coleta.coletores.prazos import PrazosAchados
+from coleta.coletores.prazos import achar_prazos, linhas_visiveis
 from coleta.modelos import Edital, Fonte
 from coleta.normalizar import Prazo, criar_edital, id_estavel, limpar_espacos, remover_duplicadas
 from coleta.rede import Rede
 
 SECAO = "chamadas em andamento"
-SEM_CHAMADAS = "não há chamadas abertas"
+_RE_SEM_CHAMADAS = re.compile(
+    r"n[ãa]o h[áa] (?:\w+ ){0,3}?(?:chamadas?|editais|edital|seleç\w+)\b(?: abert[ao]s?)?"
+    r"|nenhuma? (?:chamada|edital|seleção)\b(?: \w+){0,3}|(?:chamadas?|editais) abert[ao]s?\s*:\s*n[ãa]o h[áa]",
+    re.IGNORECASE,
+)
+_RE_COM_CHAMADA = re.compile(r"(?:chamadas?|editais|edital|inscriç\w+) (?:\w+ ){0,2}?abert[ao]s?\b", re.IGNORECASE)
 _TITULOS = ("h2", "h3", "h4", "h5")
 _RE_CPSI = re.compile(r"\bCPSI\s+N\S*\s*(\d{1,4})/(\d{4})", re.IGNORECASE)
 _RE_PERMANENTE = re.compile(r"A Chamada Permanente está aberta para ([^.]{10,250})\.", re.IGNORECASE)
@@ -127,6 +132,7 @@ def coletar_fundos(html: str, url: str, fonte: Fonte, rede: Rede, agora: datetim
                     prazo=pagina.prazos.prazo,
                     tipo_apoio=["investimento"],
                     publico_alvo=["fundo de investimento"],
+                    incompleto=pagina.falhou,
                 )
             )
     return editais
@@ -156,18 +162,25 @@ def coletar_socioambiental(
 
 
 def coletar_periferias(html: str, url: str, fonte: Fonte, agora: datetime) -> list[Edital]:
-    """Com "não há chamadas abertas" na página, nada; sem a frase, há chamada."""
-    if SEM_CHAMADAS in texto_visivel(ler_html(html)).casefold():
-        return []
+    """A página diz se há chamada em duas frases; frase desconhecida é falha, não chamada."""
+    arvore = ler_html(html)
+    texto = texto_visivel(arvore)
+    if not _RE_COM_CHAMADA.search(_RE_SEM_CHAMADAS.sub(" ", texto)):
+        if _RE_SEM_CHAMADAS.search(texto):
+            return []
+        raise ErroColeta(f"BNDES Periferias não diz mais se há chamada aberta: {url}")
+    prazos = achar_prazos(linhas_visiveis(arvore.body), agora.date())
     return [
         criar_edital(
             fonte=fonte,
             agora=agora,
             id=id_estavel(fonte.id, codigo="periferias"),
-            titulo="BNDES Periferias – chamada aberta",
+            titulo="BNDES Periferias – chamada de projetos",
             url=url,
-            resumo="A página do BNDES Periferias deixou de informar que não há chamadas abertas.",
-            prazo=PrazosAchados().prazo,
+            resumo="A página do BNDES Periferias informa que há chamada aberta.",
+            data_abertura=prazos.abertura,
+            etapas=prazos.etapas,
+            prazo=prazos.prazo,
             temas=["social"],
             tipo_apoio=["não reembolsável"],
         )
@@ -184,7 +197,7 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
 
     periferias = next((h for u, (h, _) in paginas.items() if "periferias" in u), "")
     aviso = None
-    if SEM_CHAMADAS in texto_visivel(ler_html(periferias)).casefold():
+    if _RE_SEM_CHAMADAS.search(texto_visivel(ler_html(periferias))):
         aviso = (
             "A página do BNDES Periferias informa que não há chamadas abertas no momento: "
             "confirme no Portal do Cliente do BNDES."

@@ -6,6 +6,7 @@ from conftest import ler_fixture, rede_falsa
 from coleta.coletores import coletor_de
 from coleta.coletores.base import ErroColeta, MarcadorAusente, ler_html
 from coleta.coletores.genericos import govbr, rss
+from coleta.coletores.genericos.paginas import abrir_pagina
 
 CAPES = "https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes"
 ACOES = "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/"
@@ -161,3 +162,56 @@ def test_coletor_generico_e_escolhido_pelo_tipo(fontes):
     assert coletor_de(fontes["capes"]) is govbr.coletar
     sem_marcador = fontes["capes"].model_copy(update={"marcador": "A_DEFINIR"})
     assert coletor_de(sem_marcador) is None
+
+
+# ------------------------------------------------------------ páginas que não abrem e feeds longos
+
+
+def test_pagina_fora_do_ar_ou_de_bloqueio_marca_o_edital_como_incompleto(dia30):
+    url = "https://www.gov.br/x/bolsas-mobilidade"
+    titulo = "Bolsas de Mobilidade Acadêmica"
+    boa = f"<main><h1>{titulo}</h1><p>Inscrições até 15/02/2027. {'Texto do edital. ' * 9}</p></main>"
+    bloqueio = "<main><h1>Verificação de segurança</h1><p>Confirme que você não é um robô para continuar.</p></main>"
+    assert not abrir_pagina(url, titulo, rede_falsa({url: boa}), dia30.date()).falhou
+    assert abrir_pagina(url, titulo, rede_falsa({url: bloqueio}), dia30.date()).falhou
+    assert abrir_pagina(url, titulo, rede_falsa({}), dia30.date()).falhou
+    assert not abrir_pagina(url + ".pdf", titulo, rede_falsa({}), dia30.date()).falhou
+
+
+def test_edital_da_capes_com_pagina_fora_do_ar_sai_incompleto(capes):
+    assert not capes["capes-paep"].incompleto
+    assert capes["capes-cofecub"].incompleto  # 404 na fixture
+
+
+def test_falha_diz_se_as_paginas_nao_abriram(fontes, dia30):
+    paginas = {CAPES: ler_fixture("capes_lista_2026-12-30.html")}
+    with pytest.raises(ErroColeta, match="37 de 37 itens sem prazo; as páginas não abriram"):
+        govbr.coletar(fontes["capes"], rede_falsa(paginas), dia30)
+
+
+def _feed(numeros):
+    itens = "".join(
+        f"<item><title>Edital de pesquisa {n}</title><link>https://fapesc.sc.gov.br/edital-{n}/</link>"
+        "<pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>"
+        f"<description>Inscrições do edital de pesquisa {n} até 15/02/2027.</description></item>"
+        for n in numeros
+    )
+    return f"<rss><channel><title>Chamadas Abertas</title>{itens}</channel></rss>"
+
+
+def test_feed_do_wordpress_com_mais_de_dez_itens_segue_as_paginas(fontes, dia30):
+    # sem isso, o 11º edital mais novo seria dado como "retirado da fonte"
+    fonte = fontes["fapesc"]
+    url = fonte.urls[0]
+    paginas = {url: _feed(range(1, 11)), f"{url}?paged=2": _feed(range(11, 14))}
+    pedidos = []
+    assert len(rss.coletar(fonte, rede_falsa(paginas, pedidos), dia30)) == 13
+    assert pedidos == [url, f"{url}?paged=2"]
+
+
+def test_feed_com_dez_itens_exatos_ou_que_ignora_a_pagina_termina(fontes, dia30):
+    fonte = fontes["fapesc"]
+    url = fonte.urls[0]
+    dez = _feed(range(1, 11))
+    assert len(rss.coletar(fonte, rede_falsa({url: dez}), dia30)) == 10  # página 2 responde 404
+    assert len(rss.coletar(fonte, rede_falsa({url: dez, f"{url}?paged=2": dez}), dia30)) == 10

@@ -190,6 +190,17 @@ def test_mesclar_conta_ausencias_e_marca_retirado(fontes, agora):
     assert dados[0].status == "retirado da fonte"
 
 
+def test_coletas_repetidas_na_mesma_hora_nao_retiram_o_edital(fontes, agora):
+    f = fontes["cnpq"]
+    dados = mesclar([], {"cnpq": [novo(f, agora)]}, agora)
+    for i in range(LIMITE_AUSENCIAS + 2):  # disparos manuais seguidos
+        dados = mesclar(dados, {"cnpq": []}, agora + timedelta(minutes=10 * (i + 1)))
+    assert dados[0].status == "aberto"
+    for horas in (9, 24, 33, 48):  # agenda normal: 7h e 16h
+        dados = mesclar(dados, {"cnpq": []}, agora + timedelta(hours=horas))
+    assert dados[0].status == "retirado da fonte"
+
+
 def test_fonte_que_falhou_nao_conta_ausencia(fontes, agora):
     f = fontes["cnpq"]
     dados = mesclar([], {"cnpq": [novo(f, agora)]}, agora)
@@ -223,3 +234,59 @@ def test_status_recalculado_com_a_data_de_hoje(fontes, agora):
     assert dados[0].status == "aberto"
     depois = datetime(2026, 12, 21, 9, 0, tzinfo=FUSO)
     assert mesclar(dados, {}, depois)[0].status == "encerrado"
+
+
+def test_id_de_endereco_com_parametro_usa_o_parametro():
+    # sites com "edital.php?id=1" davam o mesmo id a todos os editais
+    um, dois = (id_estavel("x", url=f"https://a.br/edital.php?id={n}&utm_source=y") for n in (1, 2))
+    assert (um, dois) == ("x-edital-php-id-1", "x-edital-php-id-2")
+
+
+def _novo(fonte, agora, id, titulo="Bolsas de Mobilidade", fim=date(2027, 3, 1), **extra):
+    etapas = [Etapa(nome="Inscrições", data=fim)] if fim else []
+    return criar_edital(fonte=fonte, agora=agora, id=id, titulo=titulo, url=f"https://x.br/{id}", etapas=etapas, **extra)
+
+
+def test_pagina_que_nao_abriu_nao_apaga_o_prazo_conhecido(fontes, agora):
+    f = fontes["capes"]
+    antes = mesclar([], {"capes": [_novo(f, agora, "capes-a")]}, agora)
+    depois = agora + timedelta(days=1)
+    e = mesclar(antes, {"capes": [_novo(f, depois, "capes-a", fim=None, incompleto=True)]}, depois)[0]
+    assert (e.data_encerramento, e.status) == (date(2027, 3, 1), "aberto")
+    assert (e.visto_pela_ultima_vez, e.atualizado_em, e.coletas_ausente) == (depois, agora, 0)
+    assert "incompleto" not in e.model_dump()  # só vale durante a coleta
+
+
+def test_edital_que_mudou_de_endereco_continua_com_o_id(fontes, agora):
+    f = fontes["capes"]
+    antes = mesclar([], {"capes": [_novo(f, agora, "capes-pdf")]}, agora)
+    depois = agora + timedelta(days=1)
+    lista = mesclar(antes, {"capes": [_novo(f, depois, "capes-pagina")]}, depois)
+    assert [(e.id, e.url, e.coletas_ausente) for e in lista] == [("capes-pdf", "https://x.br/capes-pagina", 0)]
+    # e continua com ele depois de vencer, sem aparecer em dobro
+    vencido = agora + timedelta(days=100)
+    lista = mesclar(lista, {"capes": [_novo(f, vencido, "capes-pagina")]}, vencido)
+    assert [(e.id, e.status) for e in lista] == [("capes-pdf", "encerrado")]
+
+
+def test_ids_com_o_mesmo_fim_de_endereco_nao_trocam_de_dono(fontes, agora):
+    f = fontes["minc"]
+
+    def novo(quando, tema):
+        e = _novo(f, quando, "minc-edital", titulo=f"Prêmio de {tema}")
+        return e.model_copy(update={"url": f"https://minc.gov.br/{tema.lower()}/edital"})
+
+    antes = mesclar([], {"minc": remover_duplicadas([novo(agora, "Dança"), novo(agora, "Teatro")])}, agora)
+    id_de = {e.titulo: e.id for e in antes}
+    depois = agora + timedelta(days=1)  # o de dança saiu da lista
+    lista = mesclar(antes, {"minc": remover_duplicadas([novo(depois, "Teatro")])}, depois)
+    assert {e.titulo: e.id for e in lista} == id_de
+    assert {e.titulo: e.coletas_ausente for e in lista} == {"Prêmio de Dança": 1, "Prêmio de Teatro": 0}
+
+
+def test_edicao_nova_com_o_mesmo_titulo_e_outro_edital(fontes, agora):
+    f = fontes["capes"]
+    antes = mesclar([], {"capes": [_novo(f, agora, "capes-2026", fim=agora.date())]}, agora)
+    depois = agora + timedelta(days=1)  # a edição antiga já venceu
+    lista = mesclar(antes, {"capes": [_novo(f, depois, "capes-2027")]}, depois)
+    assert [e.id for e in lista] == ["capes-2026", "capes-2027"]

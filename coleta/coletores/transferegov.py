@@ -221,7 +221,9 @@ def _temas(fonte: Fonte, orgao: str, titulo: str, texto: str | None) -> list[str
     return list(dict.fromkeys(todos))
 
 
-def montar(programa: Programa, detalhe: dict, fonte: Fonte, agora: datetime) -> Edital:
+def montar(programa: Programa, detalhe: dict | None, fonte: Fonte, agora: datetime) -> Edital:
+    """`detalhe` é None quando a consulta da descrição falhou."""
+    incompleto, detalhe = detalhe is None, detalhe or {}
     descricao = limpar_espacos(detalhe.get("descricao"))
     publico = [PUBLICO_POR_NATUREZA[n] for n in PUBLICO_POR_NATUREZA if n in programa.naturezas]
     modalidades = " ou ".join(sorted(programa.modalidades))
@@ -242,6 +244,7 @@ def montar(programa: Programa, detalhe: dict, fonte: Fonte, agora: datetime) -> 
         # mas o termo de compromisso também serve a financiamento (ex.: FIIS).
         tipo_apoio=["crédito" if "crédito" in classificar_tipo_apoio("", descricao) else "não reembolsável"],
         abrangencia=resumir_ufs(programa.ufs),
+        incompleto=incompleto,
     )
 
 
@@ -314,8 +317,8 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
     for programa in programas.values():
         url = urljoin(base, API_PROGRAMA.format(id=programa.id))
         try:
-            registros = _registros(rede.baixar(url).texto, url)["data"]
+            detalhe = next(iter(_registros(rede.baixar(url).texto, url)["data"]), {})
         except (ErroRede, ErroColeta):
-            registros = []  # sem a descrição, o programa segue com os dados do CSV
-        editais.append(montar(programa, registros[0] if registros else {}, fonte, agora))
+            detalhe = None  # sem a descrição, o programa segue com os dados do CSV
+        editais.append(montar(programa, detalhe, fonte, agora))
     return editais + _coletar_parcerias(fonte, rede, agora, base)

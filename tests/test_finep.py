@@ -72,3 +72,38 @@ def test_pagina_de_bloqueio_e_falha(fontes, dia30):
     rede = rede_falsa({LISTA.format(1): "<html><body>Acesso negado</body></html>"})
     with pytest.raises(MarcadorAusente):
         finep.coletar(fontes["finep"], rede, dia30)
+
+
+def test_chamada_sem_prazo_diz_quando_foi_publicada(editais):
+    sem_prazo = [e for e in editais.values() if e.status == "sem prazo informado"]
+    assert sem_prazo and all(e.resumo.startswith("Publicada pela FINEP em ") for e in sem_prazo)
+
+
+def test_aviso_de_publicacao_nao_engole_o_resumo(fontes, dia30):
+    item = {
+        "id": 1,
+        "titulo": "FIP Bioeconomia",
+        "dataDePublicacao": "2025-11-11T00:00:00.000Z",
+        "descricao": f"<p>Seleção de fundos de {'bioeconomia ' * 60}. Fim.</p>",  # primeira frase longa
+    }
+    resumo = finep.montar(item, fontes["finep"], dia30).resumo
+    assert resumo.startswith("Publicada pela FINEP em 11/11/2025, sem prazo na página. Seleção de fundos")
+
+
+def test_campo_do_prazo_que_sumiu_da_api_e_falha(fontes, dia30, paginas):
+    sem_campo = {u: t.replace('"prazoProposto"', '"prazoNovo"') for u, t in paginas.items()}
+    with pytest.raises(ErroColeta, match="prazoProposto"):
+        finep.coletar(fontes["finep"], rede_falsa(sem_campo), dia30)
+
+
+def test_maioria_sem_prazo_nao_e_falha_se_o_campo_existe(fontes, dia30, paginas):
+    # chamadas antigas sem prazo ficam na lista; as novas fecham e saem dela
+    for url, texto in paginas.items():
+        dados = json.loads(texto)
+        com_prazo = [i for i in dados["items"] if i.get("prazoProposto")]
+        for item in com_prazo[1:]:
+            item["situacao"] = {"key": "encerrada"}
+        sem_prazo = [i for i in dados["items"] if not i.get("prazoProposto")]
+        dados["items"] += [{**i, "id": 900000 + n, "titulo": f"Chamada antiga {n}"} for n, i in enumerate(sem_prazo * 6)]
+        paginas[url] = json.dumps(dados)
+    assert finep.coletar(fontes["finep"], rede_falsa(paginas), dia30)

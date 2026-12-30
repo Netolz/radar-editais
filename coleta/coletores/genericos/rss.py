@@ -26,8 +26,10 @@ from coleta.coletores.genericos.paginas import abrir_pagina
 from coleta.coletores.prazos import achar_prazos, linhas_visiveis
 from coleta.modelos import Edital, Fonte
 from coleta.normalizar import FUSO, criar_edital, id_estavel, limpar_espacos, remover_duplicadas
-from coleta.rede import Rede
+from coleta.rede import PaginaRecusada, Rede
 
+MAX_PAGINAS = 10
+ITENS_POR_PAGINA = 10  # padrão do WordPress
 _CONTEUDO = "{http://purl.org/rss/1.0/modules/content/}encoded"
 # frase que o WordPress põe no fim de cada item do feed
 _RE_RODAPE = re.compile(r"^(?:O post .+ apareceu primeiro em|The post .+ appeared first on)\b")
@@ -81,9 +83,10 @@ def ler_feed(texto: str, url: str) -> list[ItemFeed]:
 def montar(item: ItemFeed, fonte: Fonte, rede: Rede, agora: datetime) -> Edital:
     prazos = achar_prazos(item.linhas, agora.date())
     resumo = next((cortar_resumo(linha) for linha in item.linhas if len(linha) >= 40), None)
+    falhou = False
     if fonte.opcoes.abrir_paginas and not prazos.achou:
         pagina = abrir_pagina(item.url, item.titulo, rede, agora.date())
-        prazos = pagina.prazos
+        prazos, falhou = pagina.prazos, pagina.falhou
         resumo = resumo or pagina.resumo
     return criar_edital(
         fonte=fonte,
@@ -96,7 +99,36 @@ def montar(item: ItemFeed, fonte: Fonte, rede: Rede, agora: datetime) -> Edital:
         etapas=prazos.etapas,
         prazo=prazos.prazo,
         texto_classificacao=" ".join(item.linhas)[:3000] or resumo,
+        incompleto=falhou,
     )
+
+
+def baixar_feed(url: str, fonte: Fonte, rede: Rede, limite: datetime | None) -> list[ItemFeed]:
+    """Itens de todas as páginas do feed.
+
+    O WordPress entrega só os 10 mais novos por página: parar na primeira faria
+    o 11º edital aberto ser dado como "retirado da fonte".
+    """
+    itens: dict[str, ItemFeed] = {}
+    for pagina in range(1, MAX_PAGINAS + 1):
+        endereco = url if pagina == 1 else f"{url}{'&' if '?' in url else '?'}paged={pagina}"
+        try:
+            resposta = rede.baixar(endereco, seguir_meta_refresh=False)
+        except PaginaRecusada:
+            if pagina == 1:
+                raise
+            break  # 404: a página anterior era a última
+        conferir_marcador(resposta.texto, fonte.marcador_de(url), endereco)
+        lidos = ler_feed(resposta.texto, endereco)
+        novos = [i for i in lidos if i.url not in itens]
+        itens.update({i.url: i for i in novos})
+        if len(lidos) < ITENS_POR_PAGINA or not novos:
+            break
+        if limite and lidos[-1].publicado and lidos[-1].publicado < limite:
+            break  # do mais novo para o mais velho: daqui em diante, só antigos
+    else:
+        raise ErroColeta(f"mais de {MAX_PAGINAS} páginas em {url}; use opcoes.idade_maxima_dias")
+    return list(itens.values())
 
 
 def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
@@ -104,9 +136,7 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
     limite = agora - timedelta(days=opcoes.idade_maxima_dias) if opcoes.idade_maxima_dias else None
     editais = []
     for url in fonte.urls:
-        resposta = rede.baixar(url, seguir_meta_refresh=False)
-        conferir_marcador(resposta.texto, fonte.marcador_de(url), url)
-        for item in ler_feed(resposta.texto, url):
+        for item in baixar_feed(url, fonte, rede, limite):
             if not link_de_edital(item.titulo, item.url):
                 continue
             if titulo_ignorado(item.titulo, opcoes.ignorar_titulos):

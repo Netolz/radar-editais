@@ -26,7 +26,14 @@ from coleta.coletores import COLETORES, Coletor, coletor_de
 from coleta.coletores.base import ErroColeta, ler_html, tem_marcador
 from coleta.duplicadas import ligar_fontes, separar_iguais
 from coleta.modelos import Edital, Fonte
-from coleta.normalizar import FUSO, agora_sp, limpar_espacos, mesclar, remover_duplicadas
+from coleta.normalizar import (
+    FUSO,
+    LIMITE_AUSENCIAS,
+    agora_sp,
+    limpar_espacos,
+    mesclar,
+    remover_duplicadas,
+)
 from coleta.rede import ErroRede, Rede
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -153,7 +160,14 @@ def executar(
             if coletar is None:
                 raise ErroColeta(f"a fonte {fonte.id} ainda não tem coletor")
             editais = remover_duplicadas(coletar(fonte, rede, agora))
-            if not editais and anterior.get("itens", 0) > 0:
+            # Zero itens é alarme. Mas fonte de até 3 editais esvazia de verdade: na quarta
+            # coleta zerada seguida (com o marcador na página), vale como vazia; senão o
+            # último edital dela ficaria aberto no site para sempre.
+            esvaziou = (
+                anterior.get("itens", 0) <= 3
+                and anterior.get("zeradas_seguidas", 0) >= LIMITE_AUSENCIAS - 1
+            )
+            if not editais and anterior.get("itens", 0) > 0 and not esvaziou:
                 resultado = Resultado(
                     fonte.id,
                     ok=False,

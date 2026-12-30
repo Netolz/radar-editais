@@ -92,6 +92,10 @@ class Edital(BaseModel):
 
     tambem_divulgado_por: list[Divulgacao] = Field(default_factory=list)
 
+    # A página do edital não abriu nesta coleta: o que já se sabia continua valendo
+    # (ver mesclar). Só existe durante a execução; não vai para o JSON.
+    incompleto: bool = Field(default=False, exclude=True)
+
     @field_validator("coletado_em", "atualizado_em", "visto_pela_ultima_vez")
     @classmethod
     def _com_fuso(cls, valor: datetime) -> datetime:

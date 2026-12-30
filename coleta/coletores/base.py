@@ -67,9 +67,9 @@ def conferir_prazos(editais: list, fonte_id: str, minimo: int = 4, fracao: float
         return
     sem_prazo = [e for e in editais if not e.prazo_texto and not e.etapas and not e.fluxo_continuo]
     if len(sem_prazo) / len(editais) > fracao:
-        raise ErroColeta(
-            f"{fonte_id}: {len(sem_prazo)} de {len(editais)} itens sem prazo; o layout deve ter mudado"
-        )
+        fechadas = sum(e.incompleto for e in sem_prazo) > len(sem_prazo) / 2
+        motivo = "as páginas não abriram" if fechadas else "o layout deve ter mudado"
+        raise ErroColeta(f"{fonte_id}: {len(sem_prazo)} de {len(editais)} itens sem prazo; {motivo}")
 
 
 def cortar_resumo(texto: str | None, limite: int = LIMITE_RESUMO) -> str | None:

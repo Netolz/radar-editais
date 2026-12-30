@@ -21,7 +21,6 @@ from coleta.classificar import classificar_temas
 from coleta.coletores.base import (
     ErroColeta,
     conferir_marcador,
-    conferir_prazos,
     cortar_resumo,
     ler_html,
     link_de_edital,
@@ -122,6 +121,12 @@ def montar(item: dict, fonte: Fonte, agora: datetime) -> Edital | None:
     publico = [PUBLICO[k] for p in item.get("publicoAlvo") or [] if (k := _chave(p)) in PUBLICO]
     if publico and "empresa" not in publico and "subvencao economica" in sem_acento(f"{titulo} {texto}").lower():
         publico.append("empresa")  # por lei, a subvenção econômica é para empresas
+    resumo = cortar_resumo(texto)
+    publicada = _RE_PRAZO.match(item.get("dataDePublicacao") or "")
+    if not (etapas or (prazo and prazo.texto)) and publicada:
+        # a FINEP mantém como abertas chamadas sem prazo de até 2015: a data avisa
+        dia = date.fromisoformat(publicada.group(1))
+        resumo = f"Publicada pela FINEP em {dia:%d/%m/%Y}, sem prazo na página. {resumo or ''}"
     apoio = TIPO_APOIO.get(_chave(item.get("tipoDeOportunidade")))
     return criar_edital(
         fonte=fonte,
@@ -129,7 +134,7 @@ def montar(item: dict, fonte: Fonte, agora: datetime) -> Edital | None:
         id=id_estavel(fonte.id, codigo=id_finep),
         titulo=titulo,
         url=url,
-        resumo=cortar_resumo(texto),
+        resumo=resumo,
         data_abertura=abertura,
         etapas=etapas,
         prazo=prazo,
@@ -167,7 +172,8 @@ def coletar(fonte: Fonte, rede: Rede, agora: datetime) -> list[Edital]:
             raise ErroColeta(f"mais de {MAX_PAGINAS} páginas na API da FINEP")
     if len(itens) < int(dados.get("totalCount") or 0):
         raise ErroColeta(f"a API da FINEP anunciou {dados['totalCount']} chamadas e entregou {len(itens)}")
+    # A API só manda o campo nas chamadas que têm prazo; nenhuma com ele = campo mudou.
+    if not any(i.get("prazoProposto") for i in itens.values()):
+        raise ErroColeta('nenhuma chamada da FINEP veio com o campo "prazoProposto"; a API deve ter mudado')
     abertas = [i for i in itens.values() if _chave(i.get("situacao")) != "encerrada"]
-    editais = remover_duplicadas([e for i in abertas if (e := montar(i, fonte, agora))])
-    conferir_prazos(editais, fonte.id)
-    return editais
+    return remover_duplicadas([e for i in abertas if (e := montar(i, fonte, agora))])

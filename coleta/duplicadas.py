@@ -18,7 +18,7 @@ from functools import lru_cache
 from typing import Iterable
 
 from coleta.modelos import Divulgacao, Edital
-from coleta.normalizar import numero_ano, sem_acento, titulos_compativeis, url_canonica
+from coleta.normalizar import mesmo_numero_mesma_chamada, numero_ano, sem_acento, url_canonica
 
 _SEM_VALOR = {
     "a", "ao", "aos", "as", "com", "da", "das", "de", "do", "dos", "e", "em", "na", "nas", "no",
@@ -53,7 +53,7 @@ def iguais(a: Edital, b: Edital) -> bool:
     if url_canonica(a.url) == url_canonica(b.url):
         return True
     em_comum = set(_chaves(a)) & set(_chaves(b))
-    return bool(em_comum) and titulos_compativeis(a.titulo, b.titulo)
+    return bool(em_comum) and mesmo_numero_mesma_chamada(a, b)
 
 
 def parecidas(a: Edital, b: Edital) -> bool:
@@ -65,6 +65,9 @@ def parecidas(a: Edital, b: Edital) -> bool:
     na, nb = numero_ano(a.titulo), numero_ano(b.titulo)
     if na and nb and na != nb:
         return False
+    anos_a, anos_b = (set(re.findall(r"\b20\d\d\b", t)) for t in (a.titulo, b.titulo))
+    if anos_a and anos_b and not anos_a & anos_b:
+        return False  # edições de anos diferentes do mesmo prêmio ou programa
     if a.data_encerramento and b.data_encerramento:
         return a.data_encerramento == b.data_encerramento
     return True
@@ -123,8 +126,20 @@ def ligar_fontes(
         for r in repetidas.get(e.id, []):
             d = Divulgacao(fonte_id=r.fonte_id, nome=nomes.get(r.fonte_id, r.fonte_id), url=r.url)
             ligacoes[e.id][(d.fonte_id, d.url)] = d
-    for i, a in enumerate(editais):
-        for b in editais[i + 1 :]:
+    # Só compara quem tem chance: mesma chave, ou todas as palavras do título em comum.
+    # Todos com todos levava 43 s com 2.000 editais.
+    com_chave: dict[tuple, set[int]] = defaultdict(set)
+    com_palavra: dict[str, set[int]] = defaultdict(set)
+    for i, e in enumerate(editais):
+        for c in _chaves(e):
+            com_chave[c].add(i)
+        for p in _palavras(e.titulo):
+            com_palavra[p].add(i)
+    for a in editais:
+        palavras = [com_palavra[p] for p in _palavras(a.titulo)]
+        candidatos = set.intersection(*palavras) if palavras else set()
+        for i in candidatos.union(*(com_chave[c] for c in _chaves(a))):
+            b = editais[i]
             if a.fonte_id == b.fonte_id or not (iguais(a, b) or parecidas(a, b)):
                 continue
             for de, para in ((a, b), (b, a)):

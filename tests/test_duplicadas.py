@@ -6,7 +6,8 @@ from datetime import date, timedelta
 import pytest
 
 from coleta.__main__ import executar
-from coleta.duplicadas import parecidas
+from coleta import duplicadas
+from coleta.duplicadas import ligar_fontes, parecidas
 from coleta.modelos import Etapa
 from coleta.normalizar import criar_edital, remover_duplicadas
 from coleta.rede import Rede
@@ -156,3 +157,58 @@ def test_parecidas(fontes, dia30, a, b, fim_b, esperado):
     y = edital(fontes["bndes"], dia30, "2", b, fim=fim_b)
     assert parecidas(x, y) is esperado
     assert parecidas(y, x) is esperado
+
+
+def test_titulos_com_anos_diferentes_nao_sao_a_mesma_chamada(fontes, dia30):
+    x = edital(fontes["cnpq"], dia30, "1", "Prêmio Jovem Cientista de Inovação Tecnológica 2025", fim=None)
+    y = edital(fontes["capes"], dia30, "2", "Prêmio Jovem Cientista de Inovação Tecnológica 2026", fim=None)
+    assert not parecidas(x, y)
+
+
+def test_titulo_generico_com_o_mesmo_numero_nao_prova_que_e_a_mesma_chamada(tmp_path, dia30, fontes):
+    # caso real do CSV do Transferegov: programas 51896 e 51859, os dois "nº 01/2023" do MinC
+    a = edital(fontes["transferegov"], dia30, "51896", "Edital de Chamamento Público nº 01/2027", fim=date(2027, 10, 29), orgao="Ministério da Cultura")
+    b = edital(fontes["transferegov"], dia30, "51859", "Edital de Chamamento Público n° 01/2027", fim=date(2027, 10, 22), orgao="Ministério da Cultura")
+    c = edital(fontes["minc"], dia30, "pontos", "Edital de Chamamento Público nº 1/2027 - Pontos de Cultura", fim=date(2027, 3, 1))
+    sem_prazo = [e.model_copy(update={"etapas": [], "data_encerramento": None}) for e in (a, b)]
+    assert len(remover_duplicadas(sem_prazo)) == 2  # "nenhum prazo" não é "prazo igual"
+    assert sorted(rodar(tmp_path, dia30, fontes, {"transferegov": [a, b], "minc": [c]})) == [
+        "minc-pontos",
+        "transferegov-51859",
+        "transferegov-51896",
+    ]
+
+
+def test_paginas_diferentes_com_o_mesmo_fim_de_endereco_nao_se_fundem(fontes, dia30):
+    a = edital(fontes["minc"], dia30, "edital", "Prêmio de Dança", "https://minc.gov.br/danca/edital", fim=None)
+    b = edital(fontes["minc"], dia30, "edital", "Bolsas de Teatro", "https://minc.gov.br/teatro/edital", fim=None)
+    c = edital(fontes["minc"], dia30, "edital", "Prêmio de Dança (retificado)", "https://minc.gov.br/novo/edital", fim=None)
+    ids = [e.id for e in remover_duplicadas([a, b, c])]
+    assert ids[0] == "minc-edital" and len(set(ids)) == 2
+    assert ids == [e.id for e in remover_duplicadas([a, b, c])]  # o id novo não muda de uma coleta para outra
+
+
+def test_ligacao_por_titulo_contido_vale_nos_dois_sentidos(fontes, dia30):
+    a = edital(fontes["finep"], dia30, "1", FIP_FINEP, fim=date(2026, 8, 12))
+    b = edital(fontes["bndes"], dia30, "2", FIP_BNDES, fim=date(2026, 8, 12))
+    outros = [edital(fontes["cnpq"], dia30, f"x{i}", f"Chamada de bolsas número {i}", fim=None) for i in range(5)]
+    for ordem in ([a, b, *outros], [*outros, b, a]):
+        ligados = {e.id: [d.edital_id for d in e.tambem_divulgado_por] for e in ligar_fontes(ordem, {}, [], {})}
+        assert (ligados["finep-1"], ligados["bndes-2"]) == (["bndes-2"], ["finep-1"])
+        assert not any(ligados[o.id] for o in outros)
+
+
+def test_ligar_fontes_aguenta_milhares_de_editais(fontes, dia30):
+    # comparar todos com todos levava 43 s com 2.000 editais; aqui conta as comparações
+    editais = [
+        edital(fontes["cnpq" if i % 2 else "capes"], dia30, str(i), f"Chamada tema{i} assunto{i} linha{i} area{i}", fim=None)
+        for i in range(400)
+    ]
+    comparacoes = []
+    original = duplicadas.parecidas
+    duplicadas.parecidas = lambda a, b: comparacoes.append(1) or original(a, b)
+    try:
+        ligar_fontes(editais, {}, [], {})
+    finally:
+        duplicadas.parecidas = original
+    assert len(comparacoes) < 1000
