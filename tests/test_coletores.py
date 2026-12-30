@@ -1,31 +1,15 @@
 from datetime import date
 
-import httpx
 import pytest
 
-from conftest import ler_fixture
+from conftest import ler_fixture, rede_falsa
 from coleta.coletores import cnpq, fapesp
 from coleta.coletores.base import MarcadorAusente
-from coleta.rede import Rede
 
 CNPQ_URL = "https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao"
 FAPESP_URL = "https://fapesp.br/chamadas"
 FAPESP_18515 = "https://fapesp.br/18515"
 FAPESP_18515_FINAL = "https://fapesp.br/18515/chamada-de-propostas-para-o-programa-pipe-jornada-tecnologica-2a-rodada-2026-fase-1"
-
-
-def rede_falsa(paginas: dict[str, str], pedidos: list[str] | None = None) -> Rede:
-    """Rede que responde com as fixtures, sem sair do computador."""
-
-    def responder(request: httpx.Request) -> httpx.Response:
-        url = str(request.url)
-        if pedidos is not None:
-            pedidos.append(url)
-        if url in paginas:
-            return httpx.Response(200, text=paginas[url])
-        return httpx.Response(404, text="não encontrado")
-
-    return Rede(transporte=httpx.MockTransport(responder), dormir=lambda _s: None, respeitar_robots=False)
 
 
 # ------------------------------------------------------------ CNPq

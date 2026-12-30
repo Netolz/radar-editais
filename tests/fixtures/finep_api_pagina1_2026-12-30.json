@@ -1,0 +1,410 @@
+{
+ "items": [
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/1336861"
+    }
+   },
+   "dateCreated": "2026-12-18T14:47:18Z",
+   "dateModified": "2026-12-23T19:52:08Z",
+   "externalReferenceCode": "40e824ad-7fc7-43fc-1e0c-db663cd444b8",
+   "id": 1336861,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [
+    {
+     "taxonomyCategoryId": 180709,
+     "taxonomyCategoryName": "Cidades e Desenvolvimento Urbano"
+    },
+    {
+     "taxonomyCategoryId": 180727,
+     "taxonomyCategoryName": "Inclusão - Tecnologia Social e Assistiva"
+    }
+   ],
+   "situacao": {
+    "key": "aberta",
+    "name": "Aberta"
+   },
+   "publicoAlvo": [
+    {
+     "key": "cooperativa",
+     "name": "Cooperativa"
+    },
+    {
+     "key": "empresa1",
+     "name": "Receita: até R$ 4,8 Mi"
+    },
+    {
+     "key": "empresa2",
+     "name": "Receita: R$ 4,8 Mi - R$ 16,0 Mi"
+    },
+    {
+     "key": "empresa3",
+     "name": "Receita: R$ 16,0 Mi - R$ 90,0 Mi"
+    },
+    {
+     "key": "empresa4",
+     "name": "Receita: R$ 90,0 Mi - R$ 300,0 Mi"
+    },
+    {
+     "key": "empresa5",
+     "name": "Receita: maior que R$ 300,0 Mi"
+    }
+   ],
+   "tipoDeOportunidade": {
+    "key": "naoReembolsavel",
+    "name": "Não reembolsável"
+   },
+   "titulo": "Finep Mais Inovação Brasil – Tecnologias para Cooperativas de Reciclagem",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2026-12-18T00:00:00.000Z",
+   "ordenacao": 0,
+   "descricao": "<p>SELEÇÃO PÚBLICA MCTI/FINEP/FNDCT Subvenção Econômica à Inovação Mais Inovação Brasil – Tecnologias para Cooperativas de Reciclagem</p>\n\n\n\n<p>Objetivo: apoiar projetos de inovação voltados para o desenvolvimento de soluções tecnológicas que aumentem a produtividade e a competitividade das cooperativas e associações de catadoras e catadores de material reutilizável ou reciclável, promovam condições mais equitativas de atuação no mercado e valorizem o trabalho de seus cooperados ou associados.</p>\n\n\n\n<p>Público-alvo: Empresas necessariamente em parceria com cooperativas</p>\n\n\n\n<p>Contato do edital: <a href=\"mailto:cp_reciclagem@finep.gov.br\">cp_reciclagem@finep.gov.br</a>   <br>\n<br>\n </p>\n\n\n\n<p>Para apresentar sua proposta através da <a\n    href=\"https://financiamento.finep.gov.br/credito/externo/\"\n    id=\"menur2ka\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"https://financiamento.finep.gov.br/credito/externo/\">Plataforma de Apoio e Financiamento</a>, verifique abaixo os materiais de orientação para cadastro e preenchimento do formulário no sistema:</p>\n\n\n\n<p><strong>Manuais </strong></p>\n\n\n\n<p><a\n    href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Cadastro.pdf\"\n    id=\"menur2kd\" rel=\"noreferrer noopener\" target=\"_blank\"\n    title=\"http://download.finep.gov.br/manuaissubvencaodireta/manual_cliente_cadastro.pdf\">Manual do Cliente - Cadastro</a>     <br>\n<a\n    href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/Manual_Cliente_Formulario_Apresentacao_Proposta_FAP.pdf\"\n    id=\"menur2kg\" rel=\"noreferrer noopener\" target=\"_blank\"\n    title=\"http://download.finep.gov.br/manuaissubvencaodireta/manuaissubvencaodireta/manual_cliente_formulario_apresentacao_proposta_fap.pdf\">Manual do Cliente - Formulário de Apresentação de Proposta - FAP    </a>  <br>\n<a\n    href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Recursos.pdf\"\n    id=\"menur2kj\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"https://download.finep.gov.br/manuaissubvencaodireta/manual_cliente_recursos.pdf\">Manual do Cliente - Recursos</a></p>\n\n\n\n<p><strong>Vídeos </strong></p>\n\n\n\n<p><a\n    href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/TutorialGeral-SubvencaoDireta.mp4\"\n    id=\"menur2km\" rel=\"noreferrer noopener\" target=\"_blank\"\n    title=\"http://download.finep.gov.br/manuaissubvencaodireta/manuaissubvencaodireta/tutorialgeral-subvencaodireta.mp4\">Tutorial geral  </a>   <br>\n<a\n    href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Comosevincularaumaempresajacadastrada.mp4\"\n    id=\"menur2kp\" rel=\"noreferrer noopener\" target=\"_blank\"\n    title=\"http://download.finep.gov.br/manuaissubvencaodireta/comosevincularaumaempresajacadastrada.mp4\">Como se vincular a uma empresa já cadastrada</a>    <br>\n<a\n    href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/ProblemasacessoPlataformadaFinep.mp4\"\n    id=\"menur2ks\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"https://download.finep.gov.br/manuaissubvencaodireta/manuaissubvencaodireta/problemasacessoplataformadafinep.mp4\">Problemas de acesso à Plataforma da Finep</a></p>\n\n\n\n\n\n<p><strong>Em caso de dúvidas e para orientações sobre cadastro (como CPF, CNPJ, vinculação, segmentos cadastrais e pendências cadastrais), </strong><a\n    href=\"https://download.finep.gov.br/guia_subvencao_direta.html\"\n    id=\"menur2kv\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"https://download.finep.gov.br/guia_subvencao_direta.html\"><strong>clique aqui</strong></a><strong>.</strong></p>",
+   "temaPrincipal": {
+    "key": "180706",
+    "name": "Meio Ambiente - Água e Clima"
+   },
+   "tema": "Cooperativas de Reciclagem",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "financeira",
+    "name": "Financeira"
+   },
+   "vigenciaFim": "2025-12-18T00:00:00.000Z",
+   "vigenciaInicio": "2026-12-18T00:00:00.000Z",
+   "prazoProposto": "2027-03-25T17:00:00.000Z",
+   "databaseId": 0
+  },
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/1075469"
+    }
+   },
+   "dateCreated": "2026-10-06T18:53:18Z",
+   "dateModified": "2026-10-22T19:12:28Z",
+   "externalReferenceCode": "b50bdf7d-1924-ee8e-2bce-4938cd13a279",
+   "id": 1075469,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [],
+   "situacao": {
+    "key": "",
+    "name": ""
+   },
+   "publicoAlvo": [
+    {
+     "key": "empresa1",
+     "name": "Receita: até R$ 4,8 Mi"
+    },
+    {
+     "key": "empresa2",
+     "name": "Receita: R$ 4,8 Mi - R$ 16,0 Mi"
+    },
+    {
+     "key": "empresa3",
+     "name": "Receita: R$ 16,0 Mi - R$ 90,0 Mi"
+    },
+    {
+     "key": "empresa4",
+     "name": "Receita: R$ 90,0 Mi - R$ 300,0 Mi"
+    },
+    {
+     "key": "empresa5",
+     "name": "Receita: maior que R$ 300,0 Mi"
+    }
+   ],
+   "tipoDeOportunidade": {
+    "key": "",
+    "name": ""
+   },
+   "titulo": "Programa de Cooperação para Inovação da Rede EUREKA ",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2026-10-06T00:00:00.000Z",
+   "ordenacao": 0,
+   "descricao": "<p>Programa de Cooperação para Inovação da Rede EUREKA – Chamada para\n  projetos de resiliência, resposta e recuperação de desastres – Fase Nacional</p>\n<p>&nbsp;</p>\n<p>ASPECTOS GERAIS DA CHAMADA PÚBLICA CONJUNTA</p>\n<p>&nbsp;</p>\n<p>A iniciativa faz parte de uma ação coordenada da rede internacional\n  EUREKA, que reúne países e agências de fomento comprometidos com o\n  fortalecimento da inovação colaborativa. Os projetos apoiados deverão\n  promover avanços tecnológicos com potencial de mercado e impacto\n  social relevante, contribuindo para aumentar a capacidade de\n  prevenção, preparação, resposta e recuperação diante de eventos extremos.</p>\n<p>&nbsp;</p>\n<p>Os temas elegíveis abrangem uma ampla gama de tecnologias\n  estratégicas para resiliência e gestão de desastres, incluindo\n  infraestrutura resiliente, inteligência artificial, sensoriamento\n  remoto, sistemas de comunicação de emergência, tecnologias de busca e\n  salvamento, dispositivos médicos, novos materiais, manufatura\n  avançada, sustentabilidade e gestão de resíduos pós-desastre.</p>\n<p>&nbsp;</p>\n<p>A chamada reforça o compromisso do Brasil com a cooperação\n  internacional em pesquisa, desenvolvimento e inovação, ao mesmo tempo\n  em que estimula a inserção de empresas nacionais em redes globais de\n  conhecimento e tecnologia. A iniciativa busca acelerar o\n  desenvolvimento de soluções inovadoras capazes de reduzir impactos\n  econômicos, ambientais e sociais decorrentes de desastres.</p>\n<p>&nbsp;</p>\n<p>A etapa internacional da chamada mobilizou instituições de países\n  como Áustria, Brasil, Chile, Espanha, Lituânia, Turquia, Ucrânia e\n  Bélgica (Flandres), permitindo a formação de consórcios multinacionais\n  voltados ao desenvolvimento conjunto de tecnologias inovadoras. Apenas\n  os projetos aprovados internacionalmente e detentores do Selo Eureka\n  poderão participar da fase nacional de financiamento conduzida pela Finep.</p>\n<p>&nbsp;</p>\n<p>O processo seletivo de que trata esta CHAMADA PÚBLICA CONJUNTA é\n  divido em duas etapas: Internacional e Nacional.</p>\n<p>&nbsp;</p>\n<p>Os critérios da Etapa Internacional são apresentados no sítio\n  eletrônico da Rede Eureka.</p>\n<p>(<a href=\"https://bra01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.eurekanetwork.org%2Fprogrammes-and-calls%2Fnetwork-projects%2Fnetwork-projects-disaster-resilience-2025%2F&amp;data=05%7C02%7Cgfsilva%40finep.gov.br%7C94b565b00a5943d5c8d008df23cf6b72%7C0e6721eb7305416aad2ba24003a0cd68%7C0%7C0%7C639269046784677168%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&amp;sdata=RcvfK0ZYmZvj64cmbl8ak96tLo3EtCveVKzOr9%2F%2FEBU%3D&amp;reserved=0\" id=\"OWA9516f7e1-9435-9eac-4262-f0082c315c46\" rel=\"noopener noreferrer\" target=\"_blank\" title=\"URL original: https://www.eurekanetwork.org/programmes-and-calls/network-projects/network-projects-disaster-resilience-2025/. Clique ou toque se você confiar neste link.\"><u>https://www.eurekanetwork.org/programmes-and-calls/network-projects/network-projects-disaster-resilience-2025/</u>\n  </a>).</p>\n<p>&nbsp;</p>\n<p>Na Etapa Nacional, apenas os projetos contemplados com o Selo Eureka\n  poderão apresentar à Finep o detalhamento da parcela brasileira do\n  projeto, em português, por meio da Plataforma de Apoio e Financiamento.</p>\n<p>&nbsp;</p>\n<p>Os recursos da Finep serão direcionados às empresas brasileiras\n  participantes dos projetos. As Instituições Científicas e Tecnológicas\n  (ICTs) poderão participar do projeto como prestadoras de serviços de\n  pesquisa e extensão.</p>\n<p>&nbsp;</p>\n<p>Quaisquer dúvidas podem ser esclarecidas através do e-mail:&nbsp;<a href=\"mailto:cp_projetos_eureka@finep.gov.br\" id=\"OWA3eea428a-6ace-26c0-566b-a44729986d45\"><u>cp_projetos_eureka@finep.gov.br</u>\n  </a></p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>\n<p>Para apresentar sua proposta através da&nbsp;<a href=\"https://financiamento.finep.gov.br/credito/externo/\" rel=\"noopener noreferrer\" target=\"_blank\">Plataforma de Apoio e\n  Financiamento</a>, verifique abaixo os materiais de orientação para\n  cadastro e preenchimento do formulário no sistema:</p>\n<p>\n  <b>Manuais&nbsp;</b>\n</p>\n<p>\n  <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Cadastro.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente -\n  Cadastro</a>&nbsp; &nbsp; &nbsp;<br>\n  <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/Manual_Cliente_Formulario_Apresentacao_Proposta_FAP.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente -\n    Formulário de Apresentação de Proposta - FAP&nbsp; &nbsp;&nbsp;</a>&nbsp;&nbsp;<br>\n  <a href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Recursos.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente - Recursos</a>\n</p>\n<p>\n  <b>Vídeos&nbsp;</b>\n</p>\n<p>\n  <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/TutorialGeral-SubvencaoDireta.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Tutorial geral&nbsp;&nbsp;</a>&nbsp; &nbsp;<br>\n  <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Comosevincularaumaempresajacadastrada.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Como se vincular a uma\n    empresa já cadastrada</a>&nbsp;&nbsp; &nbsp;<br>\n  <a href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/ProblemasacessoPlataformadaFinep.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Problemas de acesso à\n    Plataforma da Finep</a>\n</p>\n<p>\n  <b>Em caso de dúvidas e para orientações sobre cadastro (como CPF,\n    CNPJ, vinculação, segmentos cadastrais e pendências cadastrais),&nbsp;<a href=\"https://download.finep.gov.br/guia_subvencao_direta.html\" rel=\"noopener noreferrer\" target=\"_blank\">clique aqui</a>.</b>\n</p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>",
+   "temaPrincipal": {
+    "key": "",
+    "name": ""
+   },
+   "tema": "Energia e Transição Sustentável Tecnologias Digitais e ConectividadeMobilidade e LogísticaMeio Ambiente - Água e ClimaEnergia e Transição Sustentável",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "financeira",
+    "name": "Financeira"
+   },
+   "vigenciaFim": "2026-12-18T00:00:00.000Z",
+   "vigenciaInicio": "2026-10-06T00:00:00.000Z",
+   "prazoProposto": "2026-11-06T17:00:00.000Z",
+   "databaseId": 0
+  },
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/972778"
+    }
+   },
+   "dateCreated": "2026-06-18T14:58:43Z",
+   "dateModified": "2026-07-06T14:18:24Z",
+   "externalReferenceCode": "9824c743-d0d9-470d-5ef2-5990f2949e57",
+   "id": 972778,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [],
+   "situacao": {
+    "key": "aberta",
+    "name": "Aberta"
+   },
+   "publicoAlvo": [],
+   "tipoDeOportunidade": {
+    "key": "naoReembolsavel",
+    "name": "Não reembolsável"
+   },
+   "titulo": "Subvenção Descentralizada Seleção de Parceiros em Fluxo Contínuo - Pró Amazônia Empreende",
+   "regiao": {
+    "key": "norte",
+    "name": "Norte"
+   },
+   "dataDePublicacao": "2026-06-18T00:00:00.000Z",
+   "ordenacao": 0,
+   "descricao": "<p>SELEÇÃO PÚBLICA MCTI/FINEP/FNDCT - Subvenção Econômica à Inovação -\n  PRÓ-AMAZÔNIA EMPREENDE</p>\n<p>\n  <br> SELEÇÃO PÚBLICA DE SUBVENÇÃO DESCENTRALIZADA DE PROPOSTAS DE\n  AGÊNCIAS DE FOMENTO QUE ATUARÃO NA&nbsp;&nbsp;CONCESSÃO DE RECURSOS DE SUBVENÇÃO\n  ECONÔMICA PARA EMPRESAS BRASILEIRAS&nbsp;COM SEDE OU FILIAL NOS MUNICÍPIOS\n  DA AMAZÔNIA LEGAL E COM FATURAMENTO&nbsp;ANUAL DE ATÉ R$ 16 MILHÕES DE REAIS</p>\n<p>&nbsp;</p>\n<p>O Ministério da Ciência, Tecnologia e Inovação (MCTI) e a\n  Financiadora de Estudos e Projetos (Finep) tornam público o presente\n  chamamento público, cujo objetivo é selecionar propostas de Agências\n  de fomento, individualmente ou em consórcio, que atuarão na concessão\n  de recursos de Subvenção Econômica para empresas brasileiras com sede\n  ou filial nos municípios da Amazônia Legal (Anexo 4) e com faturamento\n  anual de até R$ 16.000.000,00 (dezesseis milhões de reais), mediante\n  celebração de Termo de Outorga com as empresas beneficiárias,\n  observando modelo constante do Anexo 6 ou suas adaptações, desde que\n  previamente aprovadas pela Finep.</p>\n<p>&nbsp;</p>\n<p>Em caso de dúvidas e orientações sobre a seleção pública:&nbsp;<a href=\"mailto:Pro-Amazonia_Empreende@finep.gov.br\">Pro-Amazonia_Empreende@finep.gov.br</a>.&nbsp;</p>\n<p>&nbsp;</p>\n<p>A primeira etapa para solicitação de financiamento é o cadastro do(s)\n  representante(s) da(s) organização(ões) participante(s) do projeto a\n  ser enviado. Acessar https ://cadastro.finep.gov.br/cadastro/externo,\n  deve-se clicar em “Cadastre-se”.</p>\n<p>&nbsp;</p>\n<p>Em caso de dúvidas sobre cadastro: cp_dact@finep.gov.br</p>\n<p>&nbsp;</p>\n<p>Após a realização do cadastro, a proposta poderá ser submetida no\n  link abaixo.</p>\n<p>&nbsp;</p>",
+   "temaPrincipal": {
+    "key": "",
+    "name": ""
+   },
+   "tema": "Seleção de Parceiros em Fluxo Contínuo - Pró Amazônia Empreende",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "naoFinanceira",
+    "name": "Não Financeira"
+   },
+   "vigenciaFim": "2026-12-01T00:00:00.000Z",
+   "vigenciaInicio": "2026-06-18T00:00:00.000Z",
+   "prazoProposto": "2026-12-01T18:00:00.000Z",
+   "databaseId": 0
+  },
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/755727"
+    }
+   },
+   "dateCreated": "2026-05-06T02:14:16Z",
+   "dateModified": "2026-10-14T16:36:20Z",
+   "externalReferenceCode": "69c764cd-1113-bccb-3778-fdd3b18dbed3",
+   "id": 755727,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [
+    {
+     "taxonomyCategoryId": 180697,
+     "taxonomyCategoryName": "Energia e Transição Sustentável"
+    },
+    {
+     "taxonomyCategoryId": 180700,
+     "taxonomyCategoryName": "Agro - Bioeconomia e Alimentos"
+    },
+    {
+     "taxonomyCategoryId": 180706,
+     "taxonomyCategoryName": "Meio Ambiente - Água e Clima"
+    },
+    {
+     "taxonomyCategoryId": 180709,
+     "taxonomyCategoryName": "Cidades e Desenvolvimento Urbano"
+    },
+    {
+     "taxonomyCategoryId": 180715,
+     "taxonomyCategoryName": "Espaço - Defesa e Segurança"
+    },
+    {
+     "taxonomyCategoryId": 180718,
+     "taxonomyCategoryName": "Educação - Cultura e Sociedade"
+    },
+    {
+     "taxonomyCategoryId": 180787,
+     "taxonomyCategoryName": "Programa mulheres inovadoras"
+    }
+   ],
+   "situacao": {
+    "key": "aberta",
+    "name": "Aberta"
+   },
+   "publicoAlvo": [
+    {
+     "key": "startup",
+     "name": "Startup"
+    },
+    {
+     "key": "empresa1",
+     "name": "Receita: até R$ 4,8 Mi"
+    },
+    {
+     "key": "empresa2",
+     "name": "Receita: R$ 4,8 Mi - R$ 16,0 Mi"
+    },
+    {
+     "key": "empresa3",
+     "name": "Receita: R$ 16,0 Mi - R$ 90,0 Mi"
+    },
+    {
+     "key": "empresa4",
+     "name": "Receita: R$ 90,0 Mi - R$ 300,0 Mi"
+    },
+    {
+     "key": "empresa5",
+     "name": "Receita: maior que R$ 300,0 Mi"
+    }
+   ],
+   "tipoDeOportunidade": {
+    "key": "apoioInstitucional",
+    "name": "Apoio Institucional"
+   },
+   "titulo": "Prêmio Mulheres Inovadoras – 7ª edição – 2026",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2026-03-13T00:00:00.000Z",
+   "ordenacao": 0,
+   "dataAlteracao": "2026-05-04T06:00:00.000Z",
+   "descricao": "<p>O Programa Mulheres Inovadoras é uma iniciativa da Finep e do\n  Ministério da Ciência, Tecnologia e Inovação (MCTI) para estimular\n  startups lideradas por mulheres, de forma a contribuir para o aumento\n  da representatividade feminina no cenário empreendedor nacional, por\n  meio da capacitação e do reconhecimento de empreendimentos que possam\n  favorecer o incremento da competitividade brasileira.</p>\n<p>Nesta edição, serão selecionadas 10 startups de cada região do país,\n  sendo 5 em estágio de validação e 5 em estágios mais avançados de\n  tração e escala, somando 50 empresas, para 8,5 semanas de aceleração\n  com uma equipe de mentores e palestrantes das iniciativas pública e\n  privada. Ao final, todas se apresentarão para uma Banca de Avaliação\n  Regional. Aquelas que cumprirem todo o processo de forma satisfatória\n  receberão um prêmio de R$ 60 mil para usar em seu negócio, mas duas de\n  cada região, sendo uma de cada estágio, serão escolhidas pela Banca\n  para receber um prêmio diferenciado, no valor de R$ 120 mil.</p>\n<p>Temas prioritários:</p>\n<p>Healthtech, Educação; Saneamento Básico e Segurança Hídrica;\n  Agritech; Foodtech; Defesa e Segurança Nacional; Cidades Inteligentes\n  e Sustentáveis; Energia Renovável e Eficiência Energética;\n  Bioeconomia; Tratamento da Poluição e de Resíduos Sólidos;\n  Monitoramento, prevenção e recuperação de desastres naturais e\n  ambientais; Preservação ambiental; Segurança pública e privada; Nova\n  Indústria Brasil; e Negócios de Impacto.</p>\n<p>Tecnologias Prioritárias:</p>\n<p>Biotecnologia; Inteligência Artificial (IA); Internet das Coisas\n  (IoT); Nanotecnologia; 5G e Wi-fi 6; Blockchain; Nuvem; Realidade\n  Estendida (XR) e interfaces imersivas; Automação de processos\n  robóticos (RPA); Big data.</p>\n<p>Quaisquer dúvidas podem ser esclarecidas através do e-mail <a href=\"mailto:cp_mulheresinovadoras@finep.gov.br.\">cp_mulheresinovadoras@finep.gov.br.</a></p>\n<p>Consulte o <a href=\"https://www.finep.gov.br/documents/20120/758476/Ebook_MulheresInovadoras2025.pdf/b524e587-043d-7fbe-51b1-6752d145da48?version=1.0&amp;t=1778205100501&amp;download=true&amp;objectDefinitionExternalReferenceCode=5c06f88d-cc8a-003f-94e4-d9ed8cb642f3&amp;objectEntryExternalReferenceCode=a9a95244-c670-bd4f-995d-47a739061518\" rel=\"noopener noreferrer\" target=\"_blank\">ebook da 6ª edição do\n    Programa Mulheres Inovadoras</a>.</p>",
+   "temaPrincipal": {
+    "key": "180700",
+    "name": "Agro - Bioeconomia e Alimentos"
+   },
+   "tema": "",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "",
+    "name": ""
+   },
+   "vigenciaInicio": "2026-03-13T00:00:00.000Z",
+   "prazoProposto": "2026-05-11T17:00:00.000Z",
+   "databaseId": 781
+  },
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/968467"
+    }
+   },
+   "dateCreated": "2026-06-16T12:08:49Z",
+   "dateModified": "2026-09-21T23:34:02Z",
+   "externalReferenceCode": "2275f48a-39f6-0c53-8bfa-e6a81bdda389",
+   "id": 968467,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [],
+   "situacao": {
+    "key": "encerrada",
+    "name": "Encerrada"
+   },
+   "publicoAlvo": [
+    {
+     "key": "startup",
+     "name": "Startup"
+    },
+    {
+     "key": "empresa1",
+     "name": "Receita: até R$ 4,8 Mi"
+    },
+    {
+     "key": "empresa2",
+     "name": "Receita: R$ 4,8 Mi - R$ 16,0 Mi"
+    },
+    {
+     "key": "empresa3",
+     "name": "Receita: R$ 16,0 Mi - R$ 90,0 Mi"
+    },
+    {
+     "key": "empresa4",
+     "name": "Receita: R$ 90,0 Mi - R$ 300,0 Mi"
+    },
+    {
+     "key": "empresa5",
+     "name": "Receita: maior que R$ 300,0 Mi"
+    },
+    {
+     "key": "ict",
+     "name": "ICT"
+    }
+   ],
+   "tipoDeOportunidade": {
+    "key": "naoReembolsavel",
+    "name": "Não reembolsável"
+   },
+   "titulo": "DESAFIO TECNOLÓGICO ELETROLISADOR NACIONAL",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2026-06-16T00:00:00.000Z",
+   "ordenacao": 0,
+   "descricao": "<p>SELEÇÃO PÚBLICA FINEP/PETROBRAS</p>\n<p>A Financiadora de Estudos e Projetos – Finep, a Petrobras e o\n  Ministério da Ciência, Tecnologia e Inovação (MCTI), com apoio técnico\n  do Ministério da Fazenda, tornam pública a presente Seleção Pública,\n  cujo objetivo é apoiar o desenvolvimento de um projeto de inovação\n  voltado para o desenvolvimento tecnológico de um Eletrolisador\n  Nacional, seguindo as especificações apresentadas no Edital e seus\n  anexos, especialmente, no Anexo 1.</p>\n<p>A executora líder do projeto deverá ser necessariamente uma empresa\n  brasileira, com participação de, no mínimo, duas empresas brasileiras\n  coexecutoras e uma ICT.</p>\n<p>As ICTs participantes deverão ser credenciadas ou possuir protocolo\n  de solicitação de credenciamento junto à ANP no momento da submissão\n  da Proposta.</p>\n<p>&nbsp;</p>\n<p>O valor solicitado para o projeto deverá ser, obrigatoriamente, de no\n  mínimo R$ 50.000.000,00 (cinquenta milhões de reais) e de, no máximo,\n  R$ 150.000.000,00 (cento e cinquenta milhões de reais), com\n  apresentação de contrapartida de pelo menos 25% (vinte e cinco por\n  cento) do valor total do projeto.</p>\n<p>Os recursos não-reembolsáveis serão concedidos conforme a seguir:</p>\n<p>· Até R$ 75.000.000,00 (setenta e cinco milhões de reais) de\n  subvenção econômica com recursos não-reembolsáveis do Fundo Nacional\n  de Desenvolvimento Científico e Tecnológico (FNDCT);</p>\n<p>· Até R$ 75.000.000,00 (setenta e cinco milhões de reais) de recursos\n  de investimento obrigatório da Petrobras em PD&amp;I, regulados por\n  meio da Resolução ANP nº 918/2023.</p>\n<p>A versão editável do Anexo 9 encontra-se disponível para download <a href=\"/documents/d/global/desafio-eletrolisador-anexo-9-planilha-para-calculo-do-custo-nivelado-do-hidrogenio-1-xlsm\">aqui</a>.</p>\n<p>&nbsp;</p>\n<p>Dúvidas a respeito do Edital devem ser dirigidas exclusivamente para\n  o endereço eletrônico cp_desafioeletrolisador@finep.gov.br.</p>\n<p>&nbsp;</p>\n<p>Conforme previsto no cronograma do Edital desta Seleção Pública, a\n  Finep e a Petrobras realizaram no dia 08/07/2026, em formato híbrido,\n  um workshop com o objetivo de apresentar a chamada pública e\n  esclarecer dúvidas relacionadas à submissão de propostas.</p>\n<p>A apresentação em Power Point utilizada no workshop encontra-se\n  disponível para download <a href=\"/documents/d/global/2026-07-08-edital-eletrolisador-workshop-1-pptx\">aqui</a></p>\n<p>\n  <style type=\"text/css\">a {\n\ttext-decoration: none;\n\tcolor: rgb(70,79,235);\n}\ntr th, tr td {\n\tborder: 1.0px solid rgb(230,230,230);\n}\ntr th {\n\tbackground-color: rgb(245,245,245);\n}\n</style>\n</p>\n<p>&nbsp;</p>",
+   "temaPrincipal": {
+    "key": "180697",
+    "name": "Energia e Transição Sustentável"
+   },
+   "tema": "Energia",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "financeira",
+    "name": "Financeira"
+   },
+   "vigenciaInicio": "2026-06-16T00:00:00.000Z",
+   "prazoProposto": "2026-09-21T17:00:00.000Z",
+   "databaseId": 0
+  }
+ ],
+ "lastPage": 2,
+ "page": 1,
+ "pageSize": 5,
+ "totalCount": 7
+}

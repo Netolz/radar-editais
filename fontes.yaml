@@ -1,6 +1,6 @@
 # Cadastro das fontes do Radar de Editais.
 #
-# Esta é a semente com as fontes prioridade A testadas em 04/12/2026.
+# Fontes prioridade A (fases 1 e 2) e as primeiras dos coletores genéricos.
 # As 179 fontes da planilha (data/fontes_planilha.csv) entram na fase 4a.
 # "A_DEFINIR" = o Claude Code abre a página e preenche na fase em que a fonte
 # for implementada. Campos explicados em docs/PLANO.md, seção "Modelo de dados".
@@ -16,6 +16,7 @@
   marcador: "Abertas para Submissão"
   abrangencia_padrao: nacional
   temas_padrao: [cti]
+  publico_padrao: [pesquisador]
   fase: 1
 
 - id: fapesp
@@ -29,6 +30,7 @@
   marcador: "Chamadas Abertas (Todas)"
   abrangencia_padrao: SP
   temas_padrao: [cti]
+  publico_padrao: [pesquisador]
   fase: 1
 
 - id: transferegov
@@ -36,10 +38,12 @@
   grupo: federal
   prioridade: A
   tipo: api
+  # Data da última atualização; os demais endereços (CSV diário e consultas)
+  # são do mesmo servidor e ficam em coleta/coletores/transferegov.py.
   urls:
-    - https://www.gov.br/transferegov/pt-br/ferramentas-gestao/dados-abertos/download-dados
+    - https://api-publica.transferegov.gestao.gov.br/discricionarias/data-atualizacao
   url_institucional: https://www.gov.br/transferegov
-  marcador: A_DEFINIR   # para dados abertos: conferir a data de atualização do arquivo
+  marcador: "data_ultima_atualizacao"
   abrangencia_padrao: nacional
   temas_padrao: []
   fase: 2
@@ -48,11 +52,12 @@
   nome: FINEP
   grupo: federal
   prioridade: A
-  tipo: sob_medida
+  tipo: api
+  # API que a própria página finep.gov.br/oportunidades usa (docs/fontes/finep.md)
   urls:
-    - http://www.finep.gov.br/oportunidades
-  url_institucional: http://www.finep.gov.br
-  marcador: A_DEFINIR   # a lista de chamadas provavelmente é carregada por JavaScript
+    - https://www.finep.gov.br/o/c/chamadapublicas?sort=dataDePublicacao:desc&pageSize=250
+  url_institucional: https://www.finep.gov.br/oportunidades
+  marcador: "/o/c/chamadapublicas"
   abrangencia_padrao: nacional
   temas_padrao: [cti]
   fase: 2
@@ -68,9 +73,72 @@
     - https://www.bndes.gov.br/fundosocioambiental
     - https://www.bndes.gov.br/wps/portal/site/home/onde-atuamos/social/bndes-periferias
   url_institucional: https://www.bndes.gov.br
-  marcador: A_DEFINIR   # um por página; "Chamadas em andamento" aparece nas duas primeiras
+  marcador: "Chamadas em andamento"
+  marcadores:
+    https://www.bndes.gov.br/fundosocioambiental: "Fundo Socioambiental"
+    https://www.bndes.gov.br/wps/portal/site/home/onde-atuamos/social/bndes-periferias: "BNDES Periferias"
   abrangencia_padrao: nacional
   temas_padrao: []
   fase: 2
 
-# Embrapii também é prioridade A na fase 2: a URL de editais vem da planilha.
+- id: embrapii
+  nome: Embrapii
+  grupo: federal
+  prioridade: A
+  tipo: rss
+  urls:
+    - https://embrapii.org.br/chamadas-publicas/feed/
+  url_institucional: https://embrapii.org.br/chamadas-publicas/
+  marcador: "Chamadas Públicas Archive - Embrapii"
+  abrangencia_padrao: nacional
+  temas_padrao: [cti]
+  publico_fixo: [ICT]
+  opcoes:
+    # o feed traz tudo desde 2016
+    idade_maxima_dias: 400
+    ignorar_titulos: ["resultado final"]
+  fase: 2
+
+# ---------------------------------------------------------------- genéricos
+# Primeiras fontes dos coletores genéricos; as outras entram na fase 4a.
+
+- id: fapesc
+  nome: FAPESC
+  grupo: estadual-SC
+  prioridade: B
+  tipo: rss
+  urls:
+    - https://fapesc.sc.gov.br/category/chamadas-abertas/feed/
+  url_institucional: https://fapesc.sc.gov.br
+  marcador: "<title>Chamadas Abertas"
+  abrangencia_padrao: SC
+  temas_padrao: [cti]
+  fase: 2
+
+- id: capes
+  nome: Capes
+  grupo: federal
+  prioridade: B
+  tipo: govbr
+  urls:
+    - https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes
+  url_institucional: https://www.gov.br/capes
+  marcador: "Editais Abertos"
+  abrangencia_padrao: nacional
+  temas_padrao: [educacao, cti]
+  opcoes:
+    secao: "Editais Abertos"
+  fase: 2
+
+- id: minc
+  nome: Ministério da Cultura
+  grupo: federal
+  prioridade: B
+  tipo: govbr
+  urls:
+    - https://www.gov.br/cultura/pt-br/assuntos/editais/inscricoes-abertas
+  url_institucional: https://www.gov.br/cultura
+  marcador: "Editais abertos"
+  abrangencia_padrao: nacional
+  temas_padrao: [cultura]
+  fase: 2

@@ -1,0 +1,129 @@
+{
+ "items": [
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/754098"
+    }
+   },
+   "dateCreated": "2026-05-06T02:11:15Z",
+   "dateModified": "2026-10-01T17:30:16Z",
+   "externalReferenceCode": "44baefec-4cec-e0d0-c5dc-e385ed2ab500",
+   "id": 754098,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [
+    {
+     "taxonomyCategoryId": 180700,
+     "taxonomyCategoryName": "Agro - Bioeconomia e Alimentos"
+    },
+    {
+     "taxonomyCategoryId": 180706,
+     "taxonomyCategoryName": "Meio Ambiente - Água e Clima"
+    }
+   ],
+   "situacao": {
+    "key": "aberta",
+    "name": "Aberta"
+   },
+   "publicoAlvo": [
+    {
+     "key": "cooperativa",
+     "name": "Cooperativa"
+    }
+   ],
+   "tipoDeOportunidade": {
+    "key": "naoReembolsavel",
+    "name": "Não reembolsável"
+   },
+   "titulo": "SELEÇÃO PÚBLICA MCTI/FINEP/FNDCT - Subvenção Econômica à Inovação - DESAFIOS TECNOLÓGICOS PARA AGRICULTURA FAMILIAR",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2025-12-23T00:00:00.000Z",
+   "ordenacao": 0,
+   "dataAlteracao": "2026-04-14T06:00:00.000Z",
+   "descricao": "<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">&nbsp;</p>\n<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">\n  <span style=\"border: 0.0px;font-style: inherit;font-variant: inherit;font-weight: inherit;font-size: 11.0pt;line-height: inherit;font-family: inherit;margin: 0.0px;padding: 0.0px;vertical-align: baseline;color: inherit;\">Esta\n    Seleção Pública objetiva conceder recursos de subvenção econômica\n    para apoiar o desenvolvimento de um pacote tecnológico de baixo\n    custo, por empresas brasileiras, de modo a promover o aumento da\n    oferta de alimentos, o combate à fome e à pobreza e o\n    desenvolvimento econômico e social brasileiro. Também se busca\n    promover parcerias entre empresas, ICTs e Cooperativas, visando\n    conectar as soluções no território brasileiro, dentro do escopo do\n    grupo de concorrência apresentado no item 2.</span>\n</p>\n<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">&nbsp;</p>\n<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">&nbsp;</p>\n<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">\n  <strong>\n    <span style=\"border: 0.0px;font-style: inherit;font-variant: inherit;font-size: 11.0pt;line-height: inherit;font-family: inherit;margin: 0.0px;padding: 0.0px;vertical-align: baseline;color: inherit;\">Em\n      caso de dúvidas e orientações sobre o edital:&nbsp;<a href=\"mailto:cp_desafiotrator@finep.gov.br\" style=\"border: 0.0px;font: inherit;margin: 0.0px;padding: 0.0px;vertical-align: baseline;color: blue;\">cp_desafiotrator@finep.gov.br</a>.</span>\n  </strong>\n</p>\n<p class=\"x_MsoNormal\" style=\"margin-top: 0.0cm;margin-right: 0.0cm;margin-bottom: 0.0cm;font-size: 12.0pt;font-family: Aptos , sans-serif;color: rgb(36,36,36);\">&nbsp;</p>\n<div style=\"text-align: justify;\">&nbsp; <p>Para apresentar sua proposta\n    através da&nbsp;<a href=\"https://financiamento.finep.gov.br/credito/externo/\" rel=\"noopener noreferrer\" target=\"_blank\">Plataforma de Apoio e\n    Financiamento</a>, verifique abaixo os materiais de orientação para\n    cadastro e preenchimento do formulário no sistema:</p>\n  <p>\n    <strong>Manuais&nbsp;</strong>\n  </p>\n  <p style=\"margin-left: 30.0px;\">\n    <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Cadastro.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente -\n    Cadastro</a>&nbsp; &nbsp; &nbsp;<br>\n    <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/Manual_Cliente_Formulario_Apresentacao_Proposta_FAP.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente -\n      Formulário de Apresentação de Proposta - FAP&nbsp; &nbsp;&nbsp;</a>&nbsp;&nbsp;<br>\n    <a href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/Manual_Cliente_Recursos.pdf\" rel=\"noopener noreferrer\" target=\"_blank\">Manual do Cliente - Recursos</a>\n  </p>\n  <p>\n    <strong>Vídeos&nbsp;</strong>\n  </p>\n  <p style=\"margin-left: 30.0px;\">\n    <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/TutorialGeral-SubvencaoDireta.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Tutorial geral&nbsp;&nbsp;</a>&nbsp; &nbsp;<br>\n    <a href=\"http://download.finep.gov.br/ManuaisSubvencaoDireta/Comosevincularaumaempresajacadastrada.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Como se vincular a uma\n      empresa já cadastrada</a>&nbsp;&nbsp; &nbsp;<br>\n    <a href=\"https://download.finep.gov.br/ManuaisSubvencaoDireta/ManuaisSubvencaoDireta/ProblemasacessoPlataformadaFinep.mp4\" rel=\"noopener noreferrer\" target=\"_blank\">Problemas de acesso à\n      Plataforma da Finep</a>\n  </p>\n  <p>\n    <strong>Em caso de dúvida e orientações sobre CADASTRO:&nbsp;<a href=\"mailto:cp_cadastroempresas@finep.gov.br\">cp_cadastroempresas@finep.gov.br</a><a href=\"mailto:cp_cadastroempresas@finep.gov.br\"></a></strong>\n  </p>\n</div>\n<p>\n  <em>&nbsp;</em>\n</p>\n<div style=\"border: 0.0px;font-stretch: inherit;font-size: 12.0pt;line-height: inherit;font-family: Aptos , Aptos_EmbeddedFont , Aptos_MSFontService , Calibri , Helvetica , sans-serif;font-size-adjust: inherit;margin: 0.0px;padding: 0.0px;vertical-align: baseline;\">\n  <em>&nbsp;</em>\n</div>\n<p>\n  <em>&nbsp;</em>\n</p>",
+   "temaPrincipal": {
+    "key": "180700",
+    "name": "Agro - Bioeconomia e Alimentos"
+   },
+   "tema": "",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "",
+    "name": ""
+   },
+   "databaseId": 769
+  },
+  {
+   "actions": {
+    "get": {
+     "method": "GET",
+     "href": "https://www.finep.gov.br/o/c/chamadapublicas/752474"
+    }
+   },
+   "dateCreated": "2026-05-06T02:08:21Z",
+   "dateModified": "2026-05-06T18:49:30Z",
+   "externalReferenceCode": "36bd83e8-b36e-a389-5b3d-116542c3f40e",
+   "id": 752474,
+   "keywords": [],
+   "status": {
+    "code": 0,
+    "label": "approved",
+    "label_i18n": "Aprovado"
+   },
+   "taxonomyCategoryBriefs": [
+    {
+     "taxonomyCategoryId": 698001,
+     "taxonomyCategoryName": "Seleção de Gestores de Fundos de investimento"
+    }
+   ],
+   "situacao": {
+    "key": "aberta",
+    "name": "Aberta"
+   },
+   "publicoAlvo": [],
+   "tipoDeOportunidade": {
+    "key": "",
+    "name": ""
+   },
+   "titulo": "Seleção de Gestor para o FIP Complexo da Saúde",
+   "regiao": {
+    "key": "todoBrasil",
+    "name": "Todo Brasil"
+   },
+   "dataDePublicacao": "2025-04-07T00:00:00.000Z",
+   "ordenacao": 0,
+   "dataAlteracao": "2025-08-06T06:00:00.000Z",
+   "descricao": "<p style=\"text-align: justify;\">Chamada Pública para a seleção de Gestor\n  e Administrador para o Fundo de Investimento em Participações Complexo\n  da Saúde, em parceria com BNDESPAR e Fundação Butantan.<br>A\n  Financiadora de Estudos e Projetos (“Finep”), empresa pública federal\n  vinculada ao Ministério da Ciência, Tecnologia e Inovação – MCTI, com\n  sede e foro em Brasília – Distrito Federal, e serviços na Cidade do\n  Rio de Janeiro, na Praia do Flamengo nº 200, 1º andar - Parte,\n  Flamengo, em parceria com BNDES PARTICIPAÇÕES S.A. (“BNDESPAR”) e com\n  a Fundação Butantan (“Butantan”) vêm, por intermédio desta Chamada\n  Pública, convidar Administradores de Carteiras de Valores Mobiliários,\n  registrados na categoria “gestor de recursos” (“GESTOR”), assim\n  definido pela Resolução CVM nº 21/2021, a apresentar proposta\n  (“PROPOSTA”) para a estruturação e constituição de um Fundo de\n  Investimentos em Participações, conforme as características descritas\n  neste Edital.<br>Em caso de dúvidas e orientações sobre o edital, por\n  gentileza, enviar e-mail para <a href=\"mailto:fipsaude2025@bndes.gov.br\">fipsaude2025@bndes.gov.br</a>.\n  Determinadas dúvidas, acompanhadas dos devidos esclarecimentos,\n  poderão ser divulgadas, sem a identificação dos requerentes, no site\n    <a href=\"http://www.bndes.gov.br/chamadafipsaude2025\">www.bndes.gov.br/chamadafipsaude2025</a>.<br>\n  <br>\n  <strong>Prazo para envio das propostas até: 18h00 de 22/05/2025\n    (horário de Brasília, DF), conforme item 8 do Edital.</strong>\n  <br>\n  <br>\n</p>",
+   "temaPrincipal": {
+    "key": "",
+    "name": ""
+   },
+   "tema": "",
+   "tipoCooperacao": {
+    "key": "",
+    "name": ""
+   },
+   "contrapartida": {
+    "key": "",
+    "name": ""
+   },
+   "databaseId": 757
+  }
+ ],
+ "lastPage": 2,
+ "page": 2,
+ "pageSize": 5,
+ "totalCount": 7
+}

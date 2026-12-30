@@ -22,8 +22,9 @@ from pathlib import Path
 
 import yaml
 
-from coleta.coletores import COLETORES, Coletor
-from coleta.coletores.base import ler_html, tem_marcador
+from coleta.coletores import COLETORES, Coletor, coletor_de
+from coleta.coletores.base import ErroColeta, ler_html, tem_marcador
+from coleta.duplicadas import ligar_fontes, separar_iguais
 from coleta.modelos import Edital, Fonte
 from coleta.normalizar import FUSO, agora_sp, limpar_espacos, mesclar, remover_duplicadas
 from coleta.rede import ErroRede, Rede
@@ -140,7 +141,10 @@ def executar(
         anterior = saude_fontes.get(fonte.id, {})
         editais: list[Edital] = []
         try:
-            editais = remover_duplicadas(coletores[fonte.id](fonte, rede, agora))
+            coletar = coletor_de(fonte, coletores)
+            if coletar is None:
+                raise ErroColeta(f"a fonte {fonte.id} ainda não tem coletor")
+            editais = remover_duplicadas(coletar(fonte, rede, agora))
             if not editais and anterior.get("itens", 0) > 0:
                 resultado = Resultado(
                     fonte.id,
@@ -158,7 +162,11 @@ def executar(
         saude_fontes[fonte.id] = _registrar_saude(anterior, fonte, resultado, editais, agora)
         relatorio.resultados.append(resultado)
 
-    relatorio.editais = mesclar(anteriores, coletados, agora)
+    coletados, repetidas = separar_iguais(anteriores, coletados)
+    editais = mesclar(anteriores, coletados, agora, vistos_em_outra_fonte=set(repetidas))
+    nomes = {f.id: f.nome for f in fontes}
+    nomes.update({i: s["nome"] for i, s in saude_fontes.items() if s.get("nome")})
+    relatorio.editais = ligar_fontes(editais, repetidas, coletados, nomes)
     gravar_json(
         pasta / "editais.json",
         {
@@ -176,12 +184,12 @@ def executar(
 def escolher_fontes(
     fontes: list[Fonte], args: argparse.Namespace, saude: dict, agora: datetime
 ) -> list[Fonte]:
-    com_coletor = [f for f in fontes if f.id in COLETORES]
+    com_coletor = [f for f in fontes if coletor_de(f)]
     if args.fonte:
         escolhidas = [f for f in fontes if f.id == args.fonte]
         if not escolhidas:
             raise SystemExit(f"fonte '{args.fonte}' não está no fontes.yaml")
-        if args.fonte not in COLETORES:
+        if coletor_de(escolhidas[0]) is None:
             raise SystemExit(f"a fonte '{args.fonte}' ainda não tem coletor")
         return escolhidas
     if args.todas:
@@ -256,7 +264,8 @@ def comando_testar_acesso(args: argparse.Namespace) -> int:
                     if not fonte.marcador_definido:
                         marcador = "a definir"
                     else:
-                        marcador = "presente" if tem_marcador(resp.texto, fonte.marcador) else "AUSENTE"
+                        presente = tem_marcador(resp.texto, fonte.marcador_de(url))
+                        marcador = "presente" if presente else "AUSENTE"
                     titulo = _titulo_pagina(resp.texto)
                     linha = f"| {fonte.id} | {url} | {resp.status} | {resp.segundos:.2f} s | {marcador} | {titulo} |"
                 except ErroRede as erro:

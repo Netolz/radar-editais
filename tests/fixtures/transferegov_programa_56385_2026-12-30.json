@@ -1,0 +1,54 @@
+{
+ "data": [
+  {
+   "id_programa": 56385,
+   "cod_orgao_sup_programa": "26000",
+   "desc_orgao_sup_programa": "MINISTERIO DA EDUCACAO",
+   "orgao_executor": "FUND.COORD.DE APERF.DE PESSOAL NIVEL SUPERIOR",
+   "cod_programa": "2629120260003",
+   "ano_programa": "2026",
+   "nome_programa": "Ações da Diretoria de Articulação e Inovação em Educação Aberta (DIEA) da Capes - PROEB e Inovação Tecnológica",
+   "acao_orcamentaria": "000020RJ",
+   "sit_programa": "DISPONIBILIZADO",
+   "data_disponibilizacao": "2026-05-03",
+   "ano_disponibilizacao": "2026",
+   "dt_prog_ini_receb_prop": "2026-03-10",
+   "dt_prog_fim_receb_prop": "2026-12-31",
+   "expiracao_prog_prop_voluntaria": "EXPIRACAO_PROG_MUITO_PROX",
+   "dt_prog_ini_emenda_par": null,
+   "dt_prog_fim_emenda_par": null,
+   "expiracao_prog_emenda_par": null,
+   "dt_prog_ini_benef_esp": null,
+   "dt_prog_fim_benef_esp": null,
+   "expiracao_prog_benef_esp": null,
+   "descricao": "Fomentar exclusivamente as ações promovidas pela Diretoria de Articulação e Inovação em Educação Aberta (DIEA) da Capes, especialmente: - a indução do aprimoramento, da proposição e da disseminação de tecnologias inovadoras nos contextos educacionais, por meio de programas estratégicos na educação superior e na educação profissional e tecnológica; - a disseminação de tecnologias educacionais inovadoras com vistas ao aprimoramento dos profissionais da educação básica e demais agentes públicos.",
+   "observacao": "O programa é especifico para propostas de instituições de ensino partícipes do Programa de Pós-Graduação stricto sensu para Qualificação de Professores da Rede Pública da Educação Básica (PROEB), e dos projetos especiais voltados para a inovação tecnológica em EAD e formação de professores para a educação básica.      ",
+   "criterios_de_selecao": "Instituições de ensino partícipes do Programa de Pós-Graduação stricto sensu para Qualificação de Professores da Rede Pública da Educação Básica (PROEB), e dos projetos especiais voltados para a inovação tecnológica em EAD e formação de professores para a educação básica.    ",
+   "data_publicacao": null,
+   "chamamento_projeto": "NÃO",
+   "emenda": "0",
+   "modalidade_programa": "CONVENIO",
+   "natureza_juridica_programa": "Organização da Sociedade Civil",
+   "uf_programa": "PR",
+   "qualificacao_proposta": "Proposta Voluntária",
+   "id_subtipo_programa": null,
+   "modalidade_subtipo_programa": null,
+   "nome_subtipo_programa": null,
+   "descricao_subtipo_programa": null,
+   "ind_projeto_estruturante_calamidade_temp": "NÃO",
+   "modalidade_programa_agrupada": "CONVENIO",
+   "programas_propostas": [
+    {
+     "id_proposta": 2221265
+    },
+    {
+     "id_proposta": 2267051
+    }
+   ]
+  }
+ ],
+ "total_pages": 81,
+ "total_items": 81,
+ "page_number": 1,
+ "page_size": 1
+}
