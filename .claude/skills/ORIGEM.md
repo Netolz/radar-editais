@@ -10,6 +10,7 @@ Cópias com a licença de cada autor (MIT ou Apache 2.0) na própria pasta. Não
 | `taste-skill`, `taste-copywriting` | <https://github.com/Leonxlnx/taste-skill> | 2.6 | `033b4aa63209158a6a8dd90c8a20bc2e782efbca` |
 | `brandkit` | <https://github.com/Leonxlnx/imagegen-skills> | sem número | `beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e` |
 | `impeccable` (o `animate` é `reference/animate.md`) | <https://github.com/pbakaus/impeccable> | 4.13.22 | `98b3a9d307d5e2477bac5fba66b557c8728bf3ad` |
+| `shader-dev` (luz, vidro e ruído em WebGL) | <https://github.com/MiniMax-AI/skills> | 1.0 | `02853d885acb1abc157477ce00c4d98a8ed14a71` |
 | `remotion-best-practices` (só neste computador) | <https://github.com/remotion-dev/skills> | 4.0.553 | `82b4a2d87e24bab5384976b91a8aa2ed3da4162a` |
 
 `proxima-fase` e `red-test` são do próprio projeto.
@@ -20,6 +21,7 @@ Skills de design (30/12/2026): vieram só os textos de orientação. Ficaram de 
 
 - `taste-skill`: os programas, a biblioteca e os exemplos (120 MB), e o `hooks` do cabeçalho do SKILL.md, que rodaria um programa ao fim de cada resposta. É a única linha alterada.
 - `impeccable`: o programa `scripts/impeccable`, que baixa um executável e consulta o site do autor. O próprio SKILL.md diz o que fazer sem ele ("Launcher unavailable"): ler o docs/design/DESIGN.md e seguir.
+- `shader-dev` (31/12/2026): das 36 técnicas vieram as 8 que servem ao radar; os links das outras no SKILL.md não abrem aqui. A pasta `reference/` também ficou de fora.
 - `canvas-design`: a pasta de fontes (5,6 MB). O site tem a fonte dele.
 - `remotion-best-practices`: está no `.gitignore`, porque a licença da Remotion não deixa claro que se pode republicar os textos. Para trazer de volta, copiar `skills/remotion-best-practices` do commit da tabela.
 
