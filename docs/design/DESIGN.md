@@ -50,6 +50,14 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
 
+## Menu do topo
+
+- À vista ficam só os lugares principais: Editais, Fontes e Sobre. O resto mora no ícone de três pontos, "Mais opções" (`site/src/components/MaisOpcoes.astro`), em dois grupos: Editais e Sobre o site.
+- Função secundária nova entra ali, não na barra. Só entra o que já funciona; nada de "em breve".
+- O painel é um bloco de canto reto em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual.
+- No celular (até 479 px), "Sobre" vai para dentro do painel, que ocupa a largura toda. Abaixo de 360 px, a marca fica só com o símbolo.
+- Aberto, os três pontos viram um arco e o painel cresce em círculo a partir do ícone. Fecha com Esc, com toque fora ou no próprio ícone.
+
 ## O radar do início
 
 Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`.

@@ -1,0 +1,182 @@
+---
+// Ícone de mais opções, no fim do menu do topo: atalhos que o site já tem em
+// outros lugares. Abrir, fechar com Esc ou clique fora e devolver o foco são do
+// próprio navegador (popover), e funcionam sem JavaScript.
+import { caminho } from "../lib/caminhos";
+
+const editais = (filtro: string) => `${caminho("editais")}?${new URLSearchParams(filtro)}`;
+const sobre = caminho("sobre");
+const grupos = [
+  {
+    nome: "Editais",
+    links: [
+      ["Encerrando em 7 dias", editais("status=encerrando")],
+      ["Novos nesta semana", editais("novos=1")],
+      ["Fluxo contínuo", editais("status=fluxo contínuo")],
+      ["Previstos para abrir", editais("status=previsto")],
+      ["Encerrados recentes", editais("status=encerrado")],
+    ],
+  },
+  {
+    nome: "Sobre o site",
+    links: [
+      ["Sobre o radar", sobre], // só no celular, onde não cabe no menu
+      ["Como ler os prazos", `${sobre}#prazos`],
+      ["Vídeo de 12 segundos", `${sobre}#video`],
+      ["Avisar um erro", `${sobre}#erro`],
+      ["Código no GitHub", "https://github.com/Netolz/radar-editais"],
+    ],
+  },
+];
+---
+
+<button type="button" class="mais" popovertarget="mais" title="Mais opções">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="4.500" cy="12" r="2.300"></circle>
+    <circle cx="12" cy="12" r="2.300"></circle>
+    <circle cx="19.500" cy="12" r="2.300"></circle>
+  </svg>
+</button>
+<div id="mais" class="opcoes" popover>
+  {
+    grupos.map(({ nome, links }, i) => (
+      <div>
+        <p id={`mais-${i}`}>{nome}</p>
+        <ul class="lista" aria-labelledby={`mais-${i}`}>
+          {links.map(([texto, href]) => (
+            <li class:list={{ "so-celular": href === sobre }}>
+              <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
+                {texto}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  // Link para um trecho da mesma página não troca de página: o painel precisa sair da frente.
+  const opcoes = document.querySelector<HTMLElement>("#mais")!;
+  opcoes.addEventListener("click", (ev) => {
+    if ((ev.target as Element).closest("a")) opcoes.hidePopover();
+  });
+</script>
+
+<style>
+  .mais {
+    anchor-name: --mais;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .mais:hover {
+    background: var(--faixa-2);
+  }
+  .mais svg {
+    width: 24px;
+    fill: currentColor;
+  }
+  .mais:has(+ :popover-open) {
+    background: var(--menta); /* a cor do painel; rosa é a página atual, logo ao lado */
+    color: var(--mata);
+  }
+  /* Aberto, os três pontos viram um arco, como os do radar */
+  .mais:has(+ :popover-open) circle {
+    translate: 0 3px;
+  }
+  .mais:has(+ :popover-open) circle:nth-child(2) {
+    translate: 0 -4px;
+  }
+
+  .opcoes {
+    position-anchor: --mais;
+    position: absolute;
+    inset: auto;
+    top: 4.250rem; /* navegador sem anchor() */
+    top: calc(anchor(bottom, 3.750rem) + 0.5rem);
+    right: max(1.25rem, calc((100% - 72rem) / 2));
+    width: calc(100% - 2.5rem);
+    margin: 0;
+    padding: 1rem 0.5rem;
+    border: 0;
+    background: var(--menta);
+    color: var(--mata);
+  }
+  .opcoes p {
+    margin: 0;
+    padding-inline: 0.9rem;
+    color: var(--suave);
+    font-size: 0.9rem;
+  }
+  .opcoes div + div {
+    margin-top: 0.75rem;
+  }
+  .opcoes a {
+    display: flex;
+    padding-inline: 0.9rem;
+    color: inherit;
+  }
+  .opcoes a:hover {
+    background: #fff;
+  }
+  .opcoes a:focus-visible {
+    outline-color: var(--verde);
+    outline-offset: -3px;
+  }
+  @media (min-width: 480px) {
+    .opcoes:popover-open {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 27rem;
+    }
+    .opcoes div + div {
+      margin-top: 0;
+    }
+    .so-celular {
+      display: none;
+    }
+  }
+  /* Sem popover, o painel ficaria sempre aberto; o rodapé e os filtros levam aos mesmos lugares */
+  @supports not selector(:popover-open) {
+    .mais,
+    .opcoes {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mais {
+      transition: background-color 0.15s;
+    }
+    .mais circle {
+      transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Abre em círculo a partir do ícone, como as faixas do meio-disco */
+    .opcoes {
+      --icone: calc(100% - 22px) -30px;
+      clip-path: circle(0 at var(--icone));
+      transition:
+        clip-path 0.18s ease-in,
+        display 0.18s allow-discrete,
+        overlay 0.18s allow-discrete;
+    }
+    .opcoes:popover-open {
+      clip-path: circle(145% at var(--icone));
+      transition-duration: 0.4s;
+      transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+      @starting-style {
+        clip-path: circle(0 at var(--icone));
+      }
+    }
+  }
+</style>

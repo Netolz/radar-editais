@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 
+import MaisOpcoes from "../components/MaisOpcoes.astro";
 import Marca from "../components/Marca.astro";
 import { caminho } from "../lib/caminhos";
 import "../estilo.css";
@@ -64,6 +65,7 @@ const menu = [
             </a>
           ))
         }
+        <MaisOpcoes />
       </nav>
     </header>
     <main id="conteudo" tabindex="-1">

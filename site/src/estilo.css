@@ -210,19 +210,25 @@ nav a {
 nav a:hover {
   background: var(--faixa-2);
 }
-.topo nav {
-  margin-right: -0.7rem;
-}
 @media (max-width: 479px) {
   .topo {
     column-gap: 0.5rem;
   }
   .topo nav {
     gap: 0;
-    margin-inline: -0.4rem;
   }
   .topo nav a {
     padding-inline: 0.4rem;
+  }
+  .topo nav > a:last-of-type {
+    display: none; /* "Sobre" não cabe com o ícone: fica dentro de "Mais opções" */
+  }
+}
+/* Tela muito estreita ou zoom de 400%: fica só o símbolo, e o nome segue para o leitor de tela */
+@media (max-width: 359px) {
+  .topo .marca span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 .topo nav a[aria-current] {
@@ -421,9 +427,6 @@ select.campo {
   }
   nav a {
     padding-inline: 1.1rem;
-  }
-  .topo nav {
-    margin-right: 0;
   }
 }
 
