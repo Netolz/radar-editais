@@ -50,10 +50,16 @@ const grupos = [
               </a>
             </li>
           ))}
+          {i > 0 && (
+            <li class="com-js">
+              <button type="button" data-compartilhar>Compartilhar esta página</button>
+            </li>
+          )}
         </ul>
       </div>
     ))
   }
+  <span class="so-leitor" role="status"></span>
 </div>
 
 <script>
@@ -61,6 +67,30 @@ const grupos = [
   const opcoes = document.querySelector<HTMLElement>("#mais")!;
   opcoes.addEventListener("click", (ev) => {
     if ((ev.target as Element).closest("a")) opcoes.hidePopover();
+  });
+
+  // No celular, o compartilhamento do aparelho; no computador, copia o link.
+  // O endereço já leva os filtros da lista.
+  const compartilhar = opcoes.querySelector<HTMLElement>("[data-compartilhar]")!;
+  const aviso = opcoes.querySelector<HTMLElement>("[role=status]")!;
+  const nome = compartilhar.textContent!;
+  let volta = 0;
+  compartilhar.addEventListener("click", async () => {
+    if ("share" in navigator && matchMedia("(pointer: coarse)").matches) {
+      opcoes.hidePopover();
+      // desistir de compartilhar também cai no catch, e não é erro
+      return navigator.share({ title: document.title, url: location.href }).catch(() => {});
+    }
+    const texto = await navigator.clipboard.writeText(location.href).then(
+      () => "Link copiado",
+      () => "Copie pela barra de endereço",
+    );
+    compartilhar.textContent = aviso.textContent = texto;
+    clearTimeout(volta);
+    volta = window.setTimeout(() => {
+      compartilhar.textContent = nome;
+      aviso.textContent = "";
+    }, 3000);
   });
 </script>
 
@@ -121,28 +151,43 @@ const grupos = [
   .opcoes div + div {
     margin-top: 0.75rem;
   }
-  .opcoes a {
+  .opcoes :is(a, button) {
     display: flex;
-    padding-inline: 0.9rem;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 99px;
+    background: none;
     color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
   }
-  .opcoes a:hover {
+  .opcoes :is(a, button):hover {
     background: #fff;
   }
-  .opcoes a:focus-visible {
+  .opcoes :is(a, button):focus-visible {
     outline-color: var(--verde);
     outline-offset: -3px;
   }
   @media (min-width: 480px) {
     .opcoes:popover-open {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: auto 1fr;
       width: 27rem;
     }
     .opcoes div + div {
       margin-top: 0;
     }
     .so-celular {
+      display: none;
+    }
+  }
+  @media (scripting: none) {
+    .com-js {
       display: none;
     }
   }

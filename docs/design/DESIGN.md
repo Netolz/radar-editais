@@ -56,6 +56,7 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 - Função secundária nova entra ali, não na barra. Só entra o que já funciona; nada de "em breve".
 - O painel é um bloco de canto reto em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual.
 - No celular (até 479 px), "Sobre" vai para dentro do painel, que ocupa a largura toda. Abaixo de 360 px, a marca fica só com o símbolo.
+- "Compartilhar esta página" abre o compartilhamento do aparelho no celular e copia o link no computador. A resposta ("Link copiado") aparece no próprio botão, sem aviso flutuante.
 - Aberto, os três pontos viram um arco e o painel cresce em círculo a partir do ícone. Fecha com Esc, com toque fora ou no próprio ícone.
 
 ## O radar do início
