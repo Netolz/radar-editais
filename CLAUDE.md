@@ -143,7 +143,7 @@ que a pessoa vê (página, componente, CSS, texto, imagem, mensagem do Telegram)
   audit-suite:web-design-guidelines, audit-suite:make-interfaces-feel-better e
   ux-grandmaster:refining-generated-designs. DESIGN.md vence onde discordarem
   (sombra no lugar de linha, por exemplo).
-- Antes de dizer que terminou: ver as páginas em 320, 375, 768 e 1440 px, usar só
+- Antes de dizer que terminou: ver as páginas em 320, 375, 768, 1440 e 1920 px, usar só
   o teclado, ligar "reduzir movimento" e medir o Lighthouse no celular (90 ou mais;
   em 30/12/2026 deu 100).
 

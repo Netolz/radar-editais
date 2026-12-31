@@ -43,9 +43,17 @@ Texto sempre com contraste de 4,5:1 ou mais. Estado nunca só pela cor: o selo t
 
 Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio site. Uma família, duas vozes: larga (`font-stretch: 118%`, peso 700) em título, data e marca; normal em todo o resto. Algarismos de mesma largura (`tabular-nums`) nas datas. Texto corrido com no máximo 68 caracteres por linha.
 
+## Grade e escala
+
+- Uma grade para todas as páginas, em `:root` (`estilo.css`): `--largura` (conteúdo, de 72 a 82rem), `--lateral` (coluna do título ou dos filtros) e `--vao` (entre as colunas). Página nova usa essas três; nada de largura própria.
+- Até 1440 px a letra-base é 16 px. Daí em diante ela cresce com o monitor (18 px em 1920, 20 px em 2400 ou mais), e tudo cresce junto, porque as medidas são em `rem`. Em 1920 × 1080 o conteúdo ocupa 77% da tela.
+- Tudo começa na mesma margem à esquerda e termina na mesma à direita. Conta o que se vê: os três pontos do menu e a última palavra do rodapé param na margem, e o respiro do botão passa dela.
+- Na abertura, texto, busca e ficha têm a mesma coluna (`--col`), o título ocupa a coluna, e o centro do radar fica no meio exato do gráfico. A abertura inteira cabe em 1920 × 937, a área útil do Chrome num monitor comum.
+- No computador, cada seção começa com uma linha de ponta a ponta, e o título fica na altura do primeiro dia da lista.
+
 ## Forma e espaço
 
-- Botão, busca, selo e filtro escolhido: pílula. Bloco de conteúdo: canto reto, cor chapada, sem sombra e sem borda em volta.
+- Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco de conteúdo: canto reto, cor chapada, sem sombra e sem borda em volta.
 - A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
 - O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem.
 - O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.

@@ -937,27 +937,38 @@ const dias = SEMANAS * 7;
   @media (min-width: 640px) {
     .areas-radar {
       flex-wrap: wrap;
-      gap: 0 0.1rem;
-      margin: 1rem 0 0 -0.7rem;
+      gap: 0.4rem;
+      margin: 1.1rem 0 0;
       padding: 0;
       overflow: visible;
     }
     .areas-radar label {
-      padding-inline: 0.7rem;
+      padding-inline: 0.8rem;
+      background: rgb(207 230 219 / 0.09); /* a pílula começa na margem, como a busca */
     }
   }
   @media (min-width: 960px) {
     .abertura {
       /* a cena inteira, com a régua, cabe na primeira tela */
-      --R: min(46vw, 39rem, max(35rem, 100svh - 18.5rem));
+      --R: min(46vw, 39rem, max(32rem, 100svh - 18.5rem));
       --k: 0.33;
+      --col: 32rem;
     }
+    /* Duas colunas de cima a baixo: texto, busca e ficha numa; na outra, o radar
+       no meio exato do gráfico. O título ocupa a coluna dele em qualquer monitor. */
     .cena {
       min-height: calc(var(--R) + 1.5rem);
-      padding-block: clamp(1rem, 4svh, 2.75rem) 1rem;
+      padding-block: clamp(1rem, 3svh, 2.75rem) 0.75rem;
+    }
+    .texto,
+    .texto .busca {
+      max-width: var(--col);
+    }
+    h1 {
+      font-size: calc(var(--col) * 0.0935);
     }
     .disco {
-      left: calc(50% + 19.5rem);
+      left: calc(50% + (var(--col) + var(--vao)) / 2);
     }
     @media (pointer: fine) {
       .areas-radar label {
@@ -979,8 +990,8 @@ const dias = SEMANAS * 7;
       height: 13px;
     }
     .mesa {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(1.5rem, 3vw, 3rem);
+      grid-template-columns: var(--col) minmax(0, 1fr);
+      gap: var(--vao);
     }
     .ficha {
       margin: 0;
@@ -1012,9 +1023,7 @@ const dias = SEMANAS * 7;
   @media (min-width: 1280px) {
     .abertura {
       --k: 0.5;
-    }
-    .mesa {
-      grid-template-columns: 34rem minmax(0, 1fr);
+      --col: calc(var(--largura) * 0.48);
     }
     .tempo > p {
       min-height: 3.1em;
@@ -1024,6 +1033,9 @@ const dias = SEMANAS * 7;
   @media (prefers-reduced-motion: reduce) {
     .tocar {
       display: none; /* a régua faz o mesmo, no ritmo da pessoa */
+    }
+    .tempo {
+      column-gap: 0;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

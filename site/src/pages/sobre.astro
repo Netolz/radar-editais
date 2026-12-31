@@ -103,7 +103,7 @@ const selos = [
 <style>
   section {
     display: grid;
-    gap: 0.75rem 3rem;
+    gap: 0.75rem var(--vao);
     padding-block: clamp(1.75rem, 4vw, 2.75rem);
     border-bottom: 1px solid var(--linha);
   }
@@ -122,11 +122,10 @@ const selos = [
     font-size: 1rem;
   }
   section div {
-    max-width: 66ch;
     font-size: 1.05rem;
   }
-  section .video {
-    max-width: none;
+  section div:not(.video) > p {
+    max-width: 66ch;
   }
   section :is(p, dl, dd) {
     margin: 0;
@@ -152,7 +151,7 @@ const selos = [
   }
   @media (min-width: 960px) {
     section {
-      grid-template-columns: 19rem 1fr;
+      grid-template-columns: var(--lateral) 1fr;
     }
   }
 </style>
