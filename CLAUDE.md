@@ -156,41 +156,40 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Respostas em português simples, mesmo quando a skill traz modelo em inglês.
 
 ## Estado atual
-- Fase concluída: 2 (fontes prioritárias, 30/12/2026). Em andamento: 3 (no ar).
-  Código, workflow e visual novo prontos e no main em 30/12/2026; faltam só as
-  provas que dependem do GitHub Actions, com a fila parada por incidente deles:
-  - ler 52846498551 (teste de acesso) e conferir a execução "Radar" do main e o
-    site em https://netolz.github.io/radar-editais/;
-  - conferir as duas simulações no ramo simulacao (portão barrando a queda e
-    issues de fonte com problema), rodar o radar.yml no main, ver as issues
-    fecharem e apagar o ramo e o worktree da simulação.
-- Visual refeito em 30/12/2026 (docs/design/DESIGN.md): Lighthouse no celular 100
-  em início, editais, edital, fontes e sobre.
+- Fase concluída: 3 (no ar, 30/12/2026). Próxima: 4a (importar as 179 fontes)
+- No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml às
+  7h17 e 16h17. Visual refeito em 30/12/2026 (docs/design/DESIGN.md).
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
-  Actions; o site só é publicado na fase 3)
-- Fontes funcionando em 30/12/2026, com o número de editais da coleta real:
+  Actions)
+- Fontes em 30/12/2026, com o número de editais da coleta real (todas funcionam
+  pelo robô, menos o BNDES, que só responde a partir do Brasil; ver Pendências):
   bndes 6, capes 37, cnpq 12, embrapii 8, fapesc 3,
   fapesp 19, finep 34, minc 1, transferegov 25. No arquivo: 150.
 - Conferências (como e quando, em docs/fontes/):
   - Fase 1: 5 editais do CNPq e da FAPESP, datas conferidas pelo usuário.
   - Fase 2, pelo Claude: FINEP com 34 de 34 chamadas do gabarito e prazos iguais;
     tema e público certos em 26 de 30 editais sorteados (87%; meta 85%).
+  - Fase 3, pelo Claude, no GitHub e no site publicado: 150 de 150 páginas abrem,
+    36 delas de editais encerrados há mais de 60 dias; Lighthouse no celular 100;
+    relógio adiantado mostra os vencidos como encerrados; no ramo de simulação,
+    queda de 62 para 21 abertos não foi publicada e abriu issue, FAPESP sem
+    marcador e Embrapii zerada abriram issue, dois disparos juntos gravaram sem
+    conflito; a coleta boa no main fechou as issues.
 - Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 feito em
   30/12/2026 (rodada 4: 1 bloqueador, 7 graves e 10 médios, todos corrigidos).
 - Pendências:
-  - Ler o teste de acesso das 6 fontes A pelo GitHub Actions disparado em
-    30/12/2026 (gh run view 52846498551 --log) antes de ligar o robô na fase 3.
+  - BNDES recusa conexão vinda do GitHub Actions desde 30/12/2026 (em 09/12
+    respondia). Os 6 editais ficam com a última leitura boa, a página Fontes diz
+    "com falha" e o robô tenta duas vezes por dia; a issue abre e fecha sozinha.
+    Não contornar com proxy. Diagnóstico e saídas em docs/fontes/bndes.md.
+  - "7 dias se atualizando sozinho" (fase 3): conferir a partir de 06/01/2027, no
+    começo da fase 4, se há commits "Coleta de ..." nos dois horários de cada dia.
   - "3 dias seguidos sem erro" (fase 2) só se prova com o robô no ar: conferir o
     campo sem_falha_desde de cada fonte A em data/saude_fontes.json, a partir do
-    3º dia depois da fase 3. É o Claude quem confere, no começo da fase 4.
+    dia 02/01/2027. É o Claude quem confere, no começo da fase 4.
   - A API da FINEP responde sem login. Se fechar, usar Playwright; nunca a
     credencial que aparece no código da página (docs/fontes/finep.md).
   - Transferegov: quase todos os programas vencem em 31/12. Lista curta em
     janeiro é esperada: só a virada do ano leva os abertos de 62 para 38 (39%).
     Por isso o portão da fase 3 não conta quem venceu pela data.
-  - Fase 3: no radar.yml, usar actions/checkout@v7, setup-python@v7 e
-    setup-node@v7 com node 24 (as versões antigas rodam em Node 20, que o
-    GitHub está desligando); timeout-minutes: 45 no job da coleta (dura uns 3
-    minutos; site travado custa até 5 minutos cada); a coleta sai com 0 mesmo com fonte em falha, então
-    o portão de qualidade é que decide o commit.
