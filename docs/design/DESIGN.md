@@ -50,11 +50,35 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
 
+## O radar do início
+
+Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`.
+
+- **Ponteiro e ficha.** Com o mouse, o ponteiro vai ao ponto mais perto e o clique abre o edital. No toque, o dedo só escolhe; quem abre é o título na ficha. Os botões anterior e próximo percorrem todos os pontos, também pelo teclado.
+- **Áreas.** Escolher uma área muda tudo em cadeia: uma onda sai do centro, os pontos de fora se apagam quando ela passa, e ponteiro, ficha, barras e contagem acompanham.
+- **Tempo.** A régua vai até 26 semanas. Os pontos andam para o centro e somem debaixo do "hoje" quando o prazo passa. A conta usa os prazos de hoje e o mesmo `calcularStatus` do resto do site; nada é estimado.
+- O disco é ilustração para quem lê com os olhos (`aria-hidden`). Áreas, ficha e régua são controles nativos e dizem a mesma coisa em texto.
+- Sem JavaScript ficam o disco, a ficha do prazo mais próximo e a busca; controle que não responderia não aparece.
+
 ## Movimento
 
-- Um momento só: ao abrir o início, a varredura passa uma vez pelo meio-disco e acende os pontos. Não repete.
-- O resto responde a uma ação: passar o mouse num ponto mostra o edital; mudar de página faz uma troca suave de 180 ms.
-- Com "reduzir movimento" ligado, nada varre nem desliza; o desenho já aparece pronto.
+- Um momento só ao abrir o início, de uns 2,5 s, e não repete: as faixas nascem do centro, a varredura acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
+- O resto responde a uma ação. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
+- Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho abre em 0,8 s.
+- A regra que liga a troca entre páginas fica no `<style>` do `Base.astro`. No `estilo.css` ela podia chegar depois do primeiro desenho, e o navegador cortava a transição.
+- Só animar posição, escala, giro, opacidade e cor; as exceções são a altura do ponteiro e as faixas do cabeçalho. Medido num celular 4 vezes mais lento: cerca de 60 quadros por segundo no avanço do tempo e mais de 100 no resto.
+- Com "reduzir movimento" ligado, nada varre nem desliza e o botão de avançar some; a régua continua, no ritmo da pessoa.
+
+### Estilo de site animado: o que veio do exemplo
+
+Em 30/12/2026 o usuário mandou um painel animado (Vintra, de uma galeria de sites animados) como inspiração. Dele ficou o método, não a aparência:
+
+- a primeira tela é um palco, com uma peça principal e painéis ligados a ela;
+- a entrada tem ordem, uma peça chama a outra;
+- gráfico se desenha e número corre até o valor;
+- clicar num ponto abre a ficha dele, e uma escolha muda todos os painéis juntos.
+
+Ficaram de fora vídeo de fundo, vidro fosco, brilho, animação que não para e números de enfeite. Aqui todo ponto, barra e contagem é edital de verdade.
 
 ## Marca
 

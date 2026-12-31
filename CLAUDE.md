@@ -159,6 +159,8 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Fase concluída: 3 (no ar, 30/12/2026). Próxima: 4a (importar as 179 fontes)
 - No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml às
   7h17 e 16h17. Visual refeito em 30/12/2026 (docs/design/DESIGN.md).
+  O início tem o radar interativo (áreas, ficha e avanço no tempo), em
+  site/src/components/Radar.astro.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
   Actions)
