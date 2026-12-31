@@ -1,0 +1,1098 @@
+---
+// Abertura do início: o meio-disco com os editais abertos de verdade, a ficha do
+// edital apontado e a régua que avança no tempo. Sem JavaScript, o desenho, a
+// ficha do prazo mais próximo e a busca continuam valendo.
+import { caminho } from "../lib/caminhos";
+import { itemLista, nomeTema, type Edital } from "../lib/editais";
+import { angulo, distancia, meses, porSemana, SEMANAS } from "../lib/radar";
+import {
+  diaMes, diasEntre, DIAS_ENCERRANDO, encerramento, formatarData, hojeSaoPaulo, textoFalta, textoPrazo,
+} from "../lib/status";
+
+interface Props {
+  abertos: Edital[]; // na ordem do prazo
+  areas: [string, number][];
+  fontes: number;
+}
+
+const { abertos, areas, fontes } = Astro.props;
+const hoje = hojeSaoPaulo();
+const pontos = abertos.flatMap((e, i) => {
+  const fim = encerramento(e, hoje);
+  return fim ? [{ e, i, fim, dias: diasEntre(hoje, fim) }] : [];
+});
+const primeiro = pontos[0];
+const lugar = (i: number, dias: number) => `--f:${distancia(dias).toFixed(4)};--t:${angulo(i).toFixed(4)}`;
+const faixas: [string, number][] = [["6 meses", 180], ["3 meses", 90], ["30 dias", 30], ["7 dias", 7]];
+const semanas = porSemana(abertos, hoje);
+// O navegador refaz contagens, pontos e barras com a data de quem está vendo.
+const dados = abertos.map((e) => ({ ...itemLista(e), id: e.id, titulo: e.titulo, orgao: e.orgao }));
+const dias = SEMANAS * 7;
+---
+
+<section class="abertura escuro" data-radar data-pagina={caminho("edital")} data-lista={caminho("editais")}>
+  <div class="trilho cena">
+    <div class="texto">
+      <h1>Editais de fomento abertos, na&nbsp;ordem do&nbsp;prazo</h1>
+      <p class="chamada">
+        <strong><span data-total>{abertos.length}</span> editais em aberto</strong> em {fontes} fontes oficiais, como
+        FINEP, CNPq, BNDES e FAPESP. Grátis e sem cadastro.
+      </p>
+      <form class="busca" action={caminho("editais")} role="search">
+        <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
+        <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+        <button class="botao">Buscar</button>
+      </form>
+      <fieldset class="areas-radar vivo">
+        <legend class="so-leitor">Mostrar uma área no radar</legend>
+        {
+          [["", abertos.length] as [string, number], ...areas].map(([tema, n]) => (
+            <label>
+              <input type="radio" name="area" value={tema} checked={!tema} autocomplete="off" />
+              <span data-nome>{tema ? nomeTema(tema) : "Todas"}</span>
+              <sup {...(tema ? { "data-conta": "temas", "data-valor": tema } : { "data-total": "" })}>{n}</sup>
+            </label>
+          ))
+        }
+      </fieldset>
+      <p class="leitura" data-leitura>
+        Cada ponto é um edital com dia marcado. Quanto mais perto do centro, menos dias faltam; os rosa fecham em até 7
+        dias.
+      </p>
+    </div>
+
+    <div class="disco" aria-hidden="true" data-disco>
+      {
+        faixas.map(([, dias], i) => (
+          <i class="faixa" style={`--f:${distancia(dias)};--cor:var(--faixa-${i + 1});--i:${i}`} />
+        ))
+      }
+      <i class="onda" data-onda></i>
+      <i class="varredura"></i>
+      {faixas.map(([nome, dias]) => <span class="legenda" style={`--f:${distancia(dias)}`}>{nome}</span>)}
+      {primeiro && <i class="mira" data-mira style={`${lugar(primeiro.i, primeiro.dias)};--semana:${distancia(7)}`} />}
+      {
+        pontos.map(({ i, dias }) => (
+          <i
+            class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO, alvo: i === primeiro.i }]}
+            data-i={i}
+            style={lugar(i, dias)}
+          />
+        ))
+      }
+      <p class="hoje"><span data-quando>hoje</span><b data-hoje>{diaMes(hoje).join(" ")}</b></p>
+      {
+        primeiro && (
+          <span class="etiqueta" data-etiqueta style={lugar(primeiro.i, primeiro.dias)}>
+            {diaMes(primeiro.fim).join(" ")}
+          </span>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    primeiro && (
+      <div class="trilho mesa">
+        <article class="ficha" aria-label="Edital apontado no radar">
+          <div class="conteudo" data-ficha aria-live="off">
+            <p class="dia" data-dia-grande aria-hidden="true">
+              <b data-dia>{diaMes(primeiro.fim)[0]}</b>
+              <span data-mes>{diaMes(primeiro.fim)[1]}</span>
+            </p>
+            <div>
+              <a href={caminho(`edital/${primeiro.e.id}`)} data-titulo>{primeiro.e.titulo}</a>
+              <p data-orgao>{primeiro.e.orgao}</p>
+              <p>
+                <strong data-falta>{textoFalta(primeiro.e, hoje)}</strong>
+                <span data-prazo>{textoPrazo(primeiro.e, hoje)}</span>
+              </p>
+            </div>
+          </div>
+          <p class="sem" data-sem hidden>Nenhum edital desta área tem dia marcado daqui para a frente.</p>
+          <div class="passos vivo">
+            <button type="button" data-passo="-1" aria-label="Edital anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+            </button>
+            <button type="button" data-passo="1" aria-label="Próximo edital">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+        </article>
+
+        <div class="tempo vivo" role="group" aria-label="Avançar no tempo">
+          <div class="comando">
+            <button type="button" class="tocar" data-tocar>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play" d="M7 4.500v15l12-7.500z" />
+                <path class="parar" d="M6 5h4v14H6zM14 5h4v14h-4z" />
+              </svg>
+              <span data-tocar-nome>Avançar no tempo</span>
+            </button>
+            <button type="button" class="voltar" data-voltar aria-label="Voltar para hoje" title="Voltar para hoje" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.800 11a8 8 0 1 1-.6 4" /></svg>
+            </button>
+          </div>
+          <p><span data-futuro>Arraste a linha rosa e veja os prazos chegando ao centro.</span></p>
+          <div class="regua">
+            <div class="barras" aria-hidden="true" style={`--max:${Math.max(6, ...semanas)}`}>
+              {semanas.map((n, i) => <i class:list={{ perto: !i }} style={`--n:${n};--i:${i}`} />)}
+              <i class="passado"></i>
+            </div>
+            <div class="meses" aria-hidden="true">
+              {meses(hoje).map(([nome, n]) => <span style={`left:${((n / dias) * 100).toFixed(2)}%`}>{nome}</span>)}
+            </div>
+            <input
+              type="range"
+              min="0"
+              max={dias}
+              value="0"
+              autocomplete="off"
+              aria-label="Dia mostrado no radar"
+              aria-valuetext={`Hoje, ${formatarData(hoje)}`}
+              data-regua
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <script type="application/json" id="abertos" set:html={JSON.stringify(dados).replace(/</g, "\\u003c")} />
+</section>
+
+<script>
+  import type { ItemLista } from "../lib/filtros";
+  import { distancia, meses, porSemana, SEMANAS } from "../lib/radar";
+  import {
+    calcularStatus, diaMes, diasEntre, DIAS_ENCERRANDO, emAberto, encerramento, formatarData, hojeSaoPaulo, somarDias,
+    textoFalta, textoPrazo,
+  } from "../lib/status";
+
+  type Aberto = ItemLista & { id: string; titulo: string; orgao: string };
+  type Ponto = { el: HTMLElement; e: Aberto; fim: string };
+
+  const FIM = SEMANAS * 7;
+  const DURACAO = 11_000; // da régua inteira, no botão
+  const SAIDA = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+  const raiz = document.querySelector<HTMLElement>("[data-radar]")!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const hoje = hojeSaoPaulo();
+  const itens: Aberto[] = JSON.parse($("#abertos").textContent!);
+  const abertos = itens.filter((e) => emAberto(calcularStatus(e, hoje)));
+  raiz.querySelectorAll("[data-total]").forEach((el) => (el.textContent = String(abertos.length)));
+
+  const pontos: Ponto[] = [];
+  raiz.querySelectorAll<HTMLElement>(".ponto").forEach((el) => {
+    const e = itens[Number(el.dataset.i)];
+    el.hidden = !abertos.includes(e);
+    if (!el.hidden) pontos.push({ el, e, fim: "" });
+  });
+  if (pontos.length) ligar();
+
+  function ligar() {
+    const disco = $("[data-disco]");
+    const mira = $("[data-mira]");
+    const etiqueta = $("[data-etiqueta]");
+    const ficha = $("[data-ficha]");
+    const leitura = $("[data-leitura]");
+    const futuro = $("[data-futuro]");
+    const regua = $<HTMLInputElement>("[data-regua]");
+    const barras = [...raiz.querySelectorAll<HTMLElement>(".barras i:not(.passado)")];
+    const explicacao = leitura.textContent!;
+    const convite = futuro.textContent!;
+
+    let area = "";
+    let dia = 0; // dias à frente de hoje
+    let vivos: Ponto[] = []; // o que ainda não fechou nesse dia, na ordem do prazo
+    let alvo: Ponto | undefined;
+    let quadro = 0; // o botão está avançando o tempo
+
+    const daArea = (e: Aberto) => !area || e.temas.includes(area);
+
+    // Número que corre até o valor novo, para a mudança ser vista.
+    function contar(el: HTMLElement, para: number) {
+      const de = Number(el.textContent) || 0;
+      if (semMovimento.matches || de === para) return void (el.textContent = String(para));
+      const inicio = performance.now();
+      const passo = (agora: number) => {
+        const p = Math.min(1, (agora - inicio) / 450);
+        el.textContent = String(Math.round(de + (para - de) * (1 - (1 - p) ** 3)));
+        if (p < 1 && el.isConnected) requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    }
+    const numero = (n: number, de: number) => {
+      const b = Object.assign(document.createElement("b"), { textContent: String(de) });
+      contar(b, n);
+      return b;
+    };
+
+    function mirar(p: Ponto | undefined) {
+      alvo?.el.classList.remove("alvo");
+      alvo = p;
+      mira.hidden = etiqueta.hidden = !p;
+      if (!p) return;
+      p.el.classList.add("alvo");
+      for (const v of ["--f", "--t"]) {
+        const valor = p.el.style.getPropertyValue(v);
+        mira.style.setProperty(v, valor);
+        etiqueta.style.setProperty(v, valor);
+      }
+      etiqueta.textContent = diaMes(p.fim).join(" ");
+    }
+
+    let naFicha = "";
+    function mostrarFicha(sentido = 0) {
+      ficha.hidden = !alvo;
+      $("[data-sem]").hidden = Boolean(alvo);
+      if (!alvo) return void (naFicha = "");
+      const { e, fim } = alvo;
+      if (naFicha === e.id + fim) return;
+      const animar = naFicha && !semMovimento.matches;
+      naFicha = e.id + fim;
+      const titulo = $<HTMLAnchorElement>("[data-titulo]");
+      titulo.textContent = e.titulo;
+      titulo.href = `${raiz.dataset.pagina}${e.id}/`;
+      $("[data-orgao]").textContent = e.orgao;
+      [$("[data-dia]").textContent, $("[data-mes]").textContent] = diaMes(fim);
+      // Conta de hoje até a etapa que o ponto mostra, que pode não ser a primeira.
+      $("[data-falta]").textContent = textoFalta({ ...e, etapas: [], data_encerramento: fim }, hoje);
+      $("[data-prazo]").textContent = textoPrazo(e, somarDias(hoje, dia));
+      if (animar) {
+        const de = { opacity: 0, translate: sentido ? `${sentido * 1.25}rem 0` : "0 0.5rem" };
+        ficha.animate([de, { opacity: 1, translate: "0 0" }], { duration: 260, easing: SAIDA });
+      }
+    }
+
+    // Põe tudo no dia e na área escolhidos. O fechado vai para debaixo do "hoje".
+    function pintar() {
+      const data = somarDias(hoje, dia);
+      vivos = [];
+      for (const p of pontos) {
+        const fechou = !emAberto(calcularStatus(p.e, data));
+        p.fim = encerramento(p.e, data)!;
+        const dias = diasEntre(data, p.fim);
+        p.el.style.setProperty("--f", fechou ? "0.04" : distancia(dias).toFixed(4));
+        p.el.classList.toggle("fechou", fechou);
+        p.el.classList.toggle("perto", !fechou && dias <= DIAS_ENCERRANDO);
+        p.el.classList.toggle("fora", !daArea(p.e));
+        if (!fechou && daArea(p.e)) vivos.push(p);
+      }
+      vivos.sort((a, b) => a.fim.localeCompare(b.fim));
+      mirar(alvo && vivos.includes(alvo) ? alvo : vivos[0]);
+      if (!quadro) mostrarFicha();
+
+      const conjunto = abertos.filter(daArea);
+      const fechados = conjunto.filter((e) => !emAberto(calcularStatus(e, data))).length;
+      const [n, mes] = diaMes(data);
+      $("[data-quando]").textContent = dia ? "dia" : "hoje";
+      $("[data-hoje]").textContent = `${n} ${mes}`;
+      $("[data-voltar]").hidden = !dia;
+      regua.value = String(dia);
+      regua.setAttribute(
+        "aria-valuetext",
+        dia
+          ? `${formatarData(data)}: ${fechados} dos ${conjunto.length} editais já fechados`
+          : `Hoje, ${formatarData(hoje)}`,
+      );
+      if (dia) {
+        const antes = Number(futuro.querySelector("b")?.textContent) || 0;
+        futuro.replaceChildren(
+          numero(fechados, antes),
+          ` dos ${conjunto.length} editais ${fechados === 1 ? "fecha" : "fecham"} antes de ${n} ${mes}.`,
+        );
+      } else futuro.textContent = convite;
+
+      raiz.style.setProperty("--passou", String(dia / FIM));
+      const semanas = porSemana(conjunto, hoje);
+      barras[0].parentElement!.style.setProperty("--max", String(Math.max(6, ...semanas)));
+      semanas.forEach((n, i) => {
+        barras[i].style.setProperty("--n", String(n));
+        barras[i].classList.toggle("perto", i * 7 + 6 >= dia && i * 7 < dia + DIAS_ENCERRANDO);
+      });
+    }
+
+    function ir(n: number) {
+      n = Math.round(n);
+      if (n === dia) return;
+      dia = n;
+      pintar();
+    }
+
+    function parar() {
+      cancelAnimationFrame(quadro);
+      quadro = 0;
+      raiz.classList.remove("tocando");
+      $("[data-tocar-nome]").textContent = "Avançar no tempo";
+      mostrarFicha();
+    }
+    function tocar() {
+      if (dia >= FIM) ir(0);
+      const de = dia;
+      let inicio = 0;
+      const passo = (agora: number) => {
+        inicio ||= agora;
+        const p = Math.min(1, (agora - inicio) / (DURACAO * (1 - de / FIM)));
+        ir(de + (FIM - de) * p ** 1.4); // começa devagar: a primeira semana é a mais cheia
+        if (p < 1) quadro = requestAnimationFrame(passo);
+        else parar();
+      };
+      raiz.classList.add("tocando");
+      $("[data-tocar-nome]").textContent = "Parar";
+      quadro = requestAnimationFrame(passo);
+    }
+
+    // Data de quem está vendo: o HTML pode ser de ontem.
+    raiz.querySelector(".meses")!.replaceChildren(
+      ...meses(hoje).map(([nome, n]) => {
+        const span = Object.assign(document.createElement("span"), { textContent: nome });
+        span.style.left = `${(n / FIM) * 100}%`;
+        return span;
+      }),
+    );
+    pintar();
+
+    $("[data-tocar]").addEventListener("click", () => (quadro ? parar() : tocar()));
+    $("[data-voltar]").addEventListener("click", () => {
+      parar();
+      ir(0);
+      $("[data-tocar]").focus(); // este botão some
+    });
+    regua.addEventListener("input", () => {
+      const valor = Number(regua.value);
+      if (quadro) parar();
+      ir(valor);
+    });
+
+    raiz.querySelectorAll<HTMLElement>("[data-passo]").forEach((botao) =>
+      botao.addEventListener("click", () => {
+        if (!vivos.length) return;
+        if (quadro) parar();
+        const passo = Number(botao.dataset.passo);
+        mirar(vivos.at((vivos.indexOf(alvo!) + passo) % vivos.length));
+        ficha.ariaLive = "polite"; // só os botões falam com o leitor de tela
+        mostrarFicha(passo);
+      }),
+    );
+
+    raiz.querySelector("fieldset")!.addEventListener("change", (ev) => {
+      const radio = ev.target as HTMLInputElement;
+      area = radio.value;
+      alvo?.el.classList.remove("alvo");
+      alvo = undefined;
+      disco.classList.add("ondulando"); // cada ponto muda quando a onda chega nele
+      ficha.ariaLive = "off";
+      pintar();
+      void disco.offsetWidth;
+      disco.classList.remove("ondulando");
+      if (!semMovimento.matches) {
+        $("[data-onda]").animate(
+          [{ scale: 0.15, opacity: 1 }, { scale: 1, opacity: 0 }],
+          { duration: 900, easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
+        );
+      }
+      radio.parentElement!.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      if (!area) return void (leitura.textContent = explicacao);
+      const nome = radio.parentElement!.querySelector("[data-nome]")!.textContent;
+      const total = abertos.filter(daArea).length;
+      const lista = Object.assign(document.createElement("a"), {
+        href: `${raiz.dataset.lista}?tema=${area}`,
+        textContent: total === 1 ? "Ver o edital" : `Ver os ${total} editais`,
+      });
+      leitura.replaceChildren(
+        `${nome}: `, numero(total, 0), total === 1 ? " edital em aberto. " : " editais em aberto. ", lista,
+      );
+    });
+
+    // Mouse: o ponteiro segue o edital mais perto e o clique abre. Toque: o dedo escolhe.
+    let toque = false;
+    const maisPerto = (ev: MouseEvent, raio: number) => {
+      let melhor: Ponto | undefined;
+      for (const p of vivos) {
+        const c = p.el.getBoundingClientRect();
+        const longe = Math.hypot(c.x + c.width / 2 - ev.clientX, c.y + c.height / 2 - ev.clientY);
+        if (longe < raio) [melhor, raio] = [p, longe];
+      }
+      return melhor;
+    };
+    disco.addEventListener("pointerdown", (ev) => (toque = ev.pointerType !== "mouse"));
+    disco.addEventListener("pointermove", (ev) => {
+      if (ev.pointerType !== "mouse" || quadro) return;
+      const p = maisPerto(ev, 34);
+      disco.style.cursor = p ? "pointer" : "";
+      if (!p || p === alvo) return;
+      ficha.ariaLive = "off";
+      mirar(p);
+      mostrarFicha();
+    });
+    disco.addEventListener("click", (ev) => {
+      const p = maisPerto(ev, toque ? 48 : 34);
+      if (!p) return;
+      if (quadro) parar();
+      mirar(p);
+      mostrarFicha();
+      if (!toque) $("[data-titulo]").click();
+    });
+  }
+</script>
+
+<style>
+  /* Tudo sai de um ponto só, o "hoje", na linha de baixo do meio-disco. */
+  .abertura {
+    /* --R raio; --k quanto cabe para cada lado do centro, em raios */
+    --R: min(84vw, 34rem);
+    --k: 0.52;
+    --passou: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .cena {
+    position: relative;
+    padding-top: clamp(1.5rem, 5vw, 3rem);
+    padding-bottom: calc(var(--R) + 2.25rem);
+  }
+  .texto {
+    position: relative;
+    z-index: 1;
+    max-width: 36rem;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 1.3rem + 3.6vw, 3.3rem);
+    line-height: 1.04;
+  }
+  .chamada {
+    margin: 1.1rem 0 1.5rem;
+    max-width: 34rem;
+    color: var(--menta);
+    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+  }
+  .chamada strong {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Áreas: uma fila que corre de lado no celular e quebra em linhas no computador */
+  .areas-radar {
+    display: flex;
+    gap: 0.25rem;
+    margin: 1rem -1.25rem 0;
+    padding: 0.25rem 1.25rem;
+    border: 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .areas-radar label {
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-height: 44px;
+    padding-inline: 0.9rem;
+    border-radius: 99px;
+    color: var(--menta);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .areas-radar label:hover {
+    background: var(--faixa-2);
+    color: #fff;
+  }
+  .areas-radar label:has(:checked) {
+    background: var(--rosa);
+    color: var(--mata);
+  }
+  .areas-radar label:has(:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .areas-radar input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .areas-radar sup {
+    margin-left: 0.35em;
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+    line-height: 0;
+  }
+  .leitura {
+    margin: 0.75rem 0 0;
+    max-width: 32rem;
+    min-height: 5em;
+    color: var(--menta);
+    font-size: 0.95rem;
+  }
+  .leitura :global(b),
+  .tempo :global(p b) {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .leitura :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--rosa);
+    font-weight: 600;
+  }
+
+  .disco {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+  }
+  .disco > * {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .faixa,
+  .varredura,
+  .onda {
+    width: calc(2 * var(--f) * var(--R));
+    height: calc(2 * var(--f) * var(--R));
+    border-radius: 50%;
+    translate: -50% 50%;
+  }
+  .faixa {
+    background: var(--cor);
+  }
+  .varredura,
+  .onda {
+    --f: 1;
+    pointer-events: none;
+  }
+  .varredura {
+    background: conic-gradient(rgb(207 230 219 / 0.2) 0 16deg, transparent 0);
+    rotate: 100deg;
+  }
+  .onda {
+    border: 3px solid var(--rosa);
+    opacity: 0;
+  }
+  .disco .legenda {
+    bottom: calc(var(--f) * var(--R) - 1.7em);
+    translate: -50%;
+    color: var(--menta);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  /* Ponto, ponteiro e etiqueta saem da mesma conta: --f é o raio, --t a abertura. */
+  .ponto,
+  .mira,
+  .etiqueta {
+    --a: calc(var(--t) * 0.94 * asin(min(1, var(--k) / var(--f))));
+    /* para fora do eixo (o sinal de --t), para nenhum ponto cair sobre as legendas */
+    --fora: calc(var(--t) / max(var(--t), -1 * var(--t)) * var(--f) * 25px);
+    --x: calc(sin(var(--a)) * var(--f) * var(--R) + var(--fora));
+    --y: calc(cos(var(--a)) * var(--f) * var(--R));
+  }
+  .ponto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--menta);
+    translate: calc(var(--x) - 50%) calc(50% - var(--y)); /* não transform: a escala mudaria o lugar */
+  }
+  .ponto.perto {
+    background: var(--rosa);
+  }
+  .ponto.fora {
+    opacity: 0.22;
+    scale: 0.6;
+  }
+  .ponto.fechou {
+    opacity: 0;
+  }
+  .ponto.alvo {
+    background: #fff;
+    scale: 1.7;
+  }
+  .mira {
+    width: 2px;
+    margin-left: -1px;
+    height: hypot(var(--x), var(--y));
+    background: #fff;
+    transform-origin: 50% 100%;
+    rotate: atan2(var(--x), var(--y));
+    pointer-events: none;
+  }
+  /* o braço segue, mais fraco, até a faixa de 7 dias: dali em diante cruzaria o texto */
+  .mira::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 2px;
+    height: calc(var(--semana) * var(--R));
+    background: rgb(207 230 219 / 0.3);
+  }
+  .etiqueta {
+    --borda: calc(var(--k) * var(--R) - 0.9rem);
+    padding: 0.1rem 0.6rem;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--mata);
+    font-size: 0.85rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    translate: calc(clamp(-1 * var(--borda), var(--x), var(--borda)) - 50%) calc(-1 * var(--y) - 0.9rem);
+    pointer-events: none;
+  }
+  .hoje {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    width: calc(0.34 * var(--R));
+    height: calc(0.17 * var(--R));
+    margin: 0;
+    padding-bottom: 0.3rem;
+    translate: -50%;
+    border-radius: 99rem 99rem 0 0;
+    background: var(--rosa);
+    color: var(--mata);
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+  .hoje b {
+    font-stretch: 118%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Abaixo do horizonte: a ficha do edital apontado e a régua do tempo */
+  .mesa {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 1.75rem;
+    background: var(--mata);
+    position: relative;
+  }
+  .ficha {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 9.75rem;
+    margin-inline: -1.25rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    color: var(--tinta);
+  }
+  .ficha p {
+    margin: 0;
+  }
+  .conteudo {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+  .conteudo > div {
+    min-width: 0;
+  }
+  .tocando .ficha > * {
+    opacity: 0.35; /* espera o tempo parar para mostrar o edital do ponteiro */
+  }
+  .dia {
+    color: var(--mata);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .dia b {
+    display: block;
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 2.4rem;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .escuro .ficha a {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.2rem;
+    color: var(--mata);
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .escuro .ficha a:hover {
+    text-decoration: underline;
+  }
+  .escuro .ficha :focus-visible {
+    outline-color: var(--verde);
+  }
+  .ficha p[data-orgao] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ficha span[data-prazo] {
+    display: inline-block; /* a data não se separa de "Prazo:" */
+  }
+  .ficha strong {
+    margin-right: 0.4rem;
+    font-weight: 650;
+  }
+  .ficha span[data-prazo],
+  .ficha p[data-orgao] {
+    color: var(--suave);
+  }
+  .sem {
+    align-self: center;
+  }
+  .passos {
+    display: grid;
+    align-content: start; /* parados no lugar quando o texto cresce */
+    gap: 1.9rem;
+  }
+  .passos button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--folha);
+    color: var(--mata);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .passos button:hover {
+    background: var(--rosa);
+  }
+  .passos svg,
+  .voltar svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .comando {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+  .tocar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0 1.2rem 0 0.9rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--faixa-3);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .tocar:hover {
+    background: var(--faixa-4);
+  }
+  .tocar svg {
+    width: 20px;
+    fill: var(--rosa);
+  }
+  .parar,
+  .tocando .play {
+    display: none;
+  }
+  .tocando .parar {
+    display: inline;
+  }
+  .voltar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--faixa-3);
+    color: #fff;
+    cursor: pointer;
+  }
+  .voltar:hover {
+    background: var(--faixa-4);
+  }
+  .tempo > p {
+    margin: 0.4rem 0 0;
+    min-height: 3.1em;
+    color: var(--menta);
+    font-size: 0.95rem;
+  }
+  /* As barras e a linha usam a mesma escala: 14px é meia alça da régua. */
+  .regua {
+    position: relative;
+    height: 6.1rem;
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+  .barras {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(26, 1fr);
+    align-items: end;
+    height: 4.25rem;
+    border-bottom: 1px solid var(--faixa-4);
+  }
+  .barras i {
+    height: 100%;
+    margin-right: 3px;
+    background: var(--menta);
+    transform-origin: bottom;
+    transform: scaleY(calc(var(--n) / var(--max)));
+  }
+  .barras .perto {
+    background: var(--rosa);
+  }
+  .barras .passado {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    background: rgb(5 55 42 / 0.72);
+    transform-origin: left;
+    transform: scaleX(var(--passou));
+  }
+  .meses {
+    position: relative;
+    color: var(--menta);
+    font-size: 0.85rem;
+  }
+  .meses :global(span) {
+    position: absolute;
+    top: 0.6rem;
+  }
+  .regua input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .regua input::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+  /* Linha com uma alça redonda na base das barras */
+  .regua input::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 100%;
+    background:
+      radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
+      linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
+  }
+  .regua input::-moz-range-thumb {
+    width: 28px;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
+      linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
+  }
+  /* Sem JavaScript, controle que não responde não aparece */
+  @media (scripting: none) {
+    .vivo {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .areas-radar {
+      flex-wrap: wrap;
+      gap: 0 0.1rem;
+      margin: 1rem 0 0 -0.7rem;
+      padding: 0;
+      overflow: visible;
+    }
+    .areas-radar label {
+      padding-inline: 0.7rem;
+    }
+  }
+  @media (min-width: 960px) {
+    .abertura {
+      /* a cena inteira, com a régua, cabe na primeira tela */
+      --R: min(46vw, 39rem, max(35rem, 100svh - 18.5rem));
+      --k: 0.33;
+    }
+    .cena {
+      min-height: calc(var(--R) + 1.5rem);
+      padding-block: clamp(1rem, 4svh, 2.75rem) 1rem;
+    }
+    .disco {
+      left: calc(50% + 19.5rem);
+    }
+    @media (pointer: fine) {
+      .areas-radar label {
+        min-height: 38px;
+      }
+    }
+    .leitura {
+      min-height: 3.2em;
+    }
+    .legenda,
+    .hoje {
+      font-size: 0.9rem;
+    }
+    .hoje b {
+      font-size: 1.15rem;
+    }
+    .ponto {
+      width: 13px;
+      height: 13px;
+    }
+    .mesa {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+    .ficha {
+      margin: 0;
+      padding: 1.25rem 1.1rem 1.25rem 1.4rem;
+    }
+    .tempo {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      column-gap: 1.25rem;
+      padding-top: 1.1rem;
+    }
+    .tempo > p {
+      display: grid; /* altura fixa: nada empurra a página quando o texto muda */
+      align-content: center;
+      min-height: 4.65em;
+      margin: 0;
+    }
+    .regua {
+      grid-column: 1 / -1;
+      margin-top: 0.4rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    .abertura {
+      --k: 0.4;
+    }
+  }
+  @media (min-width: 1280px) {
+    .abertura {
+      --k: 0.5;
+    }
+    .mesa {
+      grid-template-columns: 34rem minmax(0, 1fr);
+    }
+    .tempo > p {
+      min-height: 3.1em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tocar {
+      display: none; /* a régua faz o mesmo, no ritmo da pessoa */
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ponto {
+      transition:
+        translate 0.35s cubic-bezier(0.3, 0.7, 0.4, 1),
+        opacity 0.35s,
+        scale 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.2s;
+    }
+    .ondulando .ponto {
+      transition-delay: calc(var(--f) * 0.45s);
+    }
+    .mira {
+      transition:
+        rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .etiqueta {
+      transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .barras i {
+      transition:
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.2s;
+    }
+    .barras .passado {
+      transition: none;
+    }
+
+    /* Ao abrir: as faixas nascem do centro, a varredura acende os pontos, as
+       barras sobem e o ponteiro volta e para no prazo mais próximo. Uma vez só. */
+    .faixa {
+      animation: nasce 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc((3 - var(--i)) * 0.07s) backwards;
+    }
+    .varredura {
+      animation: varre 1.5s linear 0.35s backwards;
+    }
+    .ponto {
+      animation: acende 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(0.5s + (var(--t) + 1) * 0.6s);
+    }
+    .barras i:not(.passado) {
+      animation: sobe 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + var(--i) * 0.045s) backwards;
+    }
+    .mira {
+      animation: aponta 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.75s backwards;
+    }
+    .etiqueta {
+      animation: acende 0.3s cubic-bezier(0.16, 1, 0.3, 1) 2.2s backwards;
+    }
+  }
+  @keyframes nasce {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes varre {
+    from {
+      rotate: -110deg;
+    }
+  }
+  @keyframes acende {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+  }
+  @keyframes sobe {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes aponta {
+    from {
+      opacity: 0;
+      rotate: 90deg;
+    }
+  }
+</style>
