@@ -59,6 +59,15 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 - No fim, até três editais abertos do tema mais específico deste ("Mais em Cultura"). Sem edital aberto para mostrar, a seção não aparece.
 - Impressa ou em PDF, sai só o edital, em texto escuro, com o endereço oficial por extenso.
 
+## Filtros
+
+- São `<select>` do navegador, com a lista desenhada por CSS (`appearance: base-select`): teclado, leitor de tela e toque vêm prontos. Navegador que ainda não aceita o desenho mostra a lista do sistema.
+- A lista é o bloco do menu "Mais opções": verde-menta, canto reto, da largura do campo. Opção apontada fica branca; a escolhida, verde-mata com o sinal de certo. Sobre fundo claro, "escolhido" é verde-mata; rosa é só sobre o verde.
+- Ao lado de cada opção vai quantos editais ela traz com os outros filtros como estão. Em Situação, as opções são os próprios selos.
+- Campo em uso fica em verde-folha e negrito. A altura não muda, nem com nome em duas linhas.
+- Link com filtro mostra a lista só depois de filtrada: nada pula ao abrir. Sem o script em 3 s, a lista completa aparece.
+- Abre em 140 ms, sem direção: a lista vai para baixo ou para cima, onde houver mais tela.
+
 ## Vazio e erro
 
 - Busca sem resultado mostra o meio-disco sem nenhum ponto, uma dica e um botão que limpa tudo. Página que não existe oferece a busca.
@@ -78,6 +87,8 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`.
 
 - **Ponteiro e ficha.** Com o mouse, o ponteiro vai ao ponto mais perto e o clique abre o edital. No toque, o dedo só escolhe; quem abre é o título na ficha. Os botões anterior e próximo percorrem todos os pontos, também pelo teclado.
+- **Dia cheio.** Prazos do mesmo dia caem no mesmo arco. Até cinco, espalham-se; acima disso vão em passos iguais e, a cada onze, abrem mais uma fileira, sem chegar ao arco do dia seguinte. Nenhum ponto encosta no outro, nem em 320 px: `aberturas` e `raios`, em `radar.ts`, com teste. Vale até uns 30 no mesmo dia.
+- **Etiqueta.** A data fica do lado de fora do ponteiro, depois das fileiras, e não cobre nenhum ponto.
 - **Áreas.** Escolher uma área muda tudo em cadeia: uma onda sai do centro, os pontos de fora se apagam quando ela passa, e ponteiro, ficha, barras e contagem acompanham.
 - **Tempo.** A régua vai até 26 semanas. Os pontos andam para o centro e somem debaixo do "hoje" quando o prazo passa. A conta usa os prazos de hoje e o mesmo `calcularStatus` do resto do site; nada é estimado.
 - O disco é ilustração para quem lê com os olhos (`aria-hidden`). Áreas, ficha e régua são controles nativos e dizem a mesma coisa em texto.
