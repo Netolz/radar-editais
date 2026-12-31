@@ -14,7 +14,7 @@ interface Props {
 
 const { titulo, descricao, tipo = "website" } = Astro.props;
 const urlCanonica = new URL(Astro.url.pathname, Astro.site).href;
-const previa = new URL(caminho("previa.png"), Astro.site).href;
+const previa = new URL(caminho("previa.jpg"), Astro.site).href;
 const menu = [
   ["Editais", caminho("editais")],
   ["Fontes", caminho("fontes")],
@@ -72,7 +72,7 @@ const menu = [
       <slot />
     </main>
     <footer class="rodape trilho">
-      <p class="aviso">Confira sempre o edital oficial; em caso de divergência, ele prevalece.</p>
+      <p class="aviso meio-disco">Confira sempre o edital oficial; em caso de divergência, ele prevalece.</p>
       <div class="pe">
         <a class="marca" href={caminho()} translate="no"><Marca /><span>Radar de Editais</span></a>
         <p>Feito com dados públicos, sem vínculo com os órgãos que publicam os editais.</p>

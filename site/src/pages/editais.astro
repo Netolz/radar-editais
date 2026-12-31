@@ -51,7 +51,7 @@ const filtros = [
   titulo="Buscar editais — Radar de Editais"
   descricao="Busque editais de fomento por tema, público, tipo de apoio, estado, fonte e prazo."
 >
-  <div class="cabecalho escuro trilho">
+  <div class="cabecalho meio-disco escuro trilho">
     <h1>Buscar editais</h1>
     <form class="busca" id="busca" role="search">
       <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
@@ -364,8 +364,9 @@ const filtros = [
       margin-block: 0.4rem;
       padding: 0.5rem;
       border: 0;
-      border-radius: 0;
-      background: var(--menta);
+      border-radius: 1.5rem;
+      background: var(--luz), var(--menta);
+      box-shadow: 0 1.5rem 3rem -0.75rem rgb(2 25 18 / 0.45);
       color: var(--mata);
       scrollbar-color: var(--verde) transparent;
       scrollbar-width: thin;
@@ -540,13 +541,20 @@ const filtros = [
   /* Busca sem resultado: o radar, sem nenhum ponto */
   .nada {
     padding: 2rem 1.5rem 11rem;
+    border-radius: var(--canto);
     background: radial-gradient(
       circle at 50% 100%,
-      #fff 2rem,
-      var(--menta) calc(2rem + 1px) 4rem,
-      #d9ebe2 calc(4rem + 1px) 6.5rem,
-      var(--folha) calc(6.5rem + 1px) 9rem,
-      var(--nevoa) calc(9rem + 1px)
+      #fff 1.9rem,
+      var(--menta) 2rem,
+      #e2f0e9 3.9rem,
+      #fff 4rem,
+      #d9ebe2 4.1rem,
+      #ebf5f0 6.4rem,
+      #fff 6.5rem,
+      var(--folha) 6.6rem,
+      #f0f7f3 8.9rem,
+      #fff 9rem,
+      var(--nevoa) 9.200rem
     );
     text-align: center;
   }

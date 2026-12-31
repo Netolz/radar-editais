@@ -154,11 +154,16 @@ const secoes = [
     border-top: 1px solid var(--linha);
   }
 
-  /* Áreas: o bloco rosa, com os nomes no lugar da imagem */
+  /* Áreas: o bloco rosa, com os nomes no lugar da imagem. O bloco passa da margem; o texto, não. */
   .areas {
-    margin-top: clamp(3.5rem, 8vw, 6rem);
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    background: var(--rosa);
+    --fora: max(0.5rem, var(--margem) - 3rem);
+    margin: clamp(3.5rem, 8vw, 6rem) var(--fora) 0;
+    padding: clamp(2.5rem, 6vw, 4.5rem) calc(var(--margem) - var(--fora));
+    border-radius: 2.25rem;
+    background:
+      radial-gradient(70% 120% at 10% 0, #ffdbe5, transparent),
+      radial-gradient(60% 120% at 100% 100%, #f47a9d, transparent),
+      var(--rosa);
   }
   .areas ul {
     display: flex;

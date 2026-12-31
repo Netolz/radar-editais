@@ -183,7 +183,7 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
 
 <style>
   header {
-    padding-block: 0.5rem clamp(2rem, 5vw, 3.5rem);
+    padding-block: 0.5rem clamp(3.25rem, 5vw, 3.5rem); /* o bloco da data sobe por cima */
   }
   .volta {
     display: inline-flex;
@@ -218,14 +218,17 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
     overflow-wrap: anywhere;
   }
 
-  /* O prazo, em bloco chapado; fica rosa quando está acabando */
+  /* O prazo, num bloco aceso por cima; fica rosa quando está acabando */
   .painel {
-    margin-inline: -1.25rem;
+    position: relative;
+    margin: -1.75rem -0.5rem 0;
     padding: 1.5rem 1.25rem;
-    background: var(--folha);
+    border-radius: var(--canto);
+    background: linear-gradient(170deg, #fff, var(--folha) 55%, var(--menta));
+    box-shadow: 0 1.5rem 3rem -1.25rem rgb(2 25 18 / 0.4);
   }
   .painel:has(.s-encerrando) {
-    background: var(--rosa);
+    background: linear-gradient(170deg, #ffdbe5, var(--rosa) 45%, #f684a4);
     color: var(--mata);
   }
   .painel p {
@@ -410,7 +413,7 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
     .painel {
       grid-column: 2;
       position: sticky;
-      top: 0;
+      top: 1rem;
       margin: -2.5rem 0 0;
       padding: 2rem 1.75rem;
     }

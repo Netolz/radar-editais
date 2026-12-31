@@ -45,7 +45,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 - fontes.yaml             cadastro das fontes (com marcador e abrangencia_padrao)
 - site/                   Astro; lê ../data/*.json no build. As regras (status,
                           prazo, ordem, filtros, .ics) ficam em src/lib, puras, e
-                          valem no build e no navegador; testes em site/tests
+                          valem no build e no navegador; testes em site/tests.
+                          luz.ts (WebGL, a luz do radar) e luz-fundo.ts (worker que
+                          a desenha); src/luz.avif é a foto da mesma cena
 - tests/                  pytest; tests/fixtures/ guarda HTML real das fontes
 - video/                  vídeo de 12 s da página Sobre, em Remotion; fora do site e
                           do workflow, só gera site/public/radar.mp4 e radar.jpg
@@ -156,6 +158,7 @@ que a pessoa vê (página, componente, CSS, texto, imagem, mensagem do Telegram)
 - Página ou componente: frontend-design, taste-skill e impeccable. Textos:
   taste-copywriting.
 - Animação: impeccable, em reference/animate.md (é a "animate" que ele pediu).
+- Luz, vidro, WebGL (site/src/lib/luz.ts): shader-dev.
 - Marca, ícone ou peça nova: brandkit. Imagem parada (prévia, cartaz): canvas-design.
 - Vídeo: remotion-best-practices (fora do git; se faltar, ORIGEM.md diz de onde
   baixar).
@@ -165,7 +168,7 @@ que a pessoa vê (página, componente, CSS, texto, imagem, mensagem do Telegram)
   (sombra no lugar de linha, por exemplo).
 - Antes de dizer que terminou: ver as páginas em 320, 375, 768, 1440 e 1920 px, usar só
   o teclado, ligar "reduzir movimento" e medir o Lighthouse no celular (90 ou mais;
-  em 30/12/2026 deu 100).
+  em 31/12/2026 deu 100).
 
 Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Não pare para pedir aprovação nem para o usuário escolher como executar: as
@@ -182,7 +185,9 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 ## Estado atual
 - Fase concluída: 3 (no ar, 30/12/2026). Próxima: 4a (importar as 179 fontes)
 - No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml às
-  7h17 e 16h17. Visual refeito em 30/12/2026 (docs/design/DESIGN.md).
+  7h17 e 16h17. Visual refeito em 30/12/2026 e, em 31/12/2026, de cor chapada para
+  "vidro aceso": mesmas cores, letra e funcionamento, com luz e material
+  (docs/design/DESIGN.md, seção Luz).
   O início tem o radar interativo (áreas, ficha e avanço no tempo), em
   site/src/components/Radar.astro.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com

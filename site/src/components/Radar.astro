@@ -33,6 +33,7 @@ const dias = SEMANAS * 7;
 ---
 
 <section class="abertura escuro" data-radar data-pagina={caminho("edital")} data-lista={caminho("editais")}>
+  <canvas class="luz" data-luz aria-hidden="true"></canvas>
   <div class="trilho cena">
     <div class="texto">
       <h1>Editais de fomento abertos, na&nbsp;ordem do&nbsp;prazo</h1>
@@ -63,14 +64,15 @@ const dias = SEMANAS * 7;
       </p>
     </div>
 
-    <div class="disco" aria-hidden="true" data-disco style={`--semana:${distancia(7)}`}>
-      {
-        faixas.map(([, dias], i) => (
-          <i class="faixa" style={`--f:${distancia(dias)};--cor:var(--faixa-${i + 1});--i:${i}`} />
-        ))
-      }
+    <div
+      class="disco meio-disco"
+      aria-hidden="true"
+      data-disco
+      data-placas={faixas.map(([, dias]) => distancia(dias)).join(" ")}
+      style={`--semana:${distancia(7)}`}
+    >
       <i class="onda" data-onda></i>
-      <i class="varredura"></i>
+      <i class="varredura" data-raio></i>
       {faixas.map(([nome, dias]) => <span class="legenda" style={`--f:${distancia(dias)}`}>{nome}</span>)}
       {primeiro && <i class="mira" data-mira style={lugar(0)} />}
       {
@@ -139,7 +141,6 @@ const dias = SEMANAS * 7;
           <div class="regua">
             <div class="barras" aria-hidden="true" style={`--max:${Math.max(6, ...semanas)}`}>
               {semanas.map((n, i) => <i class:list={{ perto: !i }} style={`--n:${n};--i:${i}`} />)}
-              <i class="passado"></i>
             </div>
             <div class="meses" aria-hidden="true">
               {meses(hoje).map(([nome, n]) => <span style={`left:${((n / dias) * 100).toFixed(2)}%`}>{nome}</span>)}
@@ -165,6 +166,7 @@ const dias = SEMANAS * 7;
 
 <script>
   import type { ItemLista } from "../lib/filtros";
+  import type { Cena } from "../lib/luz";
   import { meses, porSemana, raios, SEMANAS } from "../lib/radar";
   import {
     calcularStatus, diaMes, diasEntre, DIAS_ENCERRANDO, emAberto, encerramento, formatarData, hojeSaoPaulo, somarDias,
@@ -194,6 +196,7 @@ const dias = SEMANAS * 7;
     if (!el.hidden) pontos.push({ el, e, fim: "" });
   });
   if (pontos.length) ligar();
+  else raiz.classList.add("foto"); // sem ponteiro não há cena para acompanhar
 
   function ligar() {
     const disco = $("[data-disco]");
@@ -203,7 +206,7 @@ const dias = SEMANAS * 7;
     const leitura = $("[data-leitura]");
     const futuro = $("[data-futuro]");
     const regua = $<HTMLInputElement>("[data-regua]");
-    const barras = [...raiz.querySelectorAll<HTMLElement>(".barras i:not(.passado)")];
+    const barras = [...raiz.querySelectorAll<HTMLElement>(".barras i")];
     const explicacao = leitura.textContent!;
     const convite = futuro.textContent!;
 
@@ -221,7 +224,7 @@ const dias = SEMANAS * 7;
       if (semMovimento.matches || de === para) return void (el.textContent = String(para));
       const inicio = performance.now();
       const passo = (agora: number) => {
-        const p = Math.min(1, (agora - inicio) / 450);
+        const p = Math.min(1, Math.max(0, agora - inicio) / 450); // o quadro pode ter começado antes do clique
         el.textContent = String(Math.round(de + (para - de) * (1 - (1 - p) ** 3)));
         if (p < 1 && el.isConnected) requestAnimationFrame(passo);
       };
@@ -245,6 +248,73 @@ const dias = SEMANAS * 7;
         etiqueta.style.setProperty(v, valor);
       }
       etiqueta.textContent = diaMes(p.fim).join(" ");
+      acordar(); // a luz acompanha o ponteiro
+    }
+
+    // A luz só trabalha enquanto algo se mexe: cada mudança a acorda por um instante.
+    let acordar = (_ms = 900) => {};
+    let onda: Animation | undefined;
+    function iluminar() {
+      const canvas = $<HTMLCanvasElement>("[data-luz]");
+      const trocar = (acesa: boolean) => {
+        canvas.classList.toggle("acesa", acesa);
+        raiz.classList.toggle("foto", !acesa);
+      };
+      if (!canvas.transferControlToOffscreen) return trocar(false);
+      const folha = canvas.transferControlToOffscreen();
+      const fundo = new Worker(new URL("../lib/luz-fundo.ts", import.meta.url), { type: "module" });
+      fundo.postMessage({ canvas: folha, placas: disco.dataset.placas!.split(" ").map(Number) }, [folha]);
+      fundo.onerror = () => trocar(false);
+      fundo.onmessage = ({ data }) => {
+        trocar(data);
+        if (data) acordar(3000); // até o ponteiro parar
+        else acordar = () => {};
+      };
+      const alto = [-0.55, 1.35]; // a luz de fora, com o mouse longe
+      let [luz, vai] = [alto, alto];
+      let ate = 0;
+      let rodando = 0;
+      const quadroDeLuz = (agora: number) => {
+        const [c, d, t] = [canvas, disco, $(".texto")].map((el) => el.getBoundingClientRect());
+        const v = getComputedStyle($("[data-raio]"));
+        const raio = Number.parseFloat(v.height);
+        const m = getComputedStyle(mira);
+        luz = luz.map((v, i) => v + (vai[i] - v) * 0.09);
+        const p = onda?.playState === "running" ? onda.effect!.getComputedTiming().progress! : 1;
+        const cena: Cena = {
+          largura: c.width,
+          altura: c.height,
+          nitidez: devicePixelRatio,
+          x: d.x - c.x,
+          y: d.y - c.y,
+          raio,
+          giro: Number.parseFloat(m.rotate) || 0,
+          longe: Number.parseFloat(m.height) / raio || 0,
+          varre: Number.parseFloat(v.rotate),
+          onda: [0.15 + p, 1 - p],
+          luz: luz as [number, number],
+          texto: t.right < d.x ? (t.right - d.x) / raio : -9, // no celular o texto fica em cima
+        };
+        fundo.postMessage(cena);
+        rodando = agora < ate ? requestAnimationFrame(quadroDeLuz) : 0;
+      };
+      acordar = (ms = 900) => {
+        ate = Math.max(ate, performance.now() + (semMovimento.matches ? 0 : ms));
+        rodando ||= requestAnimationFrame(quadroDeLuz);
+      };
+      new ResizeObserver(() => acordar()).observe(canvas);
+      if (semMovimento.matches) return;
+      raiz.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        const d = disco.getBoundingClientRect();
+        const raio = Number.parseFloat(getComputedStyle($("[data-raio]")).height);
+        vai = [(ev.clientX - d.x) / raio, Math.max(0.25, (d.y - ev.clientY) / raio) + 0.35];
+        acordar();
+      });
+      raiz.addEventListener("pointerleave", () => {
+        vai = alto;
+        acordar(1500);
+      });
     }
 
     let naFicha = "";
@@ -312,12 +382,12 @@ const dias = SEMANAS * 7;
         );
       } else futuro.textContent = convite;
 
-      raiz.style.setProperty("--passou", String(dia / FIM));
       const semanas = porSemana(conjunto, hoje);
       barras[0].parentElement!.style.setProperty("--max", String(Math.max(6, ...semanas)));
       semanas.forEach((n, i) => {
         barras[i].style.setProperty("--n", String(n));
         barras[i].classList.toggle("perto", i * 7 + 6 >= dia && i * 7 < dia + DIAS_ENCERRANDO);
+        barras[i].classList.toggle("passou", i * 7 + 6 < dia);
       });
     }
 
@@ -360,6 +430,7 @@ const dias = SEMANAS * 7;
       }),
     );
     pintar();
+    iluminar();
 
     $("[data-tocar]").addEventListener("click", () => (quadro ? parar() : tocar()));
     $("[data-voltar]").addEventListener("click", () => {
@@ -393,7 +464,7 @@ const dias = SEMANAS * 7;
       void disco.offsetWidth;
       disco.classList.remove("ondulando");
       if (!semMovimento.matches) {
-        $("[data-onda]").animate(
+        onda = $("[data-onda]").animate(
           [{ scale: 0.15, opacity: 1 }, { scale: 1, opacity: 0 }],
           { duration: 900, easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
         );
@@ -449,9 +520,19 @@ const dias = SEMANAS * 7;
     /* --R raio; --k quanto cabe para cada lado do centro, em raios */
     --R: min(84vw, 34rem);
     --k: 0.52;
-    --passou: 0;
-    position: relative;
-    overflow: hidden;
+    padding-top: var(--topo); /* no lugar da borda, que cortaria a cena atrás do menu */
+    border-top: 0;
+  }
+  .luz {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .luz.acesa {
+    opacity: 1;
   }
   .cena {
     position: relative;
@@ -505,11 +586,11 @@ const dias = SEMANAS * 7;
       color 0.2s;
   }
   .areas-radar label:hover {
-    background: var(--faixa-2);
+    background: rgb(207 230 219 / 0.22);
     color: #fff;
   }
   .areas-radar label:has(:checked) {
-    background: var(--rosa);
+    background: var(--luz), var(--rosa);
     color: var(--mata);
   }
   .areas-radar label:has(:focus-visible) {
@@ -558,34 +639,40 @@ const dias = SEMANAS * 7;
     left: 0;
     bottom: 0;
   }
-  .faixa,
-  .varredura,
-  .onda {
-    width: calc(2 * var(--f) * var(--R));
-    height: calc(2 * var(--f) * var(--R));
-    border-radius: 50%;
-    translate: -50% 50%;
+  /* A foto da cena só entra onde não há como desenhá-la */
+  .abertura:not(.foto) .disco::before {
+    display: none;
   }
-  .faixa {
-    background: var(--cor);
+  @media (scripting: none) {
+    .abertura .disco::before {
+      display: block !important;
+    }
   }
   .varredura,
   .onda {
-    --f: 1;
+    width: calc(2 * var(--R));
+    height: var(--R);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    translate: -50%;
     pointer-events: none;
   }
+  /* Só marca a altura do disco e o giro do facho; quem o desenha é a cena (luz.ts) */
   .varredura {
-    background: conic-gradient(rgb(207 230 219 / 0.2) 0 16deg, transparent 0);
-    rotate: 100deg;
+    rotate: 180deg;
+    visibility: hidden;
   }
   .onda {
-    border: 3px solid var(--rosa);
+    border: 2px solid var(--rosa);
+    border-bottom: 0;
+    transform-origin: 50% 100%;
     opacity: 0;
   }
   .disco .legenda {
-    bottom: calc(var(--f) * var(--R) - 1.7em);
+    bottom: calc(var(--f) * var(--R) - 2.7em); /* abaixo do brilho da borda */
     translate: -50%;
-    color: var(--menta);
+    padding: 0.5em 1.2em;
+    background: radial-gradient(closest-side, rgb(5 55 42 / 0.62), transparent);
+    color: #fff;
     font-size: 0.8rem;
     white-space: nowrap;
     pointer-events: none;
@@ -600,15 +687,22 @@ const dias = SEMANAS * 7;
     --x: calc(sin(var(--a)) * var(--f) * var(--R) + var(--fora));
     --y: calc(cos(var(--a)) * var(--f) * var(--R));
   }
+  /* Conta de vidro: luz em cima, cor no miolo, brilho em volta e sombra embaixo */
   .ponto {
+    --conta: var(--menta);
+    --fundo: #7fb8a2;
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--menta);
+    background: radial-gradient(circle at 36% 30%, #fff 8%, var(--conta) 42%, var(--fundo));
+    box-shadow:
+      0 0 0.7em -0.1em var(--conta),
+      0 0.25em 0.4em rgb(2 30 22 / 0.45);
     translate: calc(var(--x) - 50%) calc(50% - var(--y)); /* não transform: a escala mudaria o lugar */
   }
   .ponto.perto {
-    background: var(--rosa);
+    --conta: var(--rosa);
+    --fundo: #f0668f;
   }
   .ponto.fora {
     opacity: 0.22;
@@ -618,14 +712,15 @@ const dias = SEMANAS * 7;
     opacity: 0;
   }
   .ponto.alvo {
-    background: #fff;
+    --conta: #fff;
+    --fundo: var(--menta);
     scale: 1.7;
   }
   .mira {
     width: 2px;
     margin-left: -1px;
     height: hypot(var(--x), var(--y));
-    background: #fff;
+    background: linear-gradient(#fff, var(--rosa));
     transform-origin: 50% 100%;
     rotate: atan2(var(--x), var(--y));
     pointer-events: none;
@@ -667,7 +762,12 @@ const dias = SEMANAS * 7;
     padding-bottom: 0.3rem;
     translate: -50%;
     border-radius: 99rem 99rem 0 0;
-    background: var(--rosa);
+    /* o sol do radar: a luz de toda a cena sai daqui */
+    background: radial-gradient(120% 120% at 50% 8%, #ffd9e3, var(--rosa) 48%, #f27fa0);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.8),
+      0 0 1.5rem rgb(255 157 184 / 0.55),
+      0 0 5rem rgb(255 157 184 / 0.35);
     color: var(--mata);
     font-size: 0.8rem;
     line-height: 1.1;
@@ -682,8 +782,7 @@ const dias = SEMANAS * 7;
   .mesa {
     display: grid;
     gap: 1.5rem;
-    padding-bottom: 1.75rem;
-    background: var(--mata);
+    padding-block: 1.25rem;
     position: relative;
   }
   .ficha {
@@ -691,10 +790,13 @@ const dias = SEMANAS * 7;
     justify-content: space-between;
     gap: 0.75rem;
     min-height: 9.75rem;
-    margin-inline: -1.25rem;
-    padding: 1.1rem 1.25rem;
-    background: #fff;
-    color: var(--tinta);
+    margin-inline: -0.5rem; /* no celular o vidro passa um pouco da margem */
+    padding: 1.1rem 0.9rem 1.1rem 1.1rem;
+    border-radius: 1.75rem;
+    background: var(--vidro), rgb(5 55 42 / 0.66);
+    box-shadow: var(--quina), 0 1.5rem 3rem -1rem rgb(2 25 18 / 0.7);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
   }
   .ficha p {
     margin: 0;
@@ -714,7 +816,7 @@ const dias = SEMANAS * 7;
     opacity: 0.35; /* espera o tempo parar para mostrar o edital do ponteiro */
   }
   .dia {
-    color: var(--mata);
+    color: var(--rosa);
     font-weight: 600;
     line-height: 1.2;
   }
@@ -734,7 +836,7 @@ const dias = SEMANAS * 7;
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-bottom: 0.2rem;
-    color: var(--mata);
+    color: #fff;
     font-size: 1.1rem;
     font-weight: 650;
     line-height: 1.3;
@@ -743,9 +845,6 @@ const dias = SEMANAS * 7;
   }
   .escuro .ficha a:hover {
     text-decoration: underline;
-  }
-  .escuro .ficha :focus-visible {
-    outline-color: var(--verde);
   }
   .ficha p[data-orgao] {
     overflow: hidden;
@@ -761,7 +860,7 @@ const dias = SEMANAS * 7;
   }
   .ficha span[data-prazo],
   .ficha p[data-orgao] {
-    color: var(--suave);
+    color: var(--menta);
   }
   .sem {
     align-self: center;
@@ -779,13 +878,14 @@ const dias = SEMANAS * 7;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--folha);
-    color: var(--mata);
+    background: var(--vidro);
+    box-shadow: var(--quina);
+    color: #fff;
     cursor: pointer;
-    transition: background-color 0.15s;
   }
   .passos button:hover {
-    background: var(--rosa);
+    background: var(--luz), var(--rosa);
+    color: var(--mata);
   }
   .passos svg,
   .voltar svg {
@@ -811,15 +911,16 @@ const dias = SEMANAS * 7;
     padding: 0 1.2rem 0 0.9rem;
     border: 0;
     border-radius: 99px;
-    background: var(--faixa-3);
+    background: var(--vidro), rgb(11 97 74 / 0.8);
+    box-shadow: var(--quina);
     color: #fff;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s;
   }
-  .tocar:hover {
-    background: var(--faixa-4);
+  .tocar:hover,
+  .voltar:hover {
+    background: var(--vidro), #0f7358;
   }
   .tocar svg {
     width: 20px;
@@ -840,17 +941,15 @@ const dias = SEMANAS * 7;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--faixa-3);
+    background: var(--vidro), rgb(11 97 74 / 0.8);
+    box-shadow: var(--quina);
     color: #fff;
     cursor: pointer;
-  }
-  .voltar:hover {
-    background: var(--faixa-4);
   }
   .tempo > p {
     margin: 0.4rem 0 0;
     min-height: 3.1em;
-    color: var(--menta);
+    color: #fff;
     font-size: 0.95rem;
   }
   /* As barras e a linha usam a mesma escala: 14px é meia alça da régua. */
@@ -864,27 +963,22 @@ const dias = SEMANAS * 7;
     position: relative;
     display: grid;
     grid-template-columns: repeat(26, 1fr);
-    align-items: end;
     height: 4.25rem;
-    border-bottom: 1px solid var(--faixa-4);
+    overflow: hidden; /* a barra é inteira e desce até sobrar a altura certa */
+    border-bottom: 1px solid rgb(207 230 219 / 0.3);
   }
   .barras i {
-    height: 100%;
+    --barra: var(--menta);
     margin-right: 3px;
-    background: var(--menta);
-    transform-origin: bottom;
-    transform: scaleY(calc(var(--n) / var(--max)));
+    background: linear-gradient(rgb(255 255 255 / 0.4), transparent 1.5rem), var(--barra);
+    border-radius: 0.3rem 0.3rem 0 0;
+    translate: 0 calc(100% * (1 - var(--n) / var(--max)));
   }
   .barras .perto {
-    background: var(--rosa);
+    --barra: var(--rosa);
   }
-  .barras .passado {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    background: rgb(5 55 42 / 0.72);
-    transform-origin: left;
-    transform: scaleX(var(--passou));
+  .barras .passou {
+    opacity: 0.28;
   }
   .meses {
     position: relative;
@@ -915,6 +1009,7 @@ const dias = SEMANAS * 7;
     width: 28px;
     height: 100%;
     background:
+      radial-gradient(circle at calc(50% - 3px) calc(4.25rem - 3px), #fff 1px, transparent 7px),
       radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
       linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
   }
@@ -924,13 +1019,14 @@ const dias = SEMANAS * 7;
     border: 0;
     border-radius: 0;
     background:
+      radial-gradient(circle at calc(50% - 3px) calc(4.25rem - 3px), #fff 1px, transparent 7px),
       radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
       linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
   }
   /* Sem JavaScript, controle que não responde não aparece */
   @media (scripting: none) {
     .vivo {
-      display: none;
+      display: none !important; /* vence o desenho do computador, que vem depois */
     }
   }
 
@@ -944,13 +1040,14 @@ const dias = SEMANAS * 7;
     }
     .areas-radar label {
       padding-inline: 0.8rem;
-      background: rgb(207 230 219 / 0.09); /* a pílula começa na margem, como a busca */
+      background: rgb(207 230 219 / 0.11); /* a pílula começa na margem, como a busca */
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.14);
     }
   }
   @media (min-width: 960px) {
     .abertura {
       /* a cena inteira, com a régua, cabe na primeira tela */
-      --R: min(46vw, 39rem, max(32rem, 100svh - 18.5rem));
+      --R: min(46vw, 39rem, max(32rem, 100svh - 18.750rem));
       --k: 0.33;
       --col: 32rem;
     }
@@ -995,14 +1092,13 @@ const dias = SEMANAS * 7;
     }
     .ficha {
       margin: 0;
-      padding: 1.25rem 1.1rem 1.25rem 1.4rem;
+      padding: 1.25rem 1.1rem 1.25rem 1.5rem;
     }
     .tempo {
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
       column-gap: 1.25rem;
-      padding-top: 1.1rem;
     }
     .tempo > p {
       display: grid; /* altura fixa: nada empurra a página quando o texto muda */
@@ -1039,6 +1135,9 @@ const dias = SEMANAS * 7;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .luz {
+      transition: opacity 0.6s;
+    }
     .ponto {
       transition:
         translate 0.35s cubic-bezier(0.3, 0.7, 0.4, 1),
@@ -1059,26 +1158,20 @@ const dias = SEMANAS * 7;
     }
     .barras i {
       transition:
-        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 0.2s;
-    }
-    .barras .passado {
-      transition: none;
+        translate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.3s;
     }
 
-    /* Ao abrir: as faixas nascem do centro, a varredura acende os pontos, as
-       barras sobem e o ponteiro volta e para no prazo mais próximo. Uma vez só. */
-    .faixa {
-      animation: nasce 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc((3 - var(--i)) * 0.07s) backwards;
-    }
+    /* Ao abrir: a luz se acende, a varredura acende os pontos, as barras sobem e
+       o ponteiro volta e para no prazo mais próximo. Uma vez só. */
     .varredura {
-      animation: varre 1.5s linear 0.35s backwards;
+      animation: varre 1.9s linear 0.35s backwards;
     }
     .ponto {
       animation: acende 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
       animation-delay: calc(0.5s + (var(--t) + 1) * 0.6s);
     }
-    .barras i:not(.passado) {
+    .barras i {
       animation: sobe 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + var(--i) * 0.045s) backwards;
     }
     .mira {
@@ -1088,14 +1181,12 @@ const dias = SEMANAS * 7;
       animation: acende 0.3s cubic-bezier(0.16, 1, 0.3, 1) 2.2s backwards;
     }
   }
-  @keyframes nasce {
-    from {
-      scale: 0;
-    }
-  }
   @keyframes varre {
     from {
-      rotate: -110deg;
+      rotate: -90deg;
+    }
+    to {
+      rotate: 175deg;
     }
   }
   @keyframes acende {
@@ -1106,7 +1197,7 @@ const dias = SEMANAS * 7;
   }
   @keyframes sobe {
     from {
-      transform: scaleY(0);
+      translate: 0 100%;
     }
   }
   @keyframes aponta {

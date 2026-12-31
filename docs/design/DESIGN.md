@@ -13,7 +13,17 @@ Vale para tudo o que o público vê: site, prévia de link, vídeo e mensagens. 
 
 **O radar é um meio-disco.** O centro é hoje; cada faixa é uma distância em dias; cada ponto é um edital aberto de verdade. A mesma forma é a barriga do R da marca, a abertura do site, a prévia de link, o vídeo e o rodapé.
 
-A linguagem vem dos programas de identidade das instituições brasileiras dos anos 1960 e 70: cor chapada, círculo e faixa concêntrica, letra larga e firme. Nada de brilho, vidro, sombra, degradê ou tela de radar militar.
+A linguagem vem dos programas de identidade das instituições brasileiras dos anos 1960 e 70: círculo e faixa concêntrica, letra larga e firme, poucas cores. Desde 31/12/2026 essa geometria é de **vidro aceso**: o "hoje" é um sol rosa que ilumina as faixas por dentro. A forma, as cores e a letra são as mesmas de antes; o que mudou foi o material. Nada de tela de radar militar.
+
+## Luz
+
+- **Uma fonte de luz só.** Quem ilumina é o "hoje". Por isso o que está perto do prazo recebe mais luz, e o brilho quer dizer alguma coisa.
+- **Quatro placas de vidro**, uma por faixa, com sombra de uma na outra, fio claro na borda e reflexo num chão polido, abaixo do horizonte. Os editais são contas de vidro.
+- **Onde há texto a luz se acalma.** A cena sabe onde fica a coluna do texto e apaga o brilho ali; cada rótulo do disco leva o próprio fundo. O contraste de 4,5:1 é medido no pixel, com a luz no pior lugar.
+- **Vidro só sobre o verde**: ficha, botões do radar e áreas (`--vidro` e `--quina`). Sobre o branco, o texto fica em fundo liso.
+- **O que se aperta ou está aceso** recebe a mesma luz por cima (`--luz`): botão rosa, página atual, menu, lista do filtro.
+- Fora da abertura a luz vem de uma foto da mesma cena (`luz.avif`, 23 KB): cabeçalhos, rodapé, prévia, cartaz e vídeo.
+- Lista, tabela e texto corrido continuam lisos. A luz é da moldura, não do conteúdo.
 
 Caminhos descartados em 30/12/2026:
 
@@ -21,6 +31,7 @@ Caminhos descartados em 30/12/2026:
 | --- | --- |
 | Azul-marinho com cartões brancos (o visual anterior) | É a cara padrão de painel; não se distingue de nenhum outro site |
 | Papel creme com letra serifada, em clima de Diário Oficial | Bonito, mas virou clichê, e fantasia de jornal atrapalha uma ferramenta de busca |
+| Cor chapada, sem luz (o visual até 31/12/2026) | O usuário gostou das cores, da letra e do funcionamento, mas achou as formas "cruas"; a geometria ficou e ganhou material |
 | Verde e amarelo | Confunde com site do governo e tem leitura política; o radar não tem vínculo com os órgãos |
 
 ## Cor
@@ -30,7 +41,7 @@ A cor tem função: verde é aberto, rosa é prazo acabando.
 | Nome no CSS | Valor | Uso |
 | --- | --- | --- |
 | `--mata` | `#05372A` | cabeçalho, abertura, rodapé e títulos |
-| `--faixa-1` a `--faixa-4` | `#064534` `#08523E` `#0B614A` `#0F7358` | faixas do meio-disco, de longe para perto |
+| `VIDRO`, em `luz.ts` | `#064534` `#08523E` `#0B614A` `#0F7358` | as quatro placas do meio-disco, de longe para perto |
 | `--rosa` | `#FF9DB8` | hoje, prazo acabando, destaque sobre o verde |
 | `--verde` | `#00694C` | botões e links |
 | `--folha` | `#E4F1EA` | aberto, fundo de apoio |
@@ -53,7 +64,7 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 
 ## Forma e espaço
 
-- Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco de conteúdo: canto reto, cor chapada, sem sombra e sem borda em volta.
+- Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco: canto de 1,75rem (`--canto`), sem borda; sombra só em quem flutua (prazo do edital, menu, lista do filtro). O bloco rosa das áreas passa um pouco da margem para o texto dele ficar alinhado com o da página.
 - A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
 - O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem.
 - O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
@@ -70,7 +81,7 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 ## Filtros
 
 - São `<select>` do navegador, com a lista desenhada por CSS (`appearance: base-select`): teclado, leitor de tela e toque vêm prontos. Navegador que ainda não aceita o desenho mostra a lista do sistema.
-- A lista é o bloco do menu "Mais opções": verde-menta, canto reto, da largura do campo. Opção apontada fica branca; a escolhida, verde-mata com o sinal de certo. Sobre fundo claro, "escolhido" é verde-mata; rosa é só sobre o verde.
+- A lista é o bloco do menu "Mais opções": verde-menta com luz por cima, canto redondo, da largura do campo. Opção apontada fica branca; a escolhida, verde-mata com o sinal de certo. Sobre fundo claro, "escolhido" é verde-mata; rosa é só sobre o verde.
 - Ao lado de cada opção vai quantos editais ela traz com os outros filtros como estão. Em Situação, as opções são os próprios selos.
 - Campo em uso fica em verde-folha e negrito. A altura não muda, nem com nome em duas linhas.
 - Link com filtro mostra a lista só depois de filtrada: nada pula ao abrir. Sem o script em 3 s, a lista completa aparece.
@@ -85,15 +96,18 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 
 - À vista ficam só os lugares principais: Editais, Fontes e Sobre. O resto mora no ícone de três pontos, "Mais opções" (`site/src/components/MaisOpcoes.astro`), em dois grupos: Editais e Sobre o site.
 - Função secundária nova entra ali, não na barra. Só entra o que já funciona; nada de "em breve".
-- O painel é um bloco de canto reto em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual.
+- O menu é transparente e a cena da página começa atrás dele (`--topo` é a altura). O painel é um bloco redondo em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual.
 - No celular (até 479 px), "Sobre" vai para dentro do painel, que ocupa a largura toda. Abaixo de 360 px, a marca fica só com o símbolo.
 - "Compartilhar esta página" abre o compartilhamento do aparelho no celular e copia o link no computador. A resposta ("Link copiado") aparece no próprio botão, sem aviso flutuante.
 - Aberto, os três pontos viram um arco e o painel cresce em círculo a partir do ícone. Fecha com Esc, com toque fora ou no próprio ícone.
 
 ## O radar do início
 
-Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`.
+Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`; a luz em `site/src/lib/luz.ts`.
 
+- **A luz.** Desenho próprio em WebGL2, sem biblioteca, num canvas atrás de tudo; pontos, textos e controles continuam HTML. Ela roda numa linha separada (`luz-fundo.ts`), porque preparar a placa de vídeo leva até 0,7 s e travaria a página. Segue o mouse, acende o vidro embaixo do edital apontado e se entorta quando a onda passa. Só desenha enquanto algo se mexe; parada, não gasta nada.
+- **O facho da entrada é da cena, não do CSS.** Um degradê de CSS que gira é repintado a cada quadro: sozinho, custava 0,2 s de página parada ao abrir. O elemento `.varredura` só dá a altura do disco e o giro. Pelo mesmo motivo, as barras sobem com `translate`, não com recorte.
+- **Sem placa de vídeo, navegador antigo ou sem JavaScript**, aparece a foto da mesma cena no mesmo lugar (classe `foto`).
 - **Ponteiro e ficha.** Com o mouse, o ponteiro vai ao ponto mais perto e o clique abre o edital. No toque, o dedo só escolhe; quem abre é o título na ficha. Os botões anterior e próximo percorrem todos os pontos, também pelo teclado.
 - **Dia cheio.** Prazos do mesmo dia caem no mesmo arco. Até cinco, espalham-se; acima disso vão em passos iguais e, a cada onze, abrem mais uma fileira, sem chegar ao arco do dia seguinte. Nenhum ponto encosta no outro, nem em 320 px: `aberturas` e `raios`, em `radar.ts`, com teste. Vale até uns 30 no mesmo dia.
 - **Etiqueta.** A data fica do lado de fora do ponteiro, depois das fileiras, e não cobre nenhum ponto.
@@ -104,12 +118,12 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 
 ## Movimento
 
-- Um momento só ao abrir o início, de uns 2,5 s, e não repete: as faixas nascem do centro, a varredura acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
+- Um momento só ao abrir o início, de uns 2,5 s, e não repete: a luz acende, um facho varre o vidro e acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
 - O resto responde a uma ação. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
-- Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho abre em 0,8 s.
+- Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho acende em 0,9 s.
 - A regra que liga a troca entre páginas fica no `<style>` do `Base.astro`. No `estilo.css` ela podia chegar depois do primeiro desenho, e o navegador cortava a transição.
 - Todo botão cede 3% ao ser pressionado.
-- Só animar posição, escala, giro, opacidade e cor; as exceções são a altura do ponteiro e as faixas do cabeçalho. Medido num celular 4 vezes mais lento: cerca de 60 quadros por segundo no avanço do tempo e mais de 100 no resto.
+- Só animar posição, escala, giro, opacidade e cor; a exceção é a altura do ponteiro. Medido em 31/12/2026: 110 a 120 quadros por segundo no computador e 89 num celular 4 vezes mais lento, com o tempo avançando.
 - Com "reduzir movimento" ligado, nada varre nem desliza e o botão de avançar some; a régua continua, no ritmo da pessoa.
 
 ### Estilo de site animado: o que veio do exemplo
@@ -121,17 +135,28 @@ Em 30/12/2026 o usuário mandou um painel animado (Vintra, de uma galeria de sit
 - gráfico se desenha e número corre até o valor;
 - clicar num ponto abre a ficha dele, e uma escolha muda todos os painéis juntos.
 
-Ficaram de fora vídeo de fundo, vidro fosco, brilho, animação que não para e números de enfeite. Aqui todo ponto, barra e contagem é edital de verdade.
+Ficaram de fora vídeo de fundo, animação que não para e números de enfeite. Aqui todo ponto, barra e contagem é edital de verdade.
+
+### Luz e material: o que veio das referências
+
+Em 31/12/2026 o usuário mandou três telas e três vídeos do Pinterest (loja de telefonia em vidro, app de padel, painel com degradês, e sites animados de cripto, museu e estúdio) como régua de qualidade, pedindo para manter a identidade. O que elas têm em comum e veio para cá:
+
+- luz e material no lugar de cor chapada; profundidade feita com sombra, reflexo e foco;
+- fundo que responde ao mouse e à escolha, sem se mexer sozinho;
+- controles em pílula de vidro e cantos redondos;
+- poucos elementos, um protagonista por tela.
+
+Não vieram as cores, as fontes, os objetos em 3D nem as telas escuras com neon: cada uma é a identidade de outra marca.
 
 ## Marca
 
-O R tem haste, meio-disco e perna, separados pelo mesmo vão. O miolo é rosa. Fundo verde-mata ou branco; não girar, não contornar, não pôr em caixa arredondada. O nome vem ao lado, em uma ou duas linhas. Tamanho mínimo: 16 px de altura.
+O R tem haste, meio-disco e perna, separados pelo mesmo vão. O miolo é rosa. Fundo verde-mata ou branco; não girar, não contornar, não pôr em caixa arredondada. A marca é sempre chapada: brilho e vidro ficam atrás dela, nunca nela. O nome vem ao lado, em uma ou duas linhas. Tamanho mínimo: 16 px de altura.
 
 ## Filosofia da prévia (canvas-design): "Horizonte próximo"
 
 O tempo tem peso. O que está perto pesa mais, ocupa mais calor e fica no centro; o que está longe se espalha em arcos largos e quietos. A peça é um horizonte: metade de um círculo apoiada na borda de baixo, como algo que chega.
 
-A cor é chapada e calibrada à mão, em passos curtos de verde, até um único núcleo quente. Não há brilho para fingir profundidade; a profundidade é a ordem das faixas.
+A cor é calibrada à mão, em passos curtos de verde, até um único núcleo quente, e é dele que sai toda a luz. O vidro guarda essa luz nas bordas e a devolve no chão. O brilho nunca é enfeite: ele mede a distância.
 
 Os pontos são a matéria. Repetidos com paciência, cada um no seu lugar por uma regra, formam uma constelação que o olho lê antes de ler qualquer palavra. A regra é real: a peça mostra os editais do dia em que foi feita.
 
@@ -139,16 +164,17 @@ O texto quase some: o nome e uma linha. Tudo o que sobra foi retirado de propós
 
 ## Vídeo
 
-`site/public/radar.mp4`: 12,7 s, 1280 × 720, sem som, feito com Remotion a partir de `video/`. Conta a ideia do radar em três frases e termina com o meio-disco girando até virar a barriga do R. Fica na página Sobre e só é baixado quando a pessoa aperta o play. Os pontos são os prazos reais de 30/12/2026.
+`site/public/radar.mp4`: 12,7 s, 1280 × 720, sem som, feito com Remotion a partir de `video/`. Conta a ideia do radar em três frases e termina com o "hoje" saindo do lugar, girando e virando o miolo do R. Fica na página Sobre e só é baixado quando a pessoa aperta o play. Os pontos são os prazos reais de 30/12/2026.
 
 ## Arquivos
 
 | Arquivo | O que é | Como gerar de novo |
 | --- | --- | --- |
 | `site/src/components/Marca.astro`, `site/public/icone.svg` | a marca em desenho vetorial | à mão |
-| `site/public/previa.png` | imagem que aparece quando alguém manda o link (1200 × 630) | foto de `docs/design/fonte/previa.html` |
+| `site/src/luz.avif` | foto da cena da abertura (1664 × 1088) | `node docs/design/fonte/luz.mjs`; refazer quando `luz.ts` mudar, e depois a prévia, o quadro e o vídeo, que usam essa foto |
+| `site/public/previa.jpg` | imagem que aparece quando alguém manda o link (1200 × 630, 89 KB: leve, para abrir bem em aplicativo de mensagem) | foto de `docs/design/fonte/previa.html`, gravada em JPG |
 | `site/public/icone-180.png` | ícone na tela inicial do celular | foto de `docs/design/fonte/icone.html` (180 × 180) |
 | `docs/design/marca.png` | quadro da marca | foto de `docs/design/fonte/marca.html` (1800 × 1350) |
-| `site/public/radar.mp4`, `site/public/radar.jpg` | o vídeo e o quadro parado aos 6 s | em `video/`: `npm install`, `npm run gerar` e `npx remotion ffmpeg -ss 6 -i ../site/public/radar.mp4 -frames:v 1 -q:v 4 ../site/public/radar.jpg` |
+| `site/public/radar.mp4`, `site/public/radar.jpg` | o vídeo e o quadro parado aos 6 s | em `video/`: `npm install`, `npm run gerar` e `npm run capa` |
 
-A foto de uma página é tirada com o Chrome sem janela: `chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=<caminho completo> <arquivo>`. O caminho de saída precisa ser completo.
+A foto de uma página é tirada com o Chrome sem janela: `chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=<caminho completo> <arquivo>`. O caminho de saída precisa ser completo. Prévia e quadro usam `luz.avif`: acrescente `--allow-file-access-from-files --virtual-time-budget=3000`.
