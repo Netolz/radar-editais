@@ -41,7 +41,7 @@ Texto sempre com contraste de 4,5:1 ou mais. Estado nunca só pela cor: o selo t
 
 ## Letra
 
-Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio site. Uma família, duas vozes: larga (`font-stretch: 118%`, peso 700) em título, data e marca; normal em todo o resto. Algarismos de mesma largura (`tabular-nums`) nas datas. Texto corrido com no máximo 68 caracteres por linha.
+Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio site. Uma família, duas vozes: larga (`font-stretch: 118%`, peso 700) em título, data e marca; normal em todo o resto. Algarismos de mesma largura (`tabular-nums`) nas datas. Texto corrido com cerca de 68 letras por linha: no CSS, `max-width: 58ch`, porque `ch` é a largura do zero, maior que a média das letras da Archivo.
 
 ## Grade e escala
 
