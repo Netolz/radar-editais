@@ -128,6 +128,16 @@ a:hover {
 }
 
 /* Abertura das páginas internas, com o meio-disco apoiado na borda de baixo */
+@property --abre {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@keyframes abre {
+  from {
+    --abre: 0;
+  }
+}
 .cabecalho {
   padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
 }
@@ -143,12 +153,12 @@ a:hover {
     --lado: max(1.25rem, calc((100% - 72rem) / 2));
     background: radial-gradient(
       circle at calc(100% - var(--lado) - 11.2rem) 100%,
-      var(--rosa) 2.4rem,
-      var(--faixa-4) calc(2.4rem + 1px) 4.6rem,
-      var(--faixa-3) calc(4.6rem + 1px) 6.8rem,
-      var(--faixa-2) calc(6.8rem + 1px) 9rem,
-      var(--faixa-1) calc(9rem + 1px) 11.2rem,
-      var(--mata) calc(11.2rem + 1px)
+      var(--rosa) calc(2.4rem * var(--abre)),
+      var(--faixa-4) calc(2.4rem * var(--abre) + 1px) calc(4.6rem * var(--abre)),
+      var(--faixa-3) calc(4.6rem * var(--abre) + 1px) calc(6.8rem * var(--abre)),
+      var(--faixa-2) calc(6.8rem * var(--abre) + 1px) calc(9rem * var(--abre)),
+      var(--faixa-1) calc(9rem * var(--abre) + 1px) calc(11.2rem * var(--abre)),
+      var(--mata) calc(11.2rem * var(--abre) + 1px)
     );
   }
   .cabecalho > * {
@@ -417,12 +427,16 @@ select.campo {
   }
 }
 
-/* Troca suave entre páginas, onde o navegador sabe fazer */
+/* Troca suave entre páginas; quem liga é o <style> do Base.astro */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
   ::view-transition-group(root) {
     animation-duration: 0.18s;
+  }
+  ::view-transition-group(quando) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cabecalho {
+    animation: abre 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

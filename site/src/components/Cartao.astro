@@ -31,6 +31,17 @@ const [dia, mes] = blocoData(e, hoje);
   </p>
 </li>
 
+<script>
+  // Ao abrir um edital, a data daqui vira a data grande da página dele (e volta).
+  document.addEventListener("click", (ev) => {
+    const link = (ev.target as Element).closest("a");
+    const data = link?.closest(".cartao, .ficha")?.querySelector<HTMLElement>(".data, .dia");
+    if (!data) return;
+    document.querySelectorAll<HTMLElement>(".data, .dia").forEach((d) => (d.style.viewTransitionName = ""));
+    data.style.viewTransitionName = "quando";
+  });
+</script>
+
 <style>
   .cartao {
     position: relative;

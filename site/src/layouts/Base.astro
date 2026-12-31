@@ -25,6 +25,14 @@ const menu = [
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <style is:inline>
+      /* Aqui e não no estilo.css: se a regra chega depois do primeiro desenho, o navegador corta a transição */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />

@@ -188,6 +188,8 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
     margin: 0;
   }
   .painel .quando {
+    view-transition-name: quando; /* a data clicada na lista voa para cá */
+    width: fit-content;
     display: flex;
     align-items: baseline;
     gap: 0.6rem;
