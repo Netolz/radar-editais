@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { calcularStatus, comparar, encerramento, textoPrazo, type DadosStatus } from "../src/lib/status.ts";
+import { calcularStatus, comparar, encerramento, repetidas, textoPrazo, type DadosStatus } from "../src/lib/status.ts";
 
 const dados = (d: Partial<DadosStatus>): DadosStatus => ({
   etapas: [],
@@ -63,4 +63,20 @@ test("ordem: prazo mais próximo, sem prazo, fluxo contínuo e, por fim, encerra
   assert.deepEqual(ordem("2026-12-31"), ["etapas", "fevereiro", "marco", ...fim]);
   // passada a pré-proposta (10/01), a chamada vai para o lugar da proposta completa (20/03)
   assert.deepEqual(ordem("2027-01-11"), ["fevereiro", "marco", "etapas", ...fim]);
+});
+
+test("o dia aparece só no primeiro edital de cada data, e de novo quando o trecho da lista muda", () => {
+  const continuo = dados({ fluxo_continuo: true });
+  const lista = [
+    umaEtapa("2026-12-31"),
+    umaEtapa("2026-12-31"),
+    umaEtapa("2027-12-31"), // mesmo dia e mês, outro ano
+    dados({}),
+    dados({}),
+    continuo,
+    continuo,
+    umaEtapa("2026-12-20"), // encerrado
+  ];
+  assert.deepEqual(repetidas(lista, "2026-12-30"), [false, true, false, false, true, false, true, false]);
+  assert.deepEqual(repetidas([], "2026-12-30"), []);
 });

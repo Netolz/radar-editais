@@ -111,6 +111,12 @@ export function grupoPrazo(dados: DadosStatus, hoje: string): string {
   return `${mes[0].toUpperCase()}${mes.slice(1)} de ${fim.slice(0, 4)}`;
 }
 
+// Como num quadro de horários, o dia aparece uma vez: true em quem repete a data do anterior.
+export function repetidas(lista: DadosStatus[], hoje: string): boolean[] {
+  const datas = lista.map((d) => `${grupoPrazo(d, hoje)} ${encerramento(d, hoje)}`);
+  return datas.map((data, i) => data === datas[i - 1]);
+}
+
 // Prazo mais próximo primeiro; depois sem prazo, fluxo contínuo e encerrados
 // (do mais recente para o mais antigo).
 export function comparar(a: DadosStatus, b: DadosStatus, hoje: string): number {

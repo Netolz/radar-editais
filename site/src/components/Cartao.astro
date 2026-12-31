@@ -6,15 +6,16 @@ import { blocoData, calcularStatus, classeStatus, hojeSaoPaulo, textoFalta, text
 interface Props {
   e: Edital;
   oculto?: boolean;
+  repete?: boolean; // mesma data do edital de cima
 }
 
-const { e, oculto = false } = Astro.props;
+const { e, oculto = false, repete = false } = Astro.props;
 const hoje = hojeSaoPaulo();
 const status = calcularStatus(e, hoje);
 const [dia, mes] = blocoData(e, hoje);
 ---
 
-<li class="cartao" data-id={e.id} data-e={JSON.stringify(itemLista(e))} hidden={oculto}>
+<li class:list={["cartao", { repete }]} data-id={e.id} data-e={JSON.stringify(itemLista(e))} hidden={oculto}>
   <p class="data" aria-hidden="true"><b data-dia>{dia}</b><span data-mes>{mes}</span></p>
   <div class="corpo">
     <a class="titulo" href={caminho(`edital/${e.id}`)} data-busca>{e.titulo}</a>
@@ -37,7 +38,8 @@ const [dia, mes] = blocoData(e, hoje);
     const link = (ev.target as Element).closest("a");
     const data = link?.closest(".cartao, .ficha")?.querySelector<HTMLElement>(".data, .dia");
     if (!data) return;
-    document.querySelectorAll<HTMLElement>(".data, .dia").forEach((d) => (d.style.viewTransitionName = ""));
+    data.closest(".repete")?.classList.remove("repete");
+    document.querySelectorAll<HTMLElement>(".data, .dia, .quando").forEach((d) => (d.style.viewTransitionName = "none"));
     data.style.viewTransitionName = "quando";
   });
 </script>
@@ -51,6 +53,22 @@ const [dia, mes] = blocoData(e, hoje);
     padding-block: 1.25rem;
     border-top: 1px solid var(--linha);
   }
+  /* Mesma data do edital de cima: o dia não se repete, e a linha começa no texto */
+  .repete {
+    border-top-color: transparent;
+  }
+  .repete::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 4.4rem;
+    right: 0;
+    height: 1px;
+    background: var(--linha);
+  }
+  .repete:not(:hover, :focus-within) .data {
+    opacity: 0;
+  }
   p {
     margin: 0;
   }
@@ -60,6 +78,7 @@ const [dia, mes] = blocoData(e, hoje);
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.2;
+    transition: opacity 0.15s;
   }
   .data b {
     display: block;
@@ -77,6 +96,7 @@ const [dia, mes] = blocoData(e, hoje);
     min-width: 0;
   }
   .titulo {
+    scroll-margin-top: 5rem; /* o mês fixo no alto da lista não pode cobrir o foco */
     color: var(--mata);
     font-size: 1.1rem;
     font-weight: 650;
@@ -153,6 +173,9 @@ const [dia, mes] = blocoData(e, hoje);
       grid-template-columns: 4.5rem 1fr 11.5rem;
       column-gap: 1.75rem;
       padding-block: 1.5rem;
+    }
+    .repete::before {
+      left: 6.25rem;
     }
     .data {
       grid-row: auto;

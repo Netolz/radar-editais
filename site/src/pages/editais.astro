@@ -2,7 +2,7 @@
 import Cartao from "../components/Cartao.astro";
 import Base from "../layouts/Base.astro";
 import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
-import { calcularStatus, emAberto, grupoPrazo, hojeSaoPaulo } from "../lib/status";
+import { calcularStatus, emAberto, grupoPrazo, hojeSaoPaulo, repetidas } from "../lib/status";
 
 const hoje = hojeSaoPaulo();
 const saude = lerSaude();
@@ -10,6 +10,8 @@ const lista = listaPrincipal(lerArquivo().editais, hoje);
 const aberto = lista.map((e) => emAberto(calcularStatus(e, hoje)));
 const abertos = aberto.filter(Boolean).length;
 const grupos = lista.map((e) => grupoPrazo(e, hoje));
+const repete = repetidas(lista, hoje);
+const conta = (grupo: string) => grupos.filter((g, i) => aberto[i] && g === grupo).length;
 
 const opcoes = (valores: string[], nome = (v: string) => v) =>
   [...new Set(valores)].map((v) => [v, nome(v)]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
@@ -53,7 +55,7 @@ const filtros = [
     <h1>Buscar editais</h1>
     <form class="busca" id="busca" role="search">
       <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
-      <input class="campo" id="q" name="q" type="search" placeholder="Ex.: bioeconomia, startups, saúde" />
+      <input class="campo" id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ex.: bioeconomia, startups, saúde" />
     </form>
   </div>
 
@@ -84,16 +86,19 @@ const filtros = [
         <button type="button" class="link" data-limpar hidden>Limpar tudo</button>
       </div>
       <p class="escolhidos" data-escolhidos hidden></p>
-      <p class="suave" data-nada hidden>Tente uma palavra mais curta ou tire um dos filtros.</p>
+      <div class="nada" data-nada hidden>
+        <p>Tente uma palavra mais curta ou tire um dos filtros.</p>
+        <button type="button" class="botao" data-limpar>Ver todos em aberto</button>
+      </div>
 
       <ul class="lista" id="lista">
         {
           lista.map((e, i) => (
             <Fragment>
               {aberto[i] && grupos[i] !== grupos[i - 1] && (
-                <li class="grupo"><h2>{grupos[i]}</h2></li>
+                <li class="grupo"><h2>{grupos[i]} <small>{conta(grupos[i])}<span class="so-leitor"> na lista</span></small></h2></li>
               )}
-              <Cartao e={e} oculto={!aberto[i]} />
+              <Cartao e={e} oculto={!aberto[i]} repete={repete[i]} />
             </Fragment>
           ))
         }
@@ -109,7 +114,7 @@ const filtros = [
   import MiniSearch from "minisearch";
 
   import { combina, normalizar, palavrasBusca } from "../lib/filtros";
-  import { atualizar } from "../lib/pagina";
+  import { atualizar, marcarRepetidas } from "../lib/pagina";
   import { comparar, grupoPrazo, hojeSaoPaulo } from "../lib/status";
 
   const hoje = hojeSaoPaulo();
@@ -117,7 +122,7 @@ const filtros = [
   const lista = document.querySelector<HTMLElement>("#lista")!;
   const contagem = document.querySelector<HTMLElement>("[data-contagem]")!;
   const quantos = document.querySelector<HTMLElement>("[data-quantos]")!;
-  const limpar = document.querySelector<HTMLElement>("[data-limpar]")!;
+  const limpar = document.querySelector<HTMLElement>(".contagem [data-limpar]")!;
   const encerrados = document.querySelector<HTMLElement>("[data-encerrados]")!;
   const detalhes = document.querySelector("details")!;
   const escolhidos = document.querySelector<HTMLElement>("[data-escolhidos]")!;
@@ -161,18 +166,22 @@ const filtros = [
     const achados = acharTexto(filtros.get("q") ?? "");
     const passa = (i: (typeof itens)[number], f: URLSearchParams) =>
       (!achados || achados.has(i.id)) && combina(i.dados, f, hoje);
-    let visiveis = 0;
-    let grupo = "";
+    for (const i of itens) i.li.hidden = !passa(i, filtros);
+    const visiveis = itens.filter((i) => !i.li.hidden);
+    marcarRepetidas(visiveis, hoje);
     lista.querySelectorAll(".grupo").forEach((g) => g.remove());
-    for (const i of itens) {
-      i.li.hidden = !passa(i, filtros);
-      if (i.li.hidden) continue;
-      visiveis++;
-      if (i.grupo !== grupo) i.li.insertAdjacentHTML("beforebegin", `<li class="grupo"><h2>${(grupo = i.grupo)}</h2></li>`);
+    for (const grupo of new Set(visiveis.map((i) => i.grupo))) {
+      const doGrupo = visiveis.filter((i) => i.grupo === grupo);
+      doGrupo[0].li.insertAdjacentHTML(
+        "beforebegin",
+        `<li class="grupo"><h2>${grupo} <small>${doGrupo.length}<span class="so-leitor"> na lista</span></small></h2></li>`,
+      );
     }
-    contagem.textContent = visiveis ? plural(visiveis, "edital").replace("editals", "editais") : "Nenhum edital encontrado";
+    contagem.textContent = visiveis.length
+      ? plural(visiveis.length, "edital").replace("editals", "editais")
+      : "Nenhum edital encontrado";
 
-    nada.hidden = visiveis > 0;
+    nada.hidden = visiveis.length > 0;
     const usados = selects.filter((s) => s.value);
     quantos.textContent = usados.length ? ` (${usados.length})` : "";
     limpar.hidden = !filtros.size;
@@ -195,7 +204,7 @@ const filtros = [
     // quem busca um edital que acabou de fechar precisa saber que ele existe
     const comTodos = new URLSearchParams(filtros);
     comTodos.set("status", "todos");
-    const fechados = filtros.get("status") || !filtros.size ? 0 : itens.filter((i) => passa(i, comTodos)).length - visiveis;
+    const fechados = filtros.get("status") || !filtros.size ? 0 : itens.filter((i) => passa(i, comTodos)).length - visiveis.length;
     encerrados.hidden = !fechados;
     encerrados.querySelector("button")!.textContent =
       fechados === 1 ? "Mostrar também 1 já encerrado" : `Mostrar também ${fechados} já encerrados`;
@@ -218,11 +227,17 @@ const filtros = [
   detalhes.open = larga.matches;
   larga.addEventListener("change", () => (detalhes.open = larga.matches));
   document.addEventListener("input", aplicar); // os selects ficam fora do <form>, ligados por form="busca"
-  form.addEventListener("submit", (ev) => ev.preventDefault());
-  limpar.addEventListener("click", () => {
-    form.reset();
-    aplicar();
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    contagem.focus(); // no celular, fecha o teclado e mostra o resultado
   });
+  document.querySelectorAll("[data-limpar]").forEach((b) =>
+    b.addEventListener("click", () => {
+      form.reset();
+      aplicar();
+      contagem.focus(); // o botão some; o foco não pode sumir com ele
+    }),
+  );
   encerrados.addEventListener("click", () => {
     (form.elements.namedItem("status") as HTMLSelectElement).value = "todos";
     aplicar();
@@ -324,12 +339,52 @@ const filtros = [
     background: linear-gradient(45deg, transparent 43%, currentColor 0 57%, transparent 0),
       linear-gradient(-45deg, transparent 43%, currentColor 0 57%, transparent 0);
   }
+  .contagem .link {
+    flex: none;
+  }
+  /* O mês fica no alto enquanto os editais dele passam */
+  .lista :global(.grupo) {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin-top: 1.75rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--linha);
+    background: #fff;
+  }
+  .lista :global(.grupo:first-child) {
+    margin-top: 0;
+  }
+  .lista :global(.grupo + .cartao) {
+    border-top: 0;
+  }
   .lista :global(.grupo h2) {
-    padding-block: 2.25rem 0.9rem;
     font-size: 1.3rem;
   }
-  .lista :global(.grupo:first-child h2) {
-    padding-top: 0.5rem;
+  .lista :global(small) {
+    margin-left: 0.2em;
+    color: var(--suave);
+    font-stretch: 100%;
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  /* Busca sem resultado: o radar, sem nenhum ponto */
+  .nada {
+    padding: 2rem 1.5rem 11rem;
+    background: radial-gradient(
+      circle at 50% 100%,
+      #fff 2rem,
+      var(--menta) calc(2rem + 1px) 4rem,
+      #d9ebe2 calc(4rem + 1px) 6.5rem,
+      var(--folha) calc(6.5rem + 1px) 9rem,
+      var(--nevoa) calc(9rem + 1px)
+    );
+    text-align: center;
+  }
+  .nada p {
+    margin: 0 0 1.25rem;
+    font-size: 1.05rem;
   }
   [data-encerrados] {
     margin-top: 1.5rem;
@@ -345,6 +400,7 @@ const filtros = [
       top: 1rem;
       max-height: calc(100vh - 2rem);
       overflow-y: auto;
+      overscroll-behavior: contain;
       margin: -4px;
       padding: 4px;
     }

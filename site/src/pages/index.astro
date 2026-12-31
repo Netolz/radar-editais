@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
 import { dataHora, itemLista, lerArquivo, lerSaude, listaPrincipal, nomeTema } from "../lib/editais";
 import { combina } from "../lib/filtros";
-import { calcularStatus, comparar, emAberto, hojeSaoPaulo } from "../lib/status";
+import { calcularStatus, comparar, emAberto, hojeSaoPaulo, repetidas } from "../lib/status";
 
 const hoje = hojeSaoPaulo();
 const arquivo = lerArquivo();
@@ -38,7 +38,13 @@ const secoes = [
 ].map((s) => {
   const passa = (busca: string) => lista.filter((e) => combina(itemLista(e), new URLSearchParams(busca), hoje));
   const visiveis = passa(s.filtro);
-  return { ...s, editais: passa(s.candidatos), total: visiveis.length, visiveis: visiveis.slice(0, MOSTRAR) };
+  return {
+    ...s,
+    editais: passa(s.candidatos),
+    total: visiveis.length,
+    visiveis: visiveis.slice(0, MOSTRAR),
+    repete: repetidas(visiveis, hoje),
+  };
 });
 ---
 
@@ -64,7 +70,7 @@ const secoes = [
         <div>
           <ul class="lista">
             {s.editais.map((e) => (
-              <Cartao e={e} oculto={!s.visiveis.includes(e)} />
+              <Cartao e={e} oculto={!s.visiveis.includes(e)} repete={s.repete[s.visiveis.indexOf(e)]} />
             ))}
           </ul>
           <p class="suave vazio" data-vazio hidden={s.total > 0}>{s.vazio}</p>
@@ -115,17 +121,18 @@ const secoes = [
 
 <script>
   import { combina, type ItemLista } from "../lib/filtros";
-  import { atualizar } from "../lib/pagina";
+  import { atualizar, marcarRepetidas } from "../lib/pagina";
   import { calcularStatus, emAberto, hojeSaoPaulo } from "../lib/status";
 
   const hoje = hojeSaoPaulo();
   document.querySelectorAll<HTMLElement>("[data-filtro]").forEach((secao) => {
     const filtro = new URLSearchParams(secao.dataset.filtro);
     const mostrar = Number(secao.dataset.mostrar);
-    let total = 0;
-    secao.querySelectorAll<HTMLElement>("[data-e]").forEach((li) => {
-      li.hidden = !combina(atualizar(li, hoje), filtro, hoje) || ++total > mostrar;
-    });
+    const itens = [...secao.querySelectorAll<HTMLElement>("[data-e]")].map((li) => ({ li, dados: atualizar(li, hoje) }));
+    const visiveis = itens.filter((i) => combina(i.dados, filtro, hoje));
+    const total = visiveis.length;
+    itens.forEach((i) => (i.li.hidden = !visiveis.slice(0, mostrar).includes(i)));
+    marcarRepetidas(visiveis, hoje);
     const todos = secao.querySelector<HTMLElement>("[data-todos]")!;
     todos.firstChild!.textContent = `Ver todos (${total})`;
     todos.hidden = total <= mostrar;
@@ -141,39 +148,10 @@ const secoes = [
 </script>
 
 <style>
-  .secao {
-    display: grid;
-    gap: 1rem 3rem;
-    padding-top: clamp(3rem, 7vw, 5rem);
-  }
-  .cabeca {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0 1rem;
-  }
-  .cabeca a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 500;
-  }
   .vazio {
     margin: 0;
     padding-block: 1.25rem;
     border-top: 1px solid var(--linha);
-  }
-  @media (min-width: 960px) {
-    .secao {
-      grid-template-columns: 15rem 1fr;
-    }
-    .cabeca {
-      display: block;
-    }
-    .cabeca a {
-      margin-top: 0.4rem;
-    }
   }
 
   /* Áreas: o bloco rosa, com os nomes no lugar da imagem */

@@ -293,13 +293,9 @@ nav a:hover {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s;
 }
 .botao:hover {
   background: var(--mata);
-}
-.botao:active {
-  scale: 0.98;
 }
 .botao.claro {
   background: var(--folha);
@@ -415,6 +411,40 @@ select.campo {
   padding: 0;
 }
 
+/* Trecho com título à esquerda e lista à direita */
+.secao {
+  display: grid;
+  gap: 1rem 3rem;
+  padding-top: clamp(3rem, 7vw, 5rem);
+}
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+.cabeca a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
+@media (min-width: 960px) {
+  .secao {
+    grid-template-columns: 15rem 1fr;
+    align-items: start;
+  }
+  .cabeca {
+    position: sticky; /* o título acompanha a lista dele */
+    top: 2rem;
+    display: block;
+  }
+  .cabeca a {
+    margin-top: 0.4rem;
+  }
+}
+
 @media (min-width: 640px) {
   .marca {
     font-size: 1.15rem;
@@ -427,6 +457,66 @@ select.campo {
   }
   nav a {
     padding-inline: 1.1rem;
+  }
+}
+
+/* Todo botão cede um pouco ao toque */
+:is(button, summary, .botao, nav a) {
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s,
+    scale 0.15s;
+}
+:is(button, summary, .botao, nav a):active {
+  scale: 0.97;
+}
+
+/* Alto contraste do sistema: as cores de fundo somem, então entra um contorno */
+@media (forced-colors: active) {
+  .botao,
+  .selo,
+  .busca,
+  [aria-current] {
+    border: 1px solid;
+  }
+}
+
+/* Papel e PDF: só o edital, em texto escuro */
+@media print {
+  :root {
+    --menta: var(--suave);
+  }
+  .escuro,
+  .topo,
+  .rodape,
+  .selo,
+  .botao {
+    background: none !important;
+    color: var(--tinta) !important;
+  }
+  nav,
+  form,
+  details,
+  .pular,
+  .volta,
+  .botao.claro,
+  .pe,
+  [data-mais] {
+    display: none !important;
+  }
+  .rodape {
+    margin-top: 2rem;
+    padding-block: 0;
+  }
+  .aviso {
+    min-height: 0;
+    padding: 0 0 0.5rem;
+    font-size: 1.1rem;
+  }
+  .botao[href]::after {
+    content: ": " attr(href);
+    font-weight: 400;
+    overflow-wrap: anywhere;
   }
 }
 
