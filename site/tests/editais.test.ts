@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { lerArquivo, listaPrincipal, type Edital } from "../src/lib/editais.ts";
+import { abertosHoje, doMesmoTema, lerArquivo, listaPrincipal, type Edital } from "../src/lib/editais.ts";
 
 const edital = (id: string, coletado: string, prazo: string | null) => ({
   id,
@@ -45,4 +45,30 @@ test("a lista guarda os encerrados por 60 dias; os mais antigos ficam só na pá
   ]);
   assert.deepEqual(ids(listaPrincipal(editais, "2026-12-30")), ["a-aberto", "a-60dias"]);
   assert.equal(editais.length, 3);
+});
+
+test("sugere editais abertos do tema mais específico, sem repetir a mesma chamada", () => {
+  const com = (id: string, prazo: string, temas: string[], mais = {}) => ({
+    ...edital(id, "2026-12-09", prazo),
+    temas,
+    tambem_divulgado_por: [],
+    ...mais,
+  });
+  const editais = ler([
+    com("a-este", "2027-02-01", ["cti", "saude"], { tambem_divulgado_por: [{ edital_id: "b-copia" }] }),
+    com("b-copia", "2027-02-01", ["cti", "saude"]),
+    com("a-saude", "2027-03-01", ["saude"]),
+    com("a-saude-velho", "2026-12-20", ["saude"]),
+    com("a-cti1", "2027-01-20", ["cti"]),
+    com("a-cti2", "2027-01-10", ["cti"]),
+    com("a-so", "2027-01-10", ["clima"]),
+  ]);
+  const abertos = abertosHoje(editais, "2026-12-30");
+  const sugestao = (id: string) => {
+    const s = doMesmoTema(editais.find((e) => e.id === id)!, abertos);
+    return s && [s.tema, ids(s.editais)];
+  };
+  assert.deepEqual(sugestao("a-este"), ["saude", ["a-saude"]]);
+  assert.deepEqual(sugestao("a-cti1"), ["cti", ["a-cti2", "a-este", "b-copia"]]);
+  assert.equal(sugestao("a-so"), null); // nenhum outro edital de clima
 });

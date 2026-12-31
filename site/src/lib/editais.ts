@@ -137,3 +137,20 @@ export function listaPrincipal(editais: Edital[], hoje = hojeSaoPaulo()): Edital
     )
     .sort((a, b) => comparar(a, b, hoje) || a.titulo.localeCompare(b.titulo, "pt-BR"));
 }
+
+export const abertosHoje = (editais: Edital[], hoje = hojeSaoPaulo()) =>
+  listaPrincipal(editais, hoje).filter((e) => emAberto(calcularStatus(e, hoje)));
+
+// Outros editais abertos do tema mais específico (o menos comum) deste; a mesma
+// chamada publicada em outra fonte não conta como outro edital.
+export function doMesmoTema(e: Edital, abertos: Edital[]) {
+  const iguais = [e.id, ...e.tambem_divulgado_por.map((d) => d.edital_id)];
+  const outros = abertos.filter((o) => !iguais.includes(o.id));
+  return (
+    e.temas
+      .map((tema) => ({ tema, editais: outros.filter((o) => o.temas.includes(tema)) }))
+      .filter((s) => s.editais.length)
+      .sort((a, b) => a.editais.length - b.editais.length)
+      .map((s) => ({ ...s, editais: s.editais.slice(0, 3) }))[0] ?? null
+  );
+}
