@@ -46,9 +46,23 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 ## Forma e espaço
 
 - Botão, busca, selo e filtro escolhido: pílula. Bloco de conteúdo: canto reto, cor chapada, sem sombra e sem borda em volta.
-- A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro. Cabeçalho por mês.
+- A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
+- O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem.
+- O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
+
+## Página do edital
+
+- A ação vem antes da explicação: data, situação, prazo e botões; só depois "Como a fonte escreveu", que pode ser longo.
+- Quem veio da lista vê "Voltar para a lista" e volta com os filtros e na mesma altura. Quem chegou por um link vê "Todos os editais".
+- No fim, até três editais abertos do tema mais específico deste ("Mais em Cultura"). Sem edital aberto para mostrar, a seção não aparece.
+- Impressa ou em PDF, sai só o edital, em texto escuro, com o endereço oficial por extenso.
+
+## Vazio e erro
+
+- Busca sem resultado mostra o meio-disco sem nenhum ponto, uma dica e um botão que limpa tudo. Página que não existe oferece a busca.
+- Os selos da legenda, na página Sobre, são os mesmos da lista. Situação nova entra nos dois lugares.
 
 ## Menu do topo
 
@@ -75,6 +89,7 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 - O resto responde a uma ação. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
 - Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho abre em 0,8 s.
 - A regra que liga a troca entre páginas fica no `<style>` do `Base.astro`. No `estilo.css` ela podia chegar depois do primeiro desenho, e o navegador cortava a transição.
+- Todo botão cede 3% ao ser pressionado.
 - Só animar posição, escala, giro, opacidade e cor; as exceções são a altura do ponteiro e as faixas do cabeçalho. Medido num celular 4 vezes mais lento: cerca de 60 quadros por segundo no avanço do tempo e mais de 100 no resto.
 - Com "reduzir movimento" ligado, nada varre nem desliza e o botão de avançar some; a régua continua, no ritmo da pessoa.
 
