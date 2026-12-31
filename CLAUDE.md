@@ -163,7 +163,7 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Repositório: https://github.com/Netolz/radar-editais (Pages com origem GitHub
   Actions)
 - Fontes em 30/12/2026, com o número de editais da coleta real (todas funcionam
-  pelo robô, menos o BNDES, que só responde a partir do Brasil; ver Pendências):
+  pelo robô, menos o BNDES, que recusa o GitHub; ver Pendências):
   bndes 6, capes 37, cnpq 12, embrapii 8, fapesc 3,
   fapesp 19, finep 34, minc 1, transferegov 25. No arquivo: 150.
 - Conferências (como e quando, em docs/fontes/):
