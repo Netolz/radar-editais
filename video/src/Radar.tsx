@@ -3,12 +3,13 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
 
-import { angulo, distancia } from "../../site/src/lib/radar";
+import { aberturas, distancia, raios } from "../../site/src/lib/radar";
 import { DIAS } from "./dias";
 
 const COR = { mata: "#05372a", rosa: "#ff9db8", menta: "#cfe6db" };
 const FAIXAS: [number, string][] = [[180, "#064534"], [90, "#08523e"], [30, "#0b614a"], [7, "#0f7358"]];
 const RAIO = 400;
+const ABERTURAS = aberturas(DIAS.map(String));
 const suave = Easing.bezier(0.16, 1, 0.3, 1);
 const fixo = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const largo: CSSProperties = { fontStretch: "118%", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.06 };
@@ -43,12 +44,13 @@ const Pontos = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const dia = interpolate(f, [T.passa * fps, (T.vira - 0.2) * fps], [0, 62], { ...fixo, easing: Easing.inOut(Easing.quad) });
+  const raio = raios(DIAS.map((dias) => Math.max(dias - dia, dias / 1e6))); // vencido, cada dia segue em fileiras
   return (
     <>
       {DIAS.map((dias, i) => {
         const falta = dias - dia;
-        const t = angulo(i);
-        const r = (falta < 0 ? interpolate(falta, [-4, 0], [0.1, 0.2], fixo) : distancia(falta)) * RAIO;
+        const t = ABERTURAS[i];
+        const r = raio[i] * interpolate(falta, [-4, 0], [0.5, 1], fixo) * RAIO;
         const a = t * 0.94 * (Math.PI / 2);
         const acende = (T.varre + 0.25 + (t + 1) * 0.75) * fps;
         const perto = falta <= 7;
