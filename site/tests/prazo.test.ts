@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { angulo, distancia } from "../src/lib/radar.ts";
+import { aberturas, distancia } from "../src/lib/radar.ts";
 import { blocoData, grupoPrazo, textoFalta, type DadosStatus } from "../src/lib/status.ts";
 
 const hoje = "2026-12-30";
@@ -48,7 +48,7 @@ test("no meio-disco, prazo mais curto fica mais perto do centro", () => {
 });
 
 test("pontos cabem no meio-disco, longe do eixo das legendas e sem empilhar", () => {
-  const t = Array.from({ length: 60 }, (_, i) => angulo(i));
+  const t = aberturas(Array.from({ length: 60 }, (_, i) => String(i))); // 60 prazos diferentes
   assert.ok(t.every((v) => Math.abs(v) >= 0.08 && Math.abs(v) <= 1));
   const ordem = t.slice(0, 24).sort((a, b) => a - b);
   assert.ok(ordem.every((v, i) => !i || v - ordem[i - 1] > 0.03));

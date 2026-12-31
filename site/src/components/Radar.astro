@@ -4,7 +4,7 @@
 // ficha do prazo mais próximo e a busca continuam valendo.
 import { caminho } from "../lib/caminhos";
 import { itemLista, nomeTema, type Edital } from "../lib/editais";
-import { angulo, distancia, meses, porSemana, SEMANAS } from "../lib/radar";
+import { aberturas, distancia, meses, porSemana, raios, SEMANAS } from "../lib/radar";
 import {
   diaMes, diasEntre, DIAS_ENCERRANDO, encerramento, formatarData, hojeSaoPaulo, textoFalta, textoPrazo,
 } from "../lib/status";
@@ -22,7 +22,9 @@ const pontos = abertos.flatMap((e, i) => {
   return fim ? [{ e, i, fim, dias: diasEntre(hoje, fim) }] : [];
 });
 const primeiro = pontos[0];
-const lugar = (i: number, dias: number) => `--f:${distancia(dias).toFixed(4)};--t:${angulo(i).toFixed(4)}`;
+const f = raios(pontos.map((p) => p.dias));
+const t = aberturas(pontos.map((p) => p.fim));
+const lugar = (n: number) => `--f:${f[n].toFixed(4)};--t:${t[n].toFixed(4)}`;
 const faixas: [string, number][] = [["6 meses", 180], ["3 meses", 90], ["30 dias", 30], ["7 dias", 7]];
 const semanas = porSemana(abertos, hoje);
 // O navegador refaz contagens, pontos e barras com a data de quem está vendo.
@@ -61,7 +63,7 @@ const dias = SEMANAS * 7;
       </p>
     </div>
 
-    <div class="disco" aria-hidden="true" data-disco>
+    <div class="disco" aria-hidden="true" data-disco style={`--semana:${distancia(7)}`}>
       {
         faixas.map(([, dias], i) => (
           <i class="faixa" style={`--f:${distancia(dias)};--cor:var(--faixa-${i + 1});--i:${i}`} />
@@ -70,20 +72,20 @@ const dias = SEMANAS * 7;
       <i class="onda" data-onda></i>
       <i class="varredura"></i>
       {faixas.map(([nome, dias]) => <span class="legenda" style={`--f:${distancia(dias)}`}>{nome}</span>)}
-      {primeiro && <i class="mira" data-mira style={`${lugar(primeiro.i, primeiro.dias)};--semana:${distancia(7)}`} />}
+      {primeiro && <i class="mira" data-mira style={lugar(0)} />}
       {
-        pontos.map(({ i, dias }) => (
+        pontos.map(({ i, dias }, n) => (
           <i
             class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO, alvo: i === primeiro.i }]}
             data-i={i}
-            style={lugar(i, dias)}
+            style={lugar(n)}
           />
         ))
       }
       <p class="hoje"><span data-quando>hoje</span><b data-hoje>{diaMes(hoje).join(" ")}</b></p>
       {
         primeiro && (
-          <span class="etiqueta" data-etiqueta style={lugar(primeiro.i, primeiro.dias)}>
+          <span class="etiqueta" data-etiqueta style={lugar(0)}>
             {diaMes(primeiro.fim).join(" ")}
           </span>
         )
@@ -163,7 +165,7 @@ const dias = SEMANAS * 7;
 
 <script>
   import type { ItemLista } from "../lib/filtros";
-  import { distancia, meses, porSemana, SEMANAS } from "../lib/radar";
+  import { meses, porSemana, raios, SEMANAS } from "../lib/radar";
   import {
     calcularStatus, diaMes, diasEntre, DIAS_ENCERRANDO, emAberto, encerramento, formatarData, hojeSaoPaulo, somarDias,
     textoFalta, textoPrazo,
@@ -271,17 +273,20 @@ const dias = SEMANAS * 7;
     // Põe tudo no dia e na área escolhidos. O fechado vai para debaixo do "hoje".
     function pintar() {
       const data = somarDias(hoje, dia);
+      const noRadar: [HTMLElement, number][] = []; // com os de fora da área, que continuam à vista
       vivos = [];
       for (const p of pontos) {
         const fechou = !emAberto(calcularStatus(p.e, data));
         p.fim = encerramento(p.e, data)!;
         const dias = diasEntre(data, p.fim);
-        p.el.style.setProperty("--f", fechou ? "0.04" : distancia(dias).toFixed(4));
+        if (fechou) p.el.style.setProperty("--f", "0.04");
+        else noRadar.push([p.el, dias]);
         p.el.classList.toggle("fechou", fechou);
         p.el.classList.toggle("perto", !fechou && dias <= DIAS_ENCERRANDO);
         p.el.classList.toggle("fora", !daArea(p.e));
         if (!fechou && daArea(p.e)) vivos.push(p);
       }
+      raios(noRadar.map(([, dias]) => dias)).forEach((f, n) => noRadar[n][0].style.setProperty("--f", f.toFixed(4)));
       vivos.sort((a, b) => a.fim.localeCompare(b.fim));
       mirar(vivos[0]);
       if (!quadro) mostrarFicha();
@@ -634,8 +639,13 @@ const dias = SEMANAS * 7;
     height: calc(var(--semana) * var(--R));
     background: rgb(207 230 219 / 0.3);
   }
+  /* Na ponta de fora do ponteiro. Antes dos 7 dias, passa da segunda fileira de pontos. */
   .etiqueta {
     --borda: calc(var(--k) * var(--R) - 0.9rem);
+    --fileira: clamp(0px, (var(--semana) - var(--f)) * 9999px, 0.06 * var(--R));
+    --lado: max(sin(var(--a)), -1 * sin(var(--a))); /* deitada, a pílula é mais comprida */
+    --fim: calc(var(--f) * var(--R) + var(--fileira) + 1.4rem + 1.1rem * var(--lado));
+    --lx: calc(sin(var(--a)) * var(--fim) + var(--fora));
     padding: 0.1rem 0.6rem;
     border-radius: 99px;
     background: #fff;
@@ -644,7 +654,7 @@ const dias = SEMANAS * 7;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    translate: calc(clamp(-1 * var(--borda), var(--x), var(--borda)) - 50%) calc(-1 * var(--y) - 0.9rem);
+    translate: calc(clamp(-1 * var(--borda), var(--lx), var(--borda)) - 50%) calc(50% - cos(var(--a)) * var(--fim));
     pointer-events: none;
   }
   .hoje {

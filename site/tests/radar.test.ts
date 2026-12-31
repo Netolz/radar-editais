@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { meses, porSemana, SEMANAS } from "../src/lib/radar.ts";
+import { aberturas, distancia, meses, porSemana, raios, SEMANAS } from "../src/lib/radar.ts";
 import { somarDias, type DadosStatus } from "../src/lib/status.ts";
 
 const hoje = "2026-12-30";
@@ -33,4 +33,30 @@ test("sem data, vencido ou além da régua fica fora; com etapas, vale a próxim
 test("a régua marca o dia 1 de cada mês e não deixa nome cortado na ponta", () => {
   assert.deepEqual(meses(hoje), [["jan", 2], ["fev", 33], ["mar", 61], ["abr", 92], ["mai", 122], ["jun", 153]]);
   assert.deepEqual(meses("2027-01-01")[0], ["jan", 0]);
+});
+
+// A mesma conta do CSS, no celular mais estreito (320 px): raio de 269 px, ponto de 9 px.
+function menorVao(dias: number[]): number {
+  const t = aberturas(dias.map((d) => somarDias(hoje, d)));
+  const pontos = raios(dias).map((f, i) => {
+    const a = t[i] * 0.94 * Math.asin(Math.min(1, 0.52 / f));
+    return [Math.sin(a) * f * 269 + Math.sign(t[i]) * f * 25, Math.cos(a) * f * 269];
+  });
+  const vaos = pontos.flatMap(([x, y], i) => pontos.slice(0, i).map((p) => Math.hypot(p[0] - x, p[1] - y)));
+  return Math.min(...vaos) - 9;
+}
+
+test("muitos prazos no mesmo dia se abrem em fileiras: nenhum ponto encosta no outro", () => {
+  const nesseDia = (n: number, dia: number) => Array<number>(n).fill(dia);
+  for (const n of [2, 5, 6, 8, 11, 12, 22, 23]) {
+    assert.ok(menorVao([...nesseDia(n, 0), 1, 6, 11, 11]) > 2, `${n} hoje: ${menorVao(nesseDia(n, 0))}`);
+    assert.ok(menorVao(nesseDia(n, 1)) > 2, `${n} amanhã: ${menorVao(nesseDia(n, 1))}`);
+  }
+});
+
+test("a fileira fica entre o dia dela e o seguinte, e quem está só fica na distância exata", () => {
+  const r = raios([...Array<number>(22).fill(0), 1, 7]);
+  assert.ok(r.slice(0, 22).every((f) => f >= distancia(0) && f < distancia(1)));
+  assert.deepEqual(r.slice(22), [distancia(1), distancia(7)]);
+  assert.ok(aberturas(Array<string>(23).fill(hoje)).every((t) => t !== 0 && Math.abs(t) < 1)); // 0 quebra a conta do CSS
 });
