@@ -174,10 +174,13 @@ const grupos = [
     outline-offset: -3px;
   }
   @media (min-width: 480px) {
-    .opcoes:popover-open {
-      display: grid;
+    /* Tamanho fora do :popover-open: senão, ao fechar, o painel estica enquanto some */
+    .opcoes {
       grid-template-columns: auto 1fr;
       width: 27rem;
+    }
+    .opcoes:popover-open {
+      display: grid;
     }
     .opcoes div + div {
       margin-top: 0;
