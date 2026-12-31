@@ -118,6 +118,26 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 14. Antes de dizer que terminou: rodar pytest e uma coleta real da fonte
     alterada, e mostrar quantos editais vieram. Commits pequenos.
 
+## Backup
+O usuário pediu uma versão salva antes de cada mudança. Cada backup é uma tag
+backup-AAAA-MM-DD no GitHub e um arquivo em D:\Documentos\radar-editais-backup\.
+- Antes de começar uma fase ou mudança no projeto, com o main limpo, atualizado e
+  a última publicação boa: se git diff --quiet <última tag> -- . ":!data" acusar
+  diferença, crie um backup novo (segundo do mesmo dia: sufixo -2):
+  git tag -a <tag> -m "<o que está pronto>"; git push origin <tag>;
+  git bundle create <pasta>/<tag>.bundle --all; git bundle verify <arquivo>.
+- Nunca mova nem apague uma tag de backup.
+- Voltar, só quando o usuário pedir, com um commit novo e sem mexer no histórico:
+  1. git tag -a antes-de-voltar-AAAA-MM-DD, para a versão atual não se perder.
+  2. git restore --source=<tag> --staged --worktree -- . ":!data"
+     Os dados ficam os de hoje: voltar data/ perderia editais do robô e
+     repetiria alertas já enviados.
+  3. pytest, npm test e build. Os modelos recusam campo desconhecido: se os dados
+     tiverem um campo criado depois do backup, tire só esse campo, por script.
+  4. commit, git pull --rebase, push, e conferir o site no ar.
+- Fora da tag: a skill remotion-best-practices (cópia na mesma pasta do disco) e o
+  que se reinstala (.venv, node_modules).
+
 ## Skills em todo trabalho
 O usuário pediu Ponytail e Superpowers em tudo daqui para a frente. Chame a skill
 com a ferramenta Skill antes de começar; não siga de memória.
