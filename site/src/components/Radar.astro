@@ -283,7 +283,7 @@ const dias = SEMANAS * 7;
         if (!fechou && daArea(p.e)) vivos.push(p);
       }
       vivos.sort((a, b) => a.fim.localeCompare(b.fim));
-      mirar(alvo && vivos.includes(alvo) ? alvo : vivos[0]);
+      mirar(vivos[0]);
       if (!quadro) mostrarFicha();
 
       const conjunto = abertos.filter(daArea);
@@ -382,8 +382,6 @@ const dias = SEMANAS * 7;
     raiz.querySelector("fieldset")!.addEventListener("change", (ev) => {
       const radio = ev.target as HTMLInputElement;
       area = radio.value;
-      alvo?.el.classList.remove("alvo");
-      alvo = undefined;
       disco.classList.add("ondulando"); // cada ponto muda quando a onda chega nele
       ficha.ariaLive = "off";
       pintar();
