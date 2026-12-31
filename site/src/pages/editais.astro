@@ -2,7 +2,7 @@
 import Cartao from "../components/Cartao.astro";
 import Base from "../layouts/Base.astro";
 import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
-import { calcularStatus, emAberto, grupoPrazo, hojeSaoPaulo, repetidas } from "../lib/status";
+import { calcularStatus, classeStatus, emAberto, grupoPrazo, hojeSaoPaulo, repetidas } from "../lib/status";
 
 const hoje = hojeSaoPaulo();
 const saude = lerSaude();
@@ -70,7 +70,9 @@ const filtros = [
               <select class="campo" name={f.nome} form="busca" data-rotulo={f.rotulo}>
                 <option value="">{f.vazio}</option>
                 {f.opcoes.map(([valor, nome]) => (
-                  <option value={valor}>{nome}</option>
+                  <option value={valor}>
+                    {f.nome === "status" && valor !== "todos" ? <span class={`selo ${classeStatus(valor)}`}>{nome}</span> : nome}
+                  </option>
                 ))}
               </select>
             </label>
@@ -79,6 +81,10 @@ const filtros = [
       </div>
     </details>
 
+    {/* Link com filtro: a lista só aparece já filtrada, sem piscar a completa antes */}
+    <script is:inline>
+      if (location.search) document.documentElement.classList.add("filtrando");
+    </script>
     <section aria-label="Resultados">
       <noscript><p>A busca e os filtros precisam de JavaScript; a lista abaixo funciona sem ele.</p></noscript>
       <div class="contagem">
@@ -156,6 +162,24 @@ const filtros = [
     return new Set(indice.search(palavras, opcoes).map((r) => r.id));
   }
 
+  let achados: Set<string> | null = null; // pela busca escrita; null = sem busca
+  const passa = (i: (typeof itens)[number], f: URLSearchParams) =>
+    (!achados || achados.has(i.id)) && combina(i.dados, f, hoje);
+
+  // Ao lado de cada opção, quantos editais ela traria com os outros filtros como estão.
+  // shortcut: refaz a conta por opção; com milhares de editais, contar tudo numa volta só.
+  function contarOpcoes(s: HTMLSelectElement) {
+    const filtros = new URLSearchParams(location.search);
+    for (const o of s.options) {
+      filtros.set(s.name, o.value);
+      o.dataset.n = String(itens.filter((i) => passa(i, filtros)).length);
+    }
+  }
+  for (const s of selects) {
+    // no clique, o foco vai direto para a opção; andar entre elas não refaz a conta
+    s.addEventListener("focusin", (ev) => s.contains(ev.relatedTarget as Node | null) || contarOpcoes(s));
+  }
+
   const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
 
   function aplicar() {
@@ -163,9 +187,7 @@ const filtros = [
     for (const [nome, valor] of new FormData(form)) if (valor) filtros.set(nome, String(valor));
     history.replaceState(null, "", filtros.size ? `?${filtros}` : location.pathname);
 
-    const achados = acharTexto(filtros.get("q") ?? "");
-    const passa = (i: (typeof itens)[number], f: URLSearchParams) =>
-      (!achados || achados.has(i.id)) && combina(i.dados, f, hoje);
+    achados = acharTexto(filtros.get("q") ?? "");
     for (const i of itens) i.li.hidden = !passa(i, filtros);
     const visiveis = itens.filter((i) => !i.li.hidden);
     marcarRepetidas(visiveis, hoje);
@@ -222,6 +244,7 @@ const filtros = [
 
   lerUrl();
   aplicar();
+  document.documentElement.classList.remove("filtrando");
   // Ao lado da lista, os filtros ficam sempre à vista; no celular, abrem no toque.
   const larga = matchMedia("(min-width: 960px)");
   detalhes.open = larga.matches;
@@ -292,6 +315,151 @@ const filtros = [
     gap: 0.3rem;
     font-size: 0.95rem;
     font-weight: 500;
+  }
+  /* Filtro em uso */
+  .grade select:where(:has(option:checked:not([value=""]))) {
+    background-color: var(--folha);
+    color: var(--mata);
+    font-weight: 600;
+  }
+  /* A lista que abre é o mesmo bloco do menu "Mais opções". Navegador que ainda não
+     deixa desenhá-la mostra a do sistema, que funciona igual. */
+  @supports (appearance: base-select) {
+    .grade select,
+    .grade select::picker(select) {
+      appearance: base-select;
+    }
+    .grade select {
+      align-items: center;
+      padding-block: 0.25rem; /* nome em duas linhas cabe na mesma altura */
+      padding-right: 1.15rem;
+      background-image: none;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .grade select:hover {
+      border-color: var(--verde);
+    }
+    .grade select:open {
+      border-color: var(--menta);
+      background-color: var(--menta);
+    }
+    .grade select::picker-icon {
+      content: "";
+      flex: none;
+      width: 0.55rem;
+      height: 0.55rem;
+      border: solid var(--verde);
+      border-width: 0 2px 2px 0;
+      translate: 0 -0.15rem;
+      rotate: 45deg;
+    }
+    .grade select:open::picker-icon {
+      translate: 0 0.15rem;
+      rotate: 225deg;
+    }
+    .grade select::picker(select) {
+      width: anchor-size(width);
+      max-height: min(33rem, 100% - 1rem); /* 100% é o que sobra de tela para esse lado */
+      margin-block: 0.4rem;
+      padding: 0.5rem;
+      border: 0;
+      border-radius: 0;
+      background: var(--menta);
+      color: var(--mata);
+      scrollbar-color: var(--verde) transparent;
+      scrollbar-width: thin;
+    }
+    .grade option {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 44px;
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: normal;
+      cursor: pointer;
+    }
+    .grade option:hover {
+      background: #fff;
+    }
+    .grade option:focus-visible {
+      outline: 3px solid var(--verde);
+      outline-offset: 0;
+    }
+    .grade option[data-n="0"] {
+      color: var(--suave); /* não traz nada, mas pode ser escolhida */
+    }
+    .grade option:checked {
+      background: var(--mata);
+      color: #fff;
+    }
+    .grade option::checkmark {
+      content: "";
+      order: 1;
+      flex: none;
+      width: 0.35rem;
+      height: 0.7rem;
+      border: solid;
+      border-width: 0 2px 2px 0;
+      translate: 0 -0.1rem;
+      rotate: 45deg;
+    }
+    .grade option:not(:checked)::checkmark {
+      display: none;
+    }
+    .grade option::after {
+      content: attr(data-n);
+      order: 2;
+      margin-left: auto;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .grade option .selo {
+      margin-left: -0.65rem; /* a palavra alinha com as outras opções */
+    }
+    @media (min-width: 960px) and (pointer: fine) {
+      .grade option {
+        min-height: 40px;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .grade select::picker-icon {
+        transition: rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      /* Curta e sem lado: a lista abre para baixo ou para cima, onde houver mais tela */
+      .grade select::picker(select) {
+        opacity: 0;
+        scale: 1 0.96;
+        transition:
+          opacity 0.14s,
+          scale 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+          display 0.14s allow-discrete,
+          overlay 0.14s allow-discrete;
+      }
+      .grade select:open::picker(select) {
+        opacity: 1;
+        scale: 1;
+        @starting-style {
+          opacity: 0;
+          scale: 1 0.96;
+        }
+      }
+    }
+  }
+  /* Se o script da página não chegar em 3 s, a lista completa aparece mesmo assim */
+  :global(.filtrando) section,
+  :global(.filtrando .rodape) {
+    visibility: hidden;
+    animation: aparecer 0s 3s forwards;
+  }
+  @keyframes aparecer {
+    to {
+      visibility: visible;
+    }
   }
   .contagem {
     display: flex;
@@ -401,8 +569,8 @@ const filtros = [
       max-height: calc(100vh - 2rem);
       overflow-y: auto;
       overscroll-behavior: contain;
-      margin: -4px;
-      padding: 4px;
+      margin: -7px;
+      padding: 7px; /* cabe o contorno de foco dos campos */
     }
     summary {
       min-height: 3.5rem;
