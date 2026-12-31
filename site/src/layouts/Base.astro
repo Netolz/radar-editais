@@ -56,7 +56,7 @@ const menu = [
   <body>
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
     <header class="topo trilho">
-      <a class="marca" href={caminho()}><Marca /><span>Radar de Editais</span></a>
+      <a class="marca" href={caminho()} translate="no"><Marca /><span>Radar de Editais</span></a>
       <nav aria-label="Principal">
         {
           menu.map(([nome, href]) => (
@@ -74,7 +74,7 @@ const menu = [
     <footer class="rodape trilho">
       <p class="aviso">Confira sempre o edital oficial; em caso de divergência, ele prevalece.</p>
       <div class="pe">
-        <a class="marca" href={caminho()}><Marca /><span>Radar de Editais</span></a>
+        <a class="marca" href={caminho()} translate="no"><Marca /><span>Radar de Editais</span></a>
         <p>Feito com dados públicos, sem vínculo com os órgãos que publicam os editais.</p>
         <nav aria-label="Rodapé">
           {menu.map(([nome, href]) => <a href={href}>{nome}</a>)}

@@ -1,6 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
+import { classeStatus } from "../lib/status";
+
+const selos = [
+  ["encerrando", "O prazo termina em até 7 dias. O último dia ainda conta."],
+  ["aberto", "Ainda faltam mais de 7 dias."],
+  ["fluxo contínuo", "Recebe propostas o tempo todo, sem data final ou até o dia indicado."],
+  ["previsto", "Já foi anunciado, mas as inscrições ainda não abriram."],
+  ["sem prazo informado", "A fonte não publicou um dia exato. O radar mostra o texto dela e não inventa data."],
+  ["encerrado", "O prazo passou. A página do edital continua no ar."],
+  ["retirado da fonte", "O edital sumiu da página oficial antes de o prazo acabar."],
+];
 ---
 
 <Base
@@ -61,15 +72,15 @@ import { caminho } from "../lib/caminhos";
     <section id="prazos">
       <h2>Como ler os prazos</h2>
       <div>
-        <ul>
-          <li><strong>Encerrando:</strong> o prazo termina em até 7 dias. O último dia ainda conta.</li>
-          <li><strong>Chamadas com etapas:</strong> aparece a próxima data, como a da pré-proposta.</li>
-          <li>
-            <strong>Sem prazo informado:</strong> a fonte não publicou um dia exato. O radar mostra o texto dela e
-            não inventa data.
-          </li>
-          <li><strong>Retirado da fonte:</strong> o edital sumiu da página oficial antes de o prazo acabar.</li>
-        </ul>
+        <dl>
+          {selos.map(([nome, texto]) => (
+            <div>
+              <dt><span class={`selo ${classeStatus(nome)}`}>{nome}</span></dt>
+              <dd>{texto}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>Quando a chamada tem etapas, aparece a próxima data, como a da pré-proposta.</p>
         <p>
           Tema, público e tipo de apoio são definidos por palavras-chave e podem não refletir todo o conteúdo do
           edital.
@@ -117,18 +128,27 @@ import { caminho } from "../lib/caminhos";
   section .video {
     max-width: none;
   }
-  section :is(p, ul) {
+  section :is(p, dl, dd) {
     margin: 0;
   }
-  section ul {
-    padding: 0;
-    list-style: none;
-  }
-  section ul + p {
+  dl + p,
+  p + p {
     margin-top: 1rem;
   }
-  li {
-    margin-bottom: 0.7rem;
+  dl div {
+    display: grid;
+    gap: 0.3rem 1.5rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--linha);
+  }
+  dl div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  @media (min-width: 560px) {
+    dl div {
+      grid-template-columns: 11.5rem 1fr;
+    }
   }
   @media (min-width: 960px) {
     section {
