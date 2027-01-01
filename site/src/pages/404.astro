@@ -29,10 +29,22 @@ import { caminho } from "../lib/caminhos";
     color: var(--menta);
     font-size: 1.1rem;
   }
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
   :global(main + .rodape) {
+    flex: 1; /* tela mais alta que a página: o rodapé vai até o fim */
     margin-top: 0;
     background:
       radial-gradient(50rem 60% at 80% 60%, rgb(15 115 88 / 0.6), transparent),
       var(--mata);
+  }
+  /* Aqui o disco cabe inteiro no rodapé: cortado, mostraria a emenda */
+  @media (min-width: 720px) {
+    :global(.rodape .aviso) {
+      --R: 15rem;
+    }
   }
 </style>
