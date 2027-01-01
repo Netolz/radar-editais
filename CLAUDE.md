@@ -188,7 +188,8 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
   7h17 e 16h17. Visual refeito em 30/12/2026 e, em 31/12/2026, de cor chapada para
   "vidro aceso": mesmas cores, letra e funcionamento, com luz e material
   (docs/design/DESIGN.md, seção Luz). Em 01/01/2027, editais como bolinhas de luz
-  que balançam, e cena mais leve.
+  que balançam, e cena mais leve; no mesmo dia, polimento de todas as páginas
+  (textos da lista, página Fontes, painel do edital, filtros, celular).
   O início tem o radar interativo (áreas, ficha e avanço no tempo), em
   site/src/components/Radar.astro.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com

@@ -48,11 +48,13 @@ A cor tem função: verde é aberto, rosa é prazo acabando.
 | `--nevoa` | `#F3F7F5` | fundo alternado |
 | `--tinta` / `--suave` / `--linha` | `#0A231B` / `#4C625A` / `#D3DFD9` | texto, texto de apoio, divisórias |
 
-Texto sempre com contraste de 4,5:1 ou mais. Estado nunca só pela cor: o selo traz a palavra.
+Texto sempre com contraste de 4,5:1 ou mais. Estado nunca só pela cor: o selo traz a palavra. A exceção são as áreas que recuam quando outra é apontada, no bloco rosa: letra grande, com 3:1 ou mais.
 
 ## Letra
 
 Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio site. Uma família, duas vozes: larga (`font-stretch: 118%`, peso 700) em título, data e marca; normal em todo o resto. Algarismos de mesma largura (`tabular-nums`) nas datas. Texto corrido com cerca de 68 letras por linha: no CSS, `max-width: 58ch`, porque `ch` é a largura do zero, maior que a média das letras da Archivo.
+
+O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `site/src/lib/editais.ts`): travessão no lugar do hífen solto, "nº" com o ordinal certo e preso ao número, aspas curvas. Os dados gravados não mudam.
 
 ## Grade e escala
 
@@ -64,16 +66,21 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 
 ## Forma e espaço
 
-- Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco: canto de 1,75rem (`--canto`), sem borda; sombra só em quem flutua (prazo do edital, menu, lista do filtro). O bloco rosa das áreas passa um pouco da margem para o texto dele ficar alinhado com o da página.
+- Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco: canto de 1,75rem (`--canto`), sem borda; sombra só em quem flutua (prazo do edital, menu, lista do filtro). O bloco rosa das áreas passa um pouco da margem para o texto dele ficar alinhado com o da página; no celular vai de ponta a ponta. Ele é o "hoje" visto de perto: rosa com os quatro arcos do radar em tom sobre tom.
 - A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
 - O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem. Esconder todos até apontar foi testado em 01/01/2027, e o usuário preferiu esta regra.
-- O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
+- O resumo da lista começa pelo que o edital faz, e não pelo título de novo (`trecho`, em `site/src/lib/editais.ts`). O que sai da vista continua valendo para a busca, e a página do edital mostra o resumo inteiro.
+- A página Fontes usa a mesma linha da lista: número grande (editais em aberto), nome e situação. A linha toda abre os editais da fonte.
+- A contagem de editais é maior que o nome do mês. O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
+- Fileira que corre de lado no celular mostra uma peça cortada na borda: é o que avisa que há mais.
 
 ## Página do edital
 
 - A ação vem antes da explicação: data, situação, prazo e botões; só depois "Como a fonte escreveu", que pode ser longo.
+- No computador o painel da data entra na cena, ao lado do título, e o título para antes da coluna dele, por mais comprido que seja.
+- Os temas são pílulas que abrem a lista filtrada. Com vírgula não dá: "Ciência, tecnologia e inovação" já tem uma no nome.
 - Quem veio da lista vê "Voltar para a lista" e volta com os filtros e na mesma altura. Quem chegou por um link vê "Todos os editais".
 - No fim, até três editais abertos do tema mais específico deste ("Mais em Cultura"). Sem edital aberto para mostrar, a seção não aparece.
 - Impressa ou em PDF, sai só o edital, em texto escuro, com o endereço oficial por extenso.
@@ -85,11 +92,12 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 - Ao lado de cada opção vai quantos editais ela traz com os outros filtros como estão. Em Situação, as opções são os próprios selos.
 - Campo em uso fica em verde-folha e negrito. A altura não muda, nem com nome em duas linhas.
 - Link com filtro mostra a lista só depois de filtrada: nada pula ao abrir. Sem o script em 3 s, a lista completa aparece.
-- Abre em 140 ms, sem direção: a lista vai para baixo ou para cima, onde houver mais tela.
+- Abre em 140 ms, para baixo. Só vai para cima quando embaixo não cabem umas seis opções.
+- Quando a busca sai da tela, um botão redondo no canto volta para ela. Ele some no alto e para antes do rodapé.
 
 ## Vazio e erro
 
-- Busca sem resultado mostra o meio-disco sem nenhum ponto, uma dica e um botão que limpa tudo. Página que não existe oferece a busca.
+- Busca sem resultado mostra o meio-disco sem nenhum ponto, uma dica que depende do que foi usado (só busca, só filtro ou os dois) e um botão que limpa tudo. Página que não existe oferece a busca; nela, topo e rodapé são uma cena só, sem emenda.
 - Os selos da legenda, na página Sobre, são os mesmos da lista. Situação nova entra nos dois lugares.
 
 ## Menu do topo
@@ -167,7 +175,7 @@ O texto quase some: o nome e uma linha. Tudo o que sobra foi retirado de propós
 
 ## Vídeo
 
-`site/public/radar.mp4`: 12,7 s, 1280 × 720, sem som, feito com Remotion a partir de `video/`. Conta a ideia do radar em três frases e termina com o "hoje" saindo do lugar, girando e virando o miolo do R. Fica na página Sobre e só é baixado quando a pessoa aperta o play. Os pontos são os prazos reais de 30/12/2026.
+`site/public/radar.mp4`: 12,7 s, 1280 × 720, sem som, feito com Remotion a partir de `video/`. Conta a ideia do radar em três frases e termina com o "hoje" saindo do lugar, girando e virando o miolo do R. Fica na página Sobre e só é baixado quando a pessoa aperta o play. Antes disso aparece só o cartaz, com um botão nosso no canto; os controles do navegador chegam com o vídeo. Os pontos são os prazos reais de 30/12/2026.
 
 ## Arquivos
 
