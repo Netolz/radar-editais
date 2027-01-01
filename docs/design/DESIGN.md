@@ -66,7 +66,7 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 
 - Botão, busca, selo, área do radar e filtro escolhido: pílula. Bloco: canto de 1,75rem (`--canto`), sem borda; sombra só em quem flutua (prazo do edital, menu, lista do filtro). O bloco rosa das áreas passa um pouco da margem para o texto dele ficar alinhado com o da página.
 - A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
-- O dia grande surge na linha apontada pelo mouse ou com o foco do teclado, em todas as linhas (pedido do usuário em 01/01/2027); em repouso a coluna fica em branco e o prazo continua escrito à direita. No toque, onde não há o que apontar, ele fica à vista no primeiro edital de cada data e não se repete nos seguintes. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem.
+- O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem. Esconder todos até apontar foi testado em 01/01/2027, e o usuário preferiu esta regra.
 - O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
