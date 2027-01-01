@@ -8,25 +8,37 @@ import { diaMes, diasEntre, DIAS_ENCERRANDO, encerramento, hojeSaoPaulo } from "
 
 interface Props {
   editais: Edital[]; // em aberto
+  so?: string; // id do edital da página: só ele fica aceso, e os outros não são links
 }
 
 const hoje = hojeSaoPaulo();
-const pontos = Astro.props.editais
+const { editais, so } = Astro.props;
+const pontos = editais
   .flatMap((e) => {
     const fim = encerramento(e, hoje);
     return fim ? [{ e, fim, dias: diasEntre(hoje, fim) }] : [];
   })
-  .sort((a, b) => a.dias - b.dias);
+  .sort((a, b) => a.dias - b.dias)
+  // shortcut: só os 150 prazos mais próximos viram ponto; com mais que isso o disco vira mancha
+  .filter(({ e }, i) => i < 150 || e.id === so);
 const f = raios(pontos.map((p) => p.dias));
 const t = aberturas(pontos.map((p) => p.fim));
 const lugar = (n: number) => `--f:${f[n].toFixed(4)};--t:${t[n].toFixed(4)}`;
+const alvo = so ? pontos.findIndex(({ e }) => e.id === so) : 0;
 const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort().join(" ") : e.data_encerramento);
 ---
 
-<div class="cena" aria-hidden="true" data-cena>
-  {pontos.length > 0 && <i class="mira" style={lugar(0)} />}
+<div class="cena" aria-hidden="true" data-cena={so ?? ""}>
+  {pontos[alvo] && <i class="mira" style={lugar(alvo)} />}
   {
-    pontos.map(({ e, fim, dias }, n) => (
+    pontos.map(({ e, fim, dias }, n) => so ? (
+      <i
+        class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO, fora: e.id !== so }]}
+        data-id={e.id}
+        data-fins={fins(e)}
+        style={lugar(n)}
+      />
+    ) : (
       <a
         class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO }]}
         href={caminho(`edital/${e.id}`)}
@@ -34,7 +46,7 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
         data-id={e.id}
         data-fonte={e.fonte_id}
         data-fins={fins(e)}
-        data-dia={diaMes(fim).join(" ")}
+        data-quando={diaMes(fim).join(" ")}
         data-nome={e.titulo}
         style={lugar(n)}
       />
@@ -51,7 +63,7 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
   .cena {
     position: absolute;
     left: calc(100% - var(--margem) - var(--R));
-    bottom: 0;
+    bottom: var(--chao, 0);
   }
   .ponto,
   .mira {
@@ -98,12 +110,12 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
      do disco: no ponto da esquerda ela começa nele, no da direita termina nele. Os pontos
      do alto, perto do menu, mostram a etiqueta embaixo. */
   @media (hover: hover) {
-    .ponto:hover {
+    a.ponto:hover {
       z-index: 1;
       scale: 1.35;
     }
-    .ponto:hover::after {
-      content: attr(data-dia) " \2002 " attr(data-nome);
+    a.ponto:hover::after {
+      content: attr(data-quando) " \2002 " attr(data-nome);
       --lado: calc(1 + sin(var(--a)) * var(--f));
       position: absolute;
       left: 50%;
@@ -136,15 +148,19 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
       transition:
         opacity 0.3s calc(var(--f) * 0.2s),
         scale 0.3s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--f) * 0.2s);
+    }
+    :global(html:not(.veio)) .ponto {
       animation: acende 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--f) * 0.45s) backwards;
     }
-    .ponto:hover {
+    a.ponto:hover {
       transition-delay: 0s;
     }
     .mira {
       transition:
         rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
         scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    :global(html:not(.veio)) .mira {
       animation: aponta 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
     }
   }

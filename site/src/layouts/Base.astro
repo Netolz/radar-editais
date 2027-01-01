@@ -10,11 +10,12 @@ interface Props {
   titulo: string;
   descricao: string;
   tipo?: "website" | "article";
+  imagem?: string; // prévia do link, 1200 × 630
 }
 
-const { titulo, descricao, tipo = "website" } = Astro.props;
+const { titulo, descricao, tipo = "website", imagem = caminho("previa.jpg") } = Astro.props;
 const urlCanonica = new URL(Astro.url.pathname, Astro.site).href;
-const previa = new URL(caminho("previa.jpg"), Astro.site).href;
+const previa = new URL(imagem, Astro.site).href;
 const menu = [
   ["Editais", caminho("editais")],
   ["Fontes", caminho("fontes")],
@@ -34,6 +35,13 @@ const menu = [
         }
       }
     </style>
+    <script is:inline define:vars={{ inicio: caminho() }}>
+      // Entre as páginas internas o radar é o mesmo: ele não apaga para acender de novo.
+      addEventListener("pagereveal", (ev) => {
+        const de = window.navigation?.activation?.from?.url;
+        if (ev.viewTransition && de && new URL(de).pathname !== inicio) document.documentElement.classList.add("veio");
+      });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
@@ -49,6 +57,7 @@ const menu = [
     <meta property="og:image" content={previa} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${titulo}. ${descricao}`} />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Radar de Editais" />
     <meta name="twitter:card" content="summary_large_image" />

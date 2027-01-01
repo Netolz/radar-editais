@@ -4,6 +4,7 @@ import { raios } from "./radar.ts";
 import { diaMes, diasEntre, DIAS_ENCERRANDO, hojeSaoPaulo } from "./status.ts";
 
 const hoje = hojeSaoPaulo();
+const so = document.querySelector<HTMLElement>("[data-cena]")?.dataset.cena; // na página de um edital, só ele
 const mira = document.querySelector<HTMLElement>("[data-cena] .mira");
 const pontos = [...document.querySelectorAll<HTMLElement>("[data-cena] .ponto")]
   .map((el) => ({ el, fim: el.dataset.fins!.split(" ").find((d) => d >= hoje) }))
@@ -15,7 +16,7 @@ raios(dias).forEach((f, i) => {
   const { el, fim } = pontos[i];
   el.style.setProperty("--f", f.toFixed(4));
   el.classList.toggle("perto", dias[i] <= DIAS_ENCERRANDO);
-  el.dataset.dia = diaMes(fim!).join(" ");
+  if (!so) el.dataset.quando = diaMes(fim!).join(" ");
 });
 
 // Acende os escolhidos, apaga os outros e aponta o prazo mais próximo entre os acesos.
@@ -27,4 +28,4 @@ export function acender(quais: (ponto: HTMLElement) => boolean) {
   if (!primeiro) return;
   for (const v of ["--f", "--t"]) mira.style.setProperty(v, primeiro.style.getPropertyValue(v));
 }
-acender(() => true);
+acender((ponto) => !so || ponto.dataset.id === so);

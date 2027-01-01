@@ -161,7 +161,7 @@ a:hover {
   content: "";
   position: absolute;
   z-index: -1;
-  bottom: calc(-0.5 * var(--R));
+  bottom: calc(var(--chao, 0px) - 0.5 * var(--R));
   left: 0;
   width: calc(2.6 * var(--R));
   height: calc(1.7 * var(--R));
@@ -192,7 +192,7 @@ a:hover {
   /* O disco termina na margem da direita, e o texto para antes dele */
   .cabecalho {
     --R: 13rem;
-    min-height: calc(var(--R) + 1.25rem);
+    min-height: calc(var(--topo) + var(--R) + 1.5rem);
     padding-right: calc(var(--margem) + 2 * var(--R) + 2rem);
   }
   .cabecalho::before {
@@ -633,7 +633,7 @@ select.campo {
     animation-duration: 0.45s;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .cabecalho::before {
+  html:not(.veio) .cabecalho::before {
     transform-origin: 50% 70.6%;
     animation: acende-disco 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   }
