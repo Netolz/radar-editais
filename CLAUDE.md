@@ -187,7 +187,8 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml às
   7h17 e 16h17. Visual refeito em 30/12/2026 e, em 31/12/2026, de cor chapada para
   "vidro aceso": mesmas cores, letra e funcionamento, com luz e material
-  (docs/design/DESIGN.md, seção Luz).
+  (docs/design/DESIGN.md, seção Luz). Em 01/01/2027, editais como bolinhas de luz
+  que balançam, e cena mais leve.
   O início tem o radar interativo (áreas, ficha e avanço no tempo), em
   site/src/components/Radar.astro.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com

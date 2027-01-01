@@ -18,9 +18,9 @@ A linguagem vem dos programas de identidade das instituições brasileiras dos a
 ## Luz
 
 - **Uma fonte de luz só.** Quem ilumina é o "hoje". Por isso o que está perto do prazo recebe mais luz, e o brilho quer dizer alguma coisa.
-- **Quatro placas de vidro**, uma por faixa, com sombra de uma na outra, fio claro na borda e reflexo num chão polido, abaixo do horizonte. Os editais são contas de vidro.
+- **Quatro placas de vidro**, uma por faixa, com sombra de uma na outra, fio claro na borda e reflexo num chão polido, abaixo do horizonte. Os editais são bolinhas de luz (pedido do usuário em 01/01/2027; antes eram contas de vidro): miolo branco, cor em volta, menta ou rosa, e um halo que se perde no vidro. Sem contorno, sem sombra e sem lado iluminado: a luz é delas.
 - **Onde há texto a luz se acalma.** A cena sabe onde fica a coluna do texto e apaga o brilho ali; cada rótulo do disco leva o próprio fundo. O contraste de 4,5:1 é medido no pixel, com a luz no pior lugar.
-- **Vidro só sobre o verde**: ficha, botões do radar e áreas (`--vidro` e `--quina`). Sobre o branco, o texto fica em fundo liso.
+- **Vidro só sobre o verde**: ficha, botões do radar e áreas (`--vidro` e `--quina`), sem `backdrop-filter`: o fundo já é desfocado na cena, e desfocar de novo a cada quadro era o maior peso da rolagem. Sobre o branco, o texto fica em fundo liso.
 - **O que se aperta ou está aceso** recebe a mesma luz por cima (`--luz`): botão rosa, página atual, menu, lista do filtro.
 - Fora da abertura a luz vem de uma foto da mesma cena (`luz.avif`, 23 KB): cabeçalhos, rodapé, prévia, cartaz e vídeo.
 - Lista, tabela e texto corrido continuam lisos. A luz é da moldura, não do conteúdo.
@@ -105,9 +105,12 @@ Archivo variável (Omnibus-Type, Argentina, licença OFL), hospedada no próprio
 
 Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazos por semana) em `site/src/lib/radar.ts`; a luz em `site/src/lib/luz.ts`.
 
-- **A luz.** Desenho próprio em WebGL2, sem biblioteca, num canvas atrás de tudo; pontos, textos e controles continuam HTML. Ela roda numa linha separada (`luz-fundo.ts`), porque preparar a placa de vídeo leva até 0,7 s e travaria a página. Segue o mouse, acende o vidro embaixo do edital apontado e se entorta quando a onda passa. Só desenha enquanto algo se mexe; parada, não gasta nada.
+- **A luz.** Desenho próprio em WebGL2, sem biblioteca, num canvas atrás de tudo; pontos, textos e controles continuam HTML. Ela roda numa linha separada (`luz-fundo.ts`), porque preparar a placa de vídeo leva até 0,7 s e travaria a página. Segue o mouse, acende o vidro embaixo do edital apontado e se entorta quando a onda passa. Só desenha enquanto algo se mexe, e rolar a página com o mouse parado não conta. Mede a página só quando ela muda de tamanho.
 - **O facho da entrada é da cena, não do CSS.** Um degradê de CSS que gira é repintado a cada quadro: sozinho, custava 0,2 s de página parada ao abrir. O elemento `.varredura` só dá a altura do disco e o giro. Pelo mesmo motivo, as barras sobem com `translate`, não com recorte.
 - **Sem placa de vídeo, navegador antigo ou sem JavaScript**, aparece a foto da mesma cena no mesmo lugar (classe `foto`).
+- **Cada bolinha é uma peça só**: `translate` é o lugar, `rotate` o balanço, `scale` o tamanho. Com a luz num `::before`, o "Avançar no tempo" caía de 94 para 49 quadros por segundo no celular simulado. A caixa inclui o halo; o miolo tem uns 9 px no celular e 13 px no computador.
+- **Balanço.** Cada luz gira devagar em volta de um "prego" ao lado dela, como lanterna pendurada, a menos de 5 px por segundo e fora do compasso das outras. Sai até 4 px do lugar em tela de 1280 px ou mais e até 2 px nas menores, para vizinhas não se tocarem. Descansa fora da tela e com o tempo avançando.
+- **O edital apontado** não balança: a bolinha dele se apaga e a luz forte fica na ponta do ponteiro (`.mira::after`).
 - **Ponteiro e ficha.** Com o mouse, o ponteiro vai ao ponto mais perto e o clique abre o edital. No toque, o dedo só escolhe; quem abre é o título na ficha. Os botões anterior e próximo percorrem todos os pontos, também pelo teclado.
 - **Dia cheio.** Prazos do mesmo dia caem no mesmo arco. Até cinco, espalham-se; acima disso vão em passos iguais e, a cada onze, abrem mais uma fileira, sem chegar ao arco do dia seguinte. Nenhum ponto encosta no outro, nem em 320 px: `aberturas` e `raios`, em `radar.ts`, com teste. Vale até uns 30 no mesmo dia.
 - **Etiqueta.** A data fica do lado de fora do ponteiro, depois das fileiras, e não cobre nenhum ponto.
@@ -118,12 +121,12 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 
 ## Movimento
 
-- Um momento só ao abrir o início, de uns 2,5 s, e não repete: a luz acende, um facho varre o vidro e acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
-- O resto responde a uma ação. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
+- Um momento só ao abrir o início, de uns 1,8 s, e não repete: a luz acende, um facho varre o vidro e acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
+- O balanço das bolinhas é o único movimento que não para, a pedido do usuário. O resto responde a uma ação, em até 0,25 s no ponteiro e na etiqueta. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
 - Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho acende em 0,9 s.
 - A regra que liga a troca entre páginas fica no `<style>` do `Base.astro`. No `estilo.css` ela podia chegar depois do primeiro desenho, e o navegador cortava a transição.
 - Todo botão cede 3% ao ser pressionado.
-- Só animar posição, escala, giro, opacidade e cor; a exceção é a altura do ponteiro. Medido em 31/12/2026: 110 a 120 quadros por segundo no computador e 89 num celular 4 vezes mais lento, com o tempo avançando.
+- Só animar posição, escala, giro, opacidade e cor; a exceção é a altura do ponteiro. Medido em 01/01/2027: 120 quadros por segundo no computador; num celular 4 vezes mais lento, com o tempo avançando, de 73 a 87 (sem o balanço, de 76 a 94).
 - Com "reduzir movimento" ligado, nada varre nem desliza e o botão de avançar some; a régua continua, no ritmo da pessoa.
 
 ### Estilo de site animado: o que veio do exemplo
@@ -135,14 +138,14 @@ Em 30/12/2026 o usuário mandou um painel animado (Vintra, de uma galeria de sit
 - gráfico se desenha e número corre até o valor;
 - clicar num ponto abre a ficha dele, e uma escolha muda todos os painéis juntos.
 
-Ficaram de fora vídeo de fundo, animação que não para e números de enfeite. Aqui todo ponto, barra e contagem é edital de verdade.
+Ficaram de fora vídeo de fundo e números de enfeite. Aqui todo ponto, barra e contagem é edital de verdade.
 
 ### Luz e material: o que veio das referências
 
 Em 31/12/2026 o usuário mandou três telas e três vídeos do Pinterest (loja de telefonia em vidro, app de padel, painel com degradês, e sites animados de cripto, museu e estúdio) como régua de qualidade, pedindo para manter a identidade. O que elas têm em comum e veio para cá:
 
 - luz e material no lugar de cor chapada; profundidade feita com sombra, reflexo e foco;
-- fundo que responde ao mouse e à escolha, sem se mexer sozinho;
+- fundo que responde ao mouse e à escolha, sem se mexer sozinho (quem balança são as bolinhas);
 - controles em pílula de vidro e cantos redondos;
 - poucos elementos, um protagonista por tela.
 
@@ -172,7 +175,7 @@ O texto quase some: o nome e uma linha. Tudo o que sobra foi retirado de propós
 | --- | --- | --- |
 | `site/src/components/Marca.astro`, `site/public/icone.svg` | a marca em desenho vetorial | à mão |
 | `site/src/luz.avif` | foto da cena da abertura (1664 × 1088) | `node docs/design/fonte/luz.mjs`; refazer quando `luz.ts` mudar, e depois a prévia, o quadro e o vídeo, que usam essa foto |
-| `site/public/previa.jpg` | imagem que aparece quando alguém manda o link (1200 × 630, 89 KB: leve, para abrir bem em aplicativo de mensagem) | foto de `docs/design/fonte/previa.html`, gravada em JPG |
+| `site/public/previa.jpg` | imagem que aparece quando alguém manda o link (1200 × 630, 72 KB: leve, para abrir bem em aplicativo de mensagem) | foto de `docs/design/fonte/previa.html`, gravada em JPG |
 | `site/public/icone-180.png` | ícone na tela inicial do celular | foto de `docs/design/fonte/icone.html` (180 × 180) |
 | `docs/design/marca.png` | quadro da marca | foto de `docs/design/fonte/marca.html` (1800 × 1350) |
 | `site/public/radar.mp4`, `site/public/radar.jpg` | o vídeo e o quadro parado aos 6 s | em `video/`: `npm install`, `npm run gerar` e `npm run capa` |
