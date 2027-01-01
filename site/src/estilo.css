@@ -308,7 +308,7 @@ nav a:hover {
   --R: 12rem;
   position: relative;
   margin: 0;
-  padding-bottom: 11.5rem;
+  padding-bottom: 12.25rem;
   font-stretch: 118%;
   font-weight: 700;
   font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
@@ -318,10 +318,9 @@ nav a:hover {
 }
 .aviso::before {
   left: 50%;
-  mask:
-    linear-gradient(#000 76%, transparent 98%),
-    radial-gradient(50% 71% at 50% 70.6%, #000 60%, transparent);
-  mask-composite: intersect; /* o pé do celular é mais alto que o reflexo: ele some antes de acabar */
+  /* Some antes de acabar, porque o pé é mais alto que o reflexo. Uma máscara só: duas juntas
+     custavam um quadro de 110 ms na rolagem */
+  mask: radial-gradient(closest-side, #000 76%, transparent);
 }
 @media (min-width: 720px) {
   .aviso {

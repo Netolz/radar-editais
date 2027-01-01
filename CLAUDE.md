@@ -47,7 +47,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
                           prazo, ordem, filtros, .ics) ficam em src/lib, puras, e
                           valem no build e no navegador; testes em site/tests.
                           luz.ts (WebGL, a luz do radar) e luz-fundo.ts (worker que
-                          a desenha); src/luz.avif é a foto da mesma cena
+                          a desenha); src/luz.avif é a foto da mesma cena. previa.ts
+                          (sharp) faz no build a prévia de link de cada edital aberto
 - tests/                  pytest; tests/fixtures/ guarda HTML real das fontes
 - video/                  vídeo de 12 s da página Sobre, em Remotion; fora do site e
                           do workflow, só gera site/public/radar.mp4 e radar.jpg
@@ -189,7 +190,9 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
   "vidro aceso": mesmas cores, letra e funcionamento, com luz e material
   (docs/design/DESIGN.md, seção Luz). Em 01/01/2027, editais como bolinhas de luz
   que balançam, e cena mais leve; no mesmo dia, polimento de todas as páginas
-  (textos da lista, página Fontes, painel do edital, filtros, celular).
+  (textos da lista, página Fontes, painel do edital, filtros, celular). Na mesma
+  madrugada, o radar passou a trabalhar em todas as páginas (Cena.astro), a página
+  Fontes ganhou a agenda de seis meses, e cada edital aberto, a própria prévia de link.
   O início tem o radar interativo (áreas, ficha e avanço no tempo), em
   site/src/components/Radar.astro.
 - E-mail de contato do projeto (User-Agent): netolzradardeeditais@gmail.com

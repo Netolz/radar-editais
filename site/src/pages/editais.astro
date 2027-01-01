@@ -193,7 +193,7 @@ const filtros = [
   // Realce pintado pelo navegador (CSS.highlights): o texto da página não muda.
   function realcar(busca: string, visiveis: typeof itens) {
     if (!("highlights" in CSS)) return;
-    const textos = busca ? visiveis.flatMap(({ li }) => [...li.querySelectorAll("[data-busca]")].map((c) => c.lastChild!)) : [];
+    const textos = busca ? visiveis.flatMap(({ li }) => [...li.querySelectorAll("[data-busca]")].flatMap((c) => c.lastChild ?? [])) : [];
     const achados = textos.flatMap((no) =>
       trechosAchados(no.textContent!, busca).map(
         ([startOffset, endOffset]) => new StaticRange({ startContainer: no, startOffset, endContainer: no, endOffset }),

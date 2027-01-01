@@ -19,7 +19,7 @@ const DIAS = [5, 6, 12, 14, 21, 25, 28, 30, 42, 42, 45, 45, 49, 52, 52, 52, 54, 
 const FONTES = { larga: "Radar Larga", texto: "Radar Texto" };
 
 export function texto(conteudo: string, fonte: keyof typeof FONTES, px: number, cor = "#fff", width = L - 2 * MARGEM) {
-  const seguro = conteudo.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const seguro = conteudo.replace(/\p{Cc}/gu, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;");
   return sharp({
     text: {
       text: `<span foreground="${cor}" letter_spacing="${fonte === "larga" ? Math.round(-0.02 * px * 1024) : 0}">${seguro}</span>`,
@@ -28,7 +28,7 @@ export function texto(conteudo: string, fonte: keyof typeof FONTES, px: number, 
       dpi: 72, // um ponto é um pixel
       rgba: true,
       width,
-      wrap: "word",
+      wrap: "word-char", // palavra maior que a linha quebra, em vez de passar da imagem
       spacing: Math.round(px * 0.04),
     },
   })

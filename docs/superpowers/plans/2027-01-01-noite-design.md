@@ -27,29 +27,35 @@
 ## Rodadas
 
 ### 1. Acabamento que vale para tudo
-- [ ] Página atual no menu: um "hoje" (meio-disco rosa) debaixo do nome, no lugar da pílula; desliza de um item para o outro na troca de página.
-- [ ] Botões e peças acesas: luz em fio na borda, no lugar do degradê com faixa visível.
-- [ ] Áreas do radar no computador: texto, com pílula só na escolhida; duas fileiras em 1905 px.
-- [ ] Páginas internas prontas antes do clique (`speculationrules`), fora do início.
+- [x] Página atual no menu: um "hoje" (meio-disco rosa) debaixo do nome, no lugar da pílula; desliza de um item para o outro na troca de página.
+- [x] Botões e peças acesas: luz em fio na borda, no lugar do degradê com faixa visível.
+- [x] Áreas do radar no computador: texto, com pílula só na escolhida; duas fileiras em 1905 px.
+- [x] Páginas internas prontas antes do clique (`speculationrules`), fora do início.
 
 ### 2. Radar ao vivo na busca
-- [ ] `site/src/components/Cena.astro`: meio-disco com um ponto por edital com dia marcado (`data-id`, `data-fonte`, `data-fins`) e ponteiro no prazo mais próximo.
-- [ ] `site/src/lib/cena.ts`: `proximoFim(fins: string[], hoje: string): string | null` e `acender(quais: (el: HTMLElement) => boolean)`.
-- [ ] Editais: os pontos fora da busca se apagam e o ponteiro vai para o primeiro resultado. Sobre: todos acesos. 404: nenhum ponto.
-- [ ] Selo só no que é exceção: "aberto" sai da vista nas linhas da lista (continua para leitor de tela e busca).
-- [ ] Palavra buscada realçada nos resultados: `trechosAchados(texto: string, busca: string): [number, number][]` em `filtros.ts`, pintado com `CSS.highlights` (sem mexer no HTML).
+- [x] `site/src/components/Cena.astro`: meio-disco com um ponto por edital com dia marcado (`data-id`, `data-fonte`, `data-fins`) e ponteiro no prazo mais próximo.
+- [x] `site/src/lib/cena.ts`: `proximoFim(fins: string[], hoje: string): string | null` e `acender(quais: (el: HTMLElement) => boolean)`.
+- [x] Editais: os pontos fora da busca se apagam e o ponteiro vai para o primeiro resultado. Sobre: todos acesos. 404: nenhum ponto.
+- [x] Selo só no que é exceção: "aberto" sai da vista nas linhas da lista (continua para leitor de tela e busca).
+- [x] Palavra buscada realçada nos resultados: `trechosAchados(texto: string, busca: string): [number, number][]` em `filtros.ts`, pintado com `CSS.highlights` (sem mexer no HTML).
 
 ### 3. Fontes com a agenda de cada uma
-- [ ] Tira de seis meses por fonte, um ponto por edital no dia do prazo, com os meses no alto; quem não tem dia marcado vai escrito.
-- [ ] `tira(dias: number[]): { x: number; fila: number }[]` em `radar.ts`: posição de 0 a 1 e fileira, para pontos do mesmo dia não se cobrirem.
-- [ ] Apontar uma fonte acende só os pontos dela na cena do alto. Selo só na que falhou.
+- [x] Tira de seis meses por fonte, um ponto por edital no dia do prazo, com os meses no alto; quem não tem dia marcado vai escrito.
+- [x] `tira(dias: number[]): { x: number; fila: number }[]` em `radar.ts`: posição de 0 a 1 e fileira, para pontos do mesmo dia não se cobrirem.
+- [x] Apontar uma fonte acende só os pontos dela na cena do alto. Selo só na que falhou.
 
 ### 4. Página do edital e compartilhamento
-- [ ] Cena do edital: as faixas saem de trás do painel da data, com a luz dele na distância certa.
-- [ ] "Hoje" na linha do tempo das datas, entre o que passou e o que vem.
-- [ ] `site/src/pages/edital/[id].jpg.ts`: prévia de link de cada edital (1200 × 630) com data, título e órgão; mostra o prazo, nunca o status.
+- [x] Cena do edital: as faixas saem de trás do painel da data, com a luz dele na distância certa.
+- [x] "Hoje" na linha do tempo das datas, entre o que passou e o que vem.
+- [x] `site/src/pages/edital/[id].jpg.ts`: prévia de link de cada edital (1200 × 630) com data, título e órgão; mostra o prazo, nunca o status.
 
 ### 5. Acabamento fino
-- [ ] Rodapé com composição própria (o horizonte de perto), no lugar do mesmo disco do cabeçalho.
-- [ ] Passar todas as páginas em 320, 375, 768, 1440 e 1905 px, teclado, contraste, movimento reduzido e sem JavaScript; corrigir o que aparecer.
-- [ ] `ponytail-review`, pytest, npm test, Lighthouse, desempenho antes e depois, `DESIGN.md`, `CLAUDE.md`, publicar e conferir no ar.
+- [x] Rodapé com composição própria (o horizonte de perto), no lugar do mesmo disco do cabeçalho.
+- [x] Passar todas as páginas em 320, 375, 768, 1440 e 1905 px, teclado, contraste, movimento reduzido e sem JavaScript; corrigir o que aparecer.
+- [x] `ponytail-review`, pytest, npm test, Lighthouse, desempenho antes e depois, `DESIGN.md`, `CLAUDE.md`, publicar e conferir no ar.
+
+## O que mudou no caminho
+
+- `proximoFim` não virou função: a conta cabe numa linha de `cena.ts`. A página 404 ficou como estava: o disco dela já se funde com o do rodapé.
+- A revisão achou que um título com uma "palavra" maior que a linha derrubaria a publicação do site. A palavra agora quebra, e a prévia que falhar usa a geral.
+- O rodapé novo nasceu com duas máscaras e custava um quadro de 110 ms na rolagem; com uma, voltou a 40.

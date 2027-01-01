@@ -21,8 +21,9 @@ A linguagem vem dos programas de identidade das instituições brasileiras dos a
 - **Quatro placas de vidro**, uma por faixa, com sombra de uma na outra, fio claro na borda e reflexo num chão polido, abaixo do horizonte. Os editais são bolinhas de luz (pedido do usuário em 01/01/2027; antes eram contas de vidro): miolo branco, cor em volta, menta ou rosa, e um halo que se perde no vidro. Sem contorno, sem sombra e sem lado iluminado: a luz é delas.
 - **Onde há texto a luz se acalma.** A cena sabe onde fica a coluna do texto e apaga o brilho ali; cada rótulo do disco leva o próprio fundo. O contraste de 4,5:1 é medido no pixel, com a luz no pior lugar.
 - **Vidro só sobre o verde**: ficha, botões do radar e áreas (`--vidro` e `--quina`), sem `backdrop-filter`: o fundo já é desfocado na cena, e desfocar de novo a cada quadro era o maior peso da rolagem. Sobre o branco, o texto fica em fundo liso.
-- **O que se aperta ou está aceso** recebe a mesma luz por cima (`--luz`): botão rosa, página atual, menu, lista do filtro.
+- **O que se aperta ou está aceso** recebe a mesma luz por cima (`--luz`, sem faixa visível) e um fio claro na borda de cima (`--brilho`): botões, área escolhida, menu, lista do filtro.
 - Fora da abertura a luz vem de uma foto da mesma cena (`luz.avif`, 23 KB): cabeçalhos, rodapé, prévia, cartaz e vídeo.
+- **No rodapé o radar está mais perto**: o mesmo disco, com o dobro do tamanho e o sol na linha do pé; no celular, no meio, abaixo do aviso. A máscara dele é uma só: duas juntas custavam um quadro de 110 ms na rolagem.
 - Lista, tabela e texto corrido continuam lisos. A luz é da moldura, não do conteúdo.
 
 Caminhos descartados em 30/12/2026:
@@ -70,16 +71,29 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 - A lista é uma tabela de horários: dia grande à esquerda, edital no meio, situação à direita, uma linha fina entre um e outro.
 - O dia grande aparece só no primeiro edital de cada data; nos seguintes a coluna fica em branco e volta quando a linha é apontada ou recebe o foco. O prazo continua escrito em todos. A regra é `repetidas`, em `site/src/lib/status.ts`, e vale para o que está à vista, com filtro ou sem. Esconder todos até apontar foi testado em 01/01/2027, e o usuário preferiu esta regra.
 - O resumo da lista começa pelo que o edital faz, e não pelo título de novo (`trecho`, em `site/src/lib/editais.ts`). O que sai da vista continua valendo para a busca, e a página do edital mostra o resumo inteiro.
-- A página Fontes usa a mesma linha da lista: número grande (editais em aberto), nome e situação. A linha toda abre os editais da fonte.
+- A página Fontes usa a mesma linha da lista: número grande (editais em aberto), nome e, no lugar do resumo, a agenda da fonte: seis meses, um ponto por edital no dia em que fecha (`tira`, em `radar.ts`), e por escrito o que não tem dia marcado. A linha toda abre os editais da fonte. O selo só aparece na que falhou.
+- Na lista, o selo "aberto" não aparece: numa lista de abertos ele se repetia em toda linha. Selo à vista é exceção. A palavra continua para o leitor de tela e para a busca.
+- A palavra buscada aparece realçada no resultado (`trechosAchados`, em `filtros.ts`), pintada pelo navegador, sem mexer no texto.
 - A contagem de editais é maior que o nome do mês. O mês, com a contagem, fica preso no alto enquanto os editais dele passam. No início e no fim da página do edital, quem acompanha a lista é o título da seção.
 - Nada de rótulo em maiúsculas acima do título, numeração 01/02/03, setinha em botão ou fileira de três cartões iguais.
 - Alvo de toque de 44 px ou mais.
 - Fileira que corre de lado no celular mostra uma peça cortada na borda: é o que avisa que há mais.
 
+## O radar das páginas internas
+
+`site/src/components/Cena.astro` põe os editais de verdade sobre a foto do meio-disco, em telas de 960 px ou mais; `site/src/lib/cena.ts` acerta tudo para o dia de quem vê.
+
+- Em Editais, os pontos fora da busca se apagam e o ponteiro vai para o primeiro resultado. Em Fontes, apontar uma linha acende só os pontos daquela fonte. Em Sobre, todos ficam acesos.
+- Apontado, o ponto mostra o dia e o nome, e o clique abre o edital. A etiqueta escorrega para não sair da largura do disco nem encostar no menu.
+- É desenho (`aria-hidden`, fora do Tab): tudo o que ele diz está na página.
+- Entre uma página interna e outra o disco fica no lugar e não acende de novo (classe `veio`, no `Base.astro`). Em Editais e no edital o horizonte está na mesma altura (`--chao`): ao abrir um edital só as luzes mudam.
+- No máximo 150 pontos, os prazos mais próximos.
+
 ## Página do edital
 
 - A ação vem antes da explicação: data, situação, prazo e botões; só depois "Como a fonte escreveu", que pode ser longo.
-- No computador o painel da data entra na cena, ao lado do título, e o título para antes da coluna dele, por mais comprido que seja.
+- No computador o radar nasce de trás do painel da data, da mesma largura, com a luz e o ponteiro só neste edital; os outros ficam quase apagados. Edital encerrado ou sem dia marcado: nenhum aceso. O título para antes do disco; com mais de 110 letras, usa letra menor.
+- Em Datas, o sol rosa é "Hoje", entre o que passou (vazado) e o que vem (verde; rosa com contorno se fecha em até 7 dias).
 - Os temas são pílulas que abrem a lista filtrada. Com vírgula não dá: "Ciência, tecnologia e inovação" já tem uma no nome.
 - Quem veio da lista vê "Voltar para a lista" e volta com os filtros e na mesma altura. Quem chegou por um link vê "Todos os editais".
 - No fim, até três editais abertos do tema mais específico deste ("Mais em Cultura"). Sem edital aberto para mostrar, a seção não aparece.
@@ -104,7 +118,7 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 
 - À vista ficam só os lugares principais: Editais, Fontes e Sobre. O resto mora no ícone de três pontos, "Mais opções" (`site/src/components/MaisOpcoes.astro`), em dois grupos: Editais e Sobre o site.
 - Função secundária nova entra ali, não na barra. Só entra o que já funciona; nada de "em breve".
-- O menu é transparente e a cena da página começa atrás dele (`--topo` é a altura). O painel é um bloco redondo em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual.
+- O menu é transparente e a cena da página começa atrás dele (`--topo` é a altura). O painel é um bloco redondo em verde-menta, a mesma cor do ícone aberto. Rosa, no menu, é só a página atual: um "hoje", o meio-disco do radar, debaixo do nome, que desliza de um item para o outro na troca de página.
 - No celular (até 479 px), "Sobre" vai para dentro do painel, que ocupa a largura toda. Abaixo de 360 px, a marca fica só com o símbolo.
 - "Compartilhar esta página" abre o compartilhamento do aparelho no celular e copia o link no computador. A resposta ("Link copiado") aparece no próprio botão, sem aviso flutuante.
 - Aberto, os três pontos viram um arco e o painel cresce em círculo a partir do ícone. Fecha com Esc, com toque fora ou no próprio ícone.
@@ -122,7 +136,7 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 - **Ponteiro e ficha.** Com o mouse, o ponteiro vai ao ponto mais perto e o clique abre o edital. No toque, o dedo só escolhe; quem abre é o título na ficha. Os botões anterior e próximo percorrem todos os pontos, também pelo teclado.
 - **Dia cheio.** Prazos do mesmo dia caem no mesmo arco. Até cinco, espalham-se; acima disso vão em passos iguais e, a cada onze, abrem mais uma fileira, sem chegar ao arco do dia seguinte. Nenhum ponto encosta no outro, nem em 320 px: `aberturas` e `raios`, em `radar.ts`, com teste. Vale até uns 30 no mesmo dia.
 - **Etiqueta.** A data fica do lado de fora do ponteiro, depois das fileiras, e não cobre nenhum ponto.
-- **Áreas.** Escolher uma área muda tudo em cadeia: uma onda sai do centro, os pontos de fora se apagam quando ela passa, e ponteiro, ficha, barras e contagem acompanham.
+- **Áreas.** No computador são texto, com pílula só na escolhida; no celular todas têm fundo, porque passam por cima do disco. Escolher uma área muda tudo em cadeia: uma onda sai do centro, os pontos de fora se apagam quando ela passa, e ponteiro, ficha, barras e contagem acompanham.
 - **Tempo.** A régua vai até 26 semanas. Os pontos andam para o centro e somem debaixo do "hoje" quando o prazo passa. A conta usa os prazos de hoje e o mesmo `calcularStatus` do resto do site; nada é estimado.
 - O disco é ilustração para quem lê com os olhos (`aria-hidden`). Áreas, ficha e régua são controles nativos e dizem a mesma coisa em texto.
 - Sem JavaScript ficam o disco, a ficha do prazo mais próximo e a busca; controle que não responderia não aparece.
@@ -131,7 +145,8 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 
 - Um momento só ao abrir o início, de uns 1,8 s, e não repete: a luz acende, um facho varre o vidro e acende os pontos, as barras sobem e o ponteiro para no prazo mais próximo. Título e busca já estão prontos desde o primeiro quadro.
 - O balanço das bolinhas é o único movimento que não para, a pedido do usuário. O resto responde a uma ação, em até 0,25 s no ponteiro e na etiqueta. "Avançar no tempo" roda por 11 s, só quando a pessoa pede, e tem botão de parar.
-- Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho acende em 0,9 s.
+- Ao abrir um edital, a data clicada voa e vira a data grande da página dele; na volta, faz o caminho contrário. O resto da página troca em 180 ms. Nas páginas internas, o meio-disco do cabeçalho acende em 0,9 s, só para quem chega de fora ou do início.
+- Apontar um link já prepara a página (`speculationrules`, no `Base.astro`; Chrome e Edge), e ela abre quase na hora. O início fica de fora: a cena dele é pesada.
 - A regra que liga a troca entre páginas fica no `<style>` do `Base.astro`. No `estilo.css` ela podia chegar depois do primeiro desenho, e o navegador cortava a transição.
 - Todo botão cede 3% ao ser pressionado.
 - Só animar posição, escala, giro, opacidade e cor; a exceção é a altura do ponteiro. Medido em 01/01/2027: 120 quadros por segundo no computador; num celular 4 vezes mais lento, com o tempo avançando, de 73 a 87 (sem o balanço, de 76 a 94).
@@ -173,6 +188,10 @@ Os pontos são a matéria. Repetidos com paciência, cada um no seu lugar por um
 
 O texto quase some: o nome e uma linha. Tudo o que sobra foi retirado de propósito, com o cuidado de quem ajusta um cartaz antes de imprimir.
 
+## Prévia de cada edital
+
+Link de edital em aberto tem imagem própria (`site/src/lib/previa.ts`), feita na publicação: a cena do site com o título, o órgão e a data grande. Os aplicativos de mensagem guardam a imagem por semanas; por isso ela nunca diz a situação nem quantos dias faltam, e os pontos do disco são desenho, sempre os mesmos. O título fica na maior letra que couber em três linhas. Edital fechado, e imagem que der erro, usam a prévia geral.
+
 ## Vídeo
 
 `site/public/radar.mp4`: 12,7 s, 1280 × 720, sem som, feito com Remotion a partir de `video/`. Conta a ideia do radar em três frases e termina com o "hoje" saindo do lugar, girando e virando o miolo do R. Fica na página Sobre e só é baixado quando a pessoa aperta o play. Antes disso aparece só o cartaz, com um botão nosso no canto; os controles do navegador chegam com o vídeo. Os pontos são os prazos reais de 30/12/2026.
@@ -184,6 +203,7 @@ O texto quase some: o nome e uma linha. Tudo o que sobra foi retirado de propós
 | `site/src/components/Marca.astro`, `site/public/icone.svg` | a marca em desenho vetorial | à mão |
 | `site/src/luz.avif` | foto da cena da abertura (1664 × 1088) | `node docs/design/fonte/luz.mjs`; refazer quando `luz.ts` mudar, e depois a prévia, o quadro e o vídeo, que usam essa foto |
 | `site/public/previa.jpg` | imagem que aparece quando alguém manda o link (1200 × 630, 72 KB: leve, para abrir bem em aplicativo de mensagem) | foto de `docs/design/fonte/previa.html`, gravada em JPG |
+| `site/src/fontes/archivo-larga.ttf`, `archivo-texto.ttf` | a Archivo em duas formas fixas, só para as prévias dos editais (não vão para o navegador) | `python docs/design/fonte/letra.py site/src/fontes/archivo.woff2 <saída> 118 700 "Radar Larga"` e `100 500 "Radar Texto"`; pede `fonttools` e `brotli` |
 | `site/public/icone-180.png` | ícone na tela inicial do celular | foto de `docs/design/fonte/icone.html` (180 × 180) |
 | `docs/design/marca.png` | quadro da marca | foto de `docs/design/fonte/marca.html` (1800 × 1350) |
 | `site/public/radar.mp4`, `site/public/radar.jpg` | o vídeo e o quadro parado aos 6 s | em `video/`: `npm install`, `npm run gerar` e `npm run capa` |

@@ -32,6 +32,11 @@ test("o título cabe em três linhas, mesmo em maiúsculas, e nunca chega na dat
   assert.ok(caixaAlta.linhas <= 3 && caixaAlta.altura <= 165, JSON.stringify([caixaAlta.linhas, caixaAlta.altura]));
 });
 
+test("título esquisito não derruba a publicação do site", async () => {
+  await previa({ ...edital, titulo: "EDITAL_DE_CHAMAMENTO_PUBLICO_FOMENTO_INOVACAO_SUSTENTABILIDADE_2026" }, "2027-01-01");
+  await previa({ ...edital, titulo: "Chamada\u000b 12/2026 \u0001" }, "2027-01-01");
+});
+
 test("título com & e < não quebra a prévia, e o comprido termina em reticências", async () => {
   await previa({ ...edital, titulo: "P&D <b> em Saúde & Bem-estar" }, "2027-01-01");
   const a = await previa({ ...edital, titulo: "Programa de Cooperação ".repeat(12) }, "2027-01-01");
