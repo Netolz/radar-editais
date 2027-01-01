@@ -1,6 +1,6 @@
 ---
 import { caminho } from "../lib/caminhos";
-import { itemLista, nomeAbrangencia, type Edital } from "../lib/editais";
+import { itemLista, nomeAbrangencia, trecho, type Edital } from "../lib/editais";
 import { blocoData, calcularStatus, classeStatus, hojeSaoPaulo, textoFalta, textoPrazo } from "../lib/status";
 
 interface Props {
@@ -13,6 +13,7 @@ const { e, oculto = false, repete = false } = Astro.props;
 const hoje = hojeSaoPaulo();
 const status = calcularStatus(e, hoje);
 const [dia, mes] = blocoData(e, hoje);
+const resumo = e.resumo && trecho(e.titulo, e.resumo);
 ---
 
 <li class:list={["cartao", { repete }]} data-id={e.id} data-e={JSON.stringify(itemLista(e))} hidden={oculto}>
@@ -23,7 +24,7 @@ const [dia, mes] = blocoData(e, hoje);
       <span data-busca>{e.orgao}</span>
       <span data-busca>{e.abrangencia.map(nomeAbrangencia).join(", ")}</span>
     </p>
-    {e.resumo && <p class="trecho" data-busca>{e.resumo}</p>}
+    {resumo && <p class="trecho" data-busca>{resumo.antes && <span hidden>{resumo.antes}</span>}{resumo.texto}</p>}
   </div>
   <p class="situacao">
     <span class={`selo ${classeStatus(status)}`} data-selo data-busca>{status}</span>

@@ -65,5 +65,7 @@ test("fluxo contínuo sem data não entra na faixa de prazo", () => {
 test("busca ignora acento e palavras que todo edital tem", () => {
   assert.equal(palavrasBusca("Editais de Saúde"), "saude");
   assert.equal(palavrasBusca("chamada CNPq 27/2026"), "cnpq 27/2026");
+  assert.equal(palavrasBusca("CNPq n° 27/2026"), "cnpq 27/2026"); // nº, n°, n.º e n. são o mesmo sinal
+  assert.equal(palavrasBusca("CNPq N.º 27/2026"), "cnpq 27/2026");
   assert.equal(palavrasBusca("  edital  "), ""); // só palavra genérica: não filtra nada
 });

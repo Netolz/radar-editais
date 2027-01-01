@@ -37,7 +37,7 @@ export function combina(item: ItemLista, filtros: URLSearchParams, hoje: string)
 
 export const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-const GENERICAS = /^(edita(l|is)|chamadas?|public[ao]s?|a|o|as|os|e|em|de|d[aeo]s?|n[ao]s?|para|com|por)$/;
+const GENERICAS = /^(n[.º°]*|edita(l|is)|chamadas?|public[ao]s?|a|o|as|os|e|em|de|d[aeo]s?|n[ao]s?|para|com|por)$/;
 
 // Tira da busca o que não distingue um edital do outro ("editais de saúde" -> "saude").
 export function palavrasBusca(q: string): string {

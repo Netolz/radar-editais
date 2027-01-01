@@ -84,6 +84,15 @@ function lerDados(arquivo: string) {
   return JSON.parse(readFileSync(caminho, "utf-8"));
 }
 
+// Só a escrita, nunca a palavra: travessão no lugar do hífen solto, "nº" com o ordinal
+// certo e preso ao número, aspas curvas.
+const arrumar = (texto: string) =>
+  texto
+    .replace(/\s+[-–—]\s+/g, "\u00a0– ")
+    .replace(/\b(n)\.?[º°]\s*(?=\d)/gi, "$1º\u00a0")
+    .replace(/"([^"]+)"/g, "“$1”")
+    .replaceAll("ơ", "tí"); // letra trocada nos PDFs do CNPq
+
 export function lerArquivo(): { atualizado_em: string; editais: Edital[] } {
   const arquivo = lerDados("editais.json");
   // Na primeira coleta de uma fonte, tudo é novo só para o radar.
@@ -94,6 +103,8 @@ export function lerArquivo(): { atualizado_em: string; editais: Edital[] } {
   }
   for (const e of arquivo.editais) {
     e.novo = e.coletado_em > primeira[e.fonte_id] ? e.coletado_em.slice(0, 10) : null;
+    e.titulo = arrumar(e.titulo);
+    e.resumo &&= arrumar(e.resumo);
   }
   return arquivo;
 }
@@ -108,6 +119,22 @@ export const dataHora = (iso: string) =>
     timeStyle: "short",
     timeZone: "America/Sao_Paulo",
   }).format(new Date(iso));
+
+const OBJETIVO = /\b(?:(?:tem|têm|tendo) (?:por|como|o) (?:objeto|objetivo|finalidade|missão)(?: principal)?(?: de)?|objetiva)\s+|\bObjetivo:\s+/;
+
+// Duas linhas de resumo na lista: começam pelo que o edital faz, e não pelo título que já
+// está em cima. `antes` é o que ficou de fora, para a busca continuar achando.
+export function trecho(titulo: string, resumo: string): { antes: string; texto: string } {
+  const palavras = titulo.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const repetido = new RegExp(`^(?:[OA]s? )?${palavras.join("[^\\p{L}\\p{N}]+")}(?![\\p{L}\\p{N}])[)\\]”:,.–\\s-]*`, "iu");
+  const objetivo = OBJETIVO.exec(resumo);
+  const ateObjetivo = objetivo ? resumo.slice(0, objetivo.index + objetivo[0].length) : "";
+  // frase que termina antes do objetivo já dizia alguma coisa: fica
+  const antes = /[.!?]\s/.test(ateObjetivo) || !ateObjetivo ? (repetido.exec(resumo)?.[0] ?? "") : ateObjetivo;
+  const texto = resumo.slice(antes.length);
+  if (!antes || texto.length < 40) return { antes: "", texto: resumo };
+  return { antes, texto: texto[0].toUpperCase() + texto.slice(1) };
+}
 
 // O que o navegador precisa para recalcular status, prazo, ordem e filtros.
 export function itemLista(e: Edital): ItemLista {
