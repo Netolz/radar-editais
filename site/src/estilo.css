@@ -200,8 +200,7 @@ a:hover {
   }
 }
 @media (max-width: 959px) {
-  .cabecalho::before,
-  .aviso::before {
+  .cabecalho::before {
     display: none; /* sem lugar ao lado do texto */
   }
 }
@@ -304,9 +303,12 @@ nav a:hover {
   margin-top: clamp(3.5rem, 8vw, 6rem);
   padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem;
 }
+/* No fim da página o radar está mais perto: o mesmo disco, maior, com o sol na linha do pé */
 .aviso {
+  --R: 12rem;
+  position: relative;
   margin: 0;
-  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: 11.5rem;
   font-stretch: 118%;
   font-weight: 700;
   font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
@@ -314,15 +316,21 @@ nav a:hover {
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-@media (min-width: 960px) {
+.aviso::before {
+  left: 50%;
+  mask:
+    linear-gradient(#000 76%, transparent 98%),
+    radial-gradient(50% 71% at 50% 70.6%, #000 60%, transparent);
+  mask-composite: intersect; /* o pé do celular é mais alto que o reflexo: ele some antes de acabar */
+}
+@media (min-width: 720px) {
   .aviso {
-    --R: 13rem;
-    position: relative;
+    --R: clamp(18rem, 27vw, 28rem);
     min-height: 15rem;
-    padding-right: 50%;
+    padding: 0 50% clamp(2.5rem, 6vw, 4.5rem) 0;
   }
   .aviso::before {
-    left: calc(100% - var(--R));
+    left: calc(100% - min(15rem, 0.8 * var(--R)));
   }
 }
 .pe {

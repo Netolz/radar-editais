@@ -108,7 +108,7 @@ const secoes = [
         {
           fontes.map(([id, f]) => (
             <li>
-              <a href={caminho("editais") + `?fonte=${id}`}>{f.nome}</a>
+              <a href={caminho("editais") + `?fonte=${id}`}>{f.nome.replace(/ \(.*/, "")}</a>
               <span><b data-conta="fonte" data-valor={id}>{conta("fonte_id", id)}</b> em aberto</span>
             </li>
           ))
