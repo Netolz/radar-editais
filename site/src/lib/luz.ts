@@ -68,33 +68,43 @@ vec3 cena(vec2 p, float suave, float sol) {
   float brilho = exp(-r * 2.1);
   vec3 c = MATA + (VIDRO[3] - MATA) * (.7 * exp(-r * 1.2) + .5 * calma * exp(-length(p - luz) * 1.5) + .3 * nevoa);
 
+  float frente = max(dot(fora, normalize(luz - p)), 0.); // a borda que olha para a luz
+  float frente2 = frente * frente;
+  // perto do "hoje" o vidro escurece, e o rosa dele aparece rosa, não cinza
+  float miolo = .95 * exp(-r * r * 9.);
+  vec3 aura = ROSA * .8 * sol * exp(-max(r - .17, 0.) * 17.);
+  float nucleo = sol * smoothstep(.2, .09, r); // só aparece no reflexo: em cima fica o "hoje"
   for (int i = 0; i < 4; i++) {
     float d = placas[i] - r; // quanto para dentro da borda
+    if (d < -.25) break; // longe demais para fazer sombra, e as de dentro estão mais longe ainda
+    if (i < 3 && placas[i + 1] - r > suave) continue; // coberta pela placa de cima
     float dentro = smoothstep(-suave, suave, d);
-    vec2 paraLuz = normalize(luz - p);
-    float frente = max(dot(fora, paraLuz), 0.);
+    if (d < -suave * 2. - .008) { // fora da placa: só a sombra dela
+      c *= 1. - .34 * exp(d / .035) * (1. - .55 * frente);
+      continue;
+    }
     // a placa de cima faz sombra na de baixo, do lado contrário ao da luz
     c *= 1. - .34 * (1. - dentro) * exp(-max(-d, 0.) / .035) * (1. - .55 * frente);
     float prox = i < 3 ? placas[i + 1] : .17;
     float meio = clamp(d / (placas[i] - prox), 0., 1.);
     vec3 v = mix(VIDRO[i] * 1.12, VIDRO[i] * .84, smoothstep(0., .75, meio));
     v += (VIDRO[3] - VIDRO[0]) * .45 * nevoa;
-    // perto do "hoje" o vidro escurece, e o rosa dele aparece rosa, não cinza
-    v = mix(v, MATA * .8, .95 * exp(-r * r * 9.));
-    v = clarear(v, ROSA * .8 * sol * exp(-max(r - .17, 0.) * 17.));
-    v = mix(v, vec3(.96, .38, .53), sol * smoothstep(.2, .09, r)); // só aparece no reflexo: em cima fica o "hoje"
+    v = mix(clarear(mix(v, MATA * .8, miolo), aura), vec3(.96, .38, .53), nucleo);
     // borda: o brilho largo que entra pela lateral e, por cima, um fio claro
-    float quina = exp(-pow(d / (.0022 + suave), 2.));
-    v = clarear(v, AGUA * calma * exp(-max(d, 0.) / .022) * (.07 + .32 * pow(frente, 3.) + .10 * brilho));
+    float quina = d / (.0022 + suave);
+    quina = exp(-quina * quina);
+    v = clarear(v, AGUA * calma * exp(-max(d, 0.) / .022) * (.07 + .32 * frente2 * frente + .10 * brilho));
     c = mix(c, v, dentro);
-    c = clarear(c, mix(AGUA, MENTA, frente) * calma * quina * (.22 + .66 * pow(frente, 4.) + .12 * brilho));
+    c = clarear(c, mix(AGUA, MENTA, frente) * calma * quina * (.22 + .66 * frente2 * frente2 + .12 * brilho));
   }
   c = clarear(c, AGUA * calma * crista * .34);
 
   // o facho que varre o vidro na entrada, com o rastro atrás dele
   float volta = atan(p.x, p.y);
-  float rastro = clamp(1. - (varre - volta) / 1.4, 0., 1.) * smoothstep(0., .008, varre - volta);
-  c = mix(c, MENTA, .36 * rastro * rastro * smoothstep(placas[0] + suave, placas[0] - suave, r));
+  if (varre < 3.) {
+    float rastro = clamp(1. - (varre - volta) / 1.4, 0., 1.) * smoothstep(0., .008, varre - volta);
+    c = mix(c, MENTA, .36 * rastro * rastro * smoothstep(placas[0] + suave, placas[0] - suave, r));
+  }
 
   // o edital apontado acende o vidro embaixo dele, e o facho vai do "hoje" até lá
   float a = volta - mira.x;

@@ -252,7 +252,7 @@ const dias = SEMANAS * 7;
     }
 
     // A luz só trabalha enquanto algo se mexe: cada mudança a acorda por um instante.
-    let acordar = (_ms = 900) => {};
+    let acordar = (_ms = 500) => {};
     let onda: Animation | undefined;
     function iluminar() {
       const canvas = $<HTMLCanvasElement>("[data-luz]");
@@ -267,53 +267,66 @@ const dias = SEMANAS * 7;
       fundo.onerror = () => trocar(false);
       fundo.onmessage = ({ data }) => {
         trocar(data);
-        if (data) acordar(3000); // até o ponteiro parar
+        if (data) acordar(2200); // até o ponteiro parar
         else acordar = () => {};
       };
       const alto = [-0.55, 1.35]; // a luz de fora, com o mouse longe
       let [luz, vai] = [alto, alto];
       let ate = 0;
+      let antes = 0;
       let rodando = 0;
-      const quadroDeLuz = (agora: number) => {
+      const medir = () => {
         const [c, d, t] = [canvas, disco, $(".texto")].map((el) => el.getBoundingClientRect());
-        const v = getComputedStyle($("[data-raio]"));
-        const raio = Number.parseFloat(v.height);
-        const m = getComputedStyle(mira);
-        luz = luz.map((v, i) => v + (vai[i] - v) * 0.09);
-        const p = onda?.playState === "running" ? onda.effect!.getComputedTiming().progress! : 1;
-        const cena: Cena = {
+        const raio = Number.parseFloat(getComputedStyle($("[data-raio]")).height);
+        return {
           largura: c.width,
           altura: c.height,
-          nitidez: devicePixelRatio,
           x: d.x - c.x,
           y: d.y - c.y,
           raio,
+          texto: t.right < d.x ? (t.right - d.x) / raio : -9, // no celular o texto fica em cima
+        };
+      };
+      let medidas: ReturnType<typeof medir> | undefined; // só muda com o tamanho da página
+      const quadroDeLuz = (agora: number) => {
+        medidas ??= medir();
+        const m = getComputedStyle(mira);
+        const passo = 1 - Math.exp(-Math.min(34, agora - antes) / 55); // o mesmo ritmo em tela de 60 ou 120 Hz
+        antes = agora;
+        luz = luz.map((v, i) => v + (vai[i] - v) * passo);
+        const p = onda?.playState === "running" ? onda.effect!.getComputedTiming().progress! : 1;
+        const cena: Cena = {
+          ...medidas,
+          nitidez: devicePixelRatio,
           giro: Number.parseFloat(m.rotate) || 0,
-          longe: Number.parseFloat(m.height) / raio || 0,
-          varre: Number.parseFloat(v.rotate),
+          longe: Number.parseFloat(m.height) / medidas.raio || 0,
+          varre: Number.parseFloat(getComputedStyle($("[data-raio]")).rotate),
           onda: [0.15 + p, 1 - p],
           luz: luz as [number, number],
-          texto: t.right < d.x ? (t.right - d.x) / raio : -9, // no celular o texto fica em cima
         };
         fundo.postMessage(cena);
         rodando = agora < ate ? requestAnimationFrame(quadroDeLuz) : 0;
       };
-      acordar = (ms = 900) => {
+      acordar = (ms = 500) => {
         ate = Math.max(ate, performance.now() + (semMovimento.matches ? 0 : ms));
         rodando ||= requestAnimationFrame(quadroDeLuz);
       };
-      new ResizeObserver(() => acordar()).observe(canvas);
+      new ResizeObserver(() => {
+        medidas = undefined;
+        acordar();
+      }).observe(canvas);
       if (semMovimento.matches) return;
       raiz.addEventListener("pointermove", (ev) => {
-        if (ev.pointerType !== "mouse") return;
+        // rolar a página também dispara este evento, com o mouse parado: aí a luz descansa
+        if (ev.pointerType !== "mouse" || !(ev.movementX || ev.movementY)) return;
+        medidas ??= medir();
         const d = disco.getBoundingClientRect();
-        const raio = Number.parseFloat(getComputedStyle($("[data-raio]")).height);
-        vai = [(ev.clientX - d.x) / raio, Math.max(0.25, (d.y - ev.clientY) / raio) + 0.35];
+        vai = [(ev.clientX - d.x) / medidas.raio, Math.max(0.25, (d.y - ev.clientY) / medidas.raio) + 0.35];
         acordar();
       });
       raiz.addEventListener("pointerleave", () => {
         vai = alto;
-        acordar(1500);
+        acordar();
       });
     }
 
@@ -431,6 +444,8 @@ const dias = SEMANAS * 7;
     );
     pintar();
     iluminar();
+    // o último aviso é o que vale: sair e voltar depressa chegam juntos
+    new IntersectionObserver((v) => raiz.classList.toggle("longe", !v.at(-1)!.isIntersecting)).observe(raiz);
 
     $("[data-tocar]").addEventListener("click", () => (quadro ? parar() : tocar()));
     $("[data-voltar]").addEventListener("click", () => {
@@ -468,6 +483,7 @@ const dias = SEMANAS * 7;
           [{ scale: 0.15, opacity: 1 }, { scale: 1, opacity: 0 }],
           { duration: 900, easing: "cubic-bezier(0.25, 0.6, 0.4, 1)" },
         );
+        acordar(950);
       }
       radio.parentElement!.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
       if (!area) return void (leitura.textContent = explicacao);
@@ -687,22 +703,29 @@ const dias = SEMANAS * 7;
     --x: calc(sin(var(--a)) * var(--f) * var(--R) + var(--fora));
     --y: calc(cos(var(--a)) * var(--f) * var(--R));
   }
-  /* Conta de vidro: luz em cima, cor no miolo, brilho em volta e sombra embaixo */
+  /* Bolinha de luz: miolo branco, cor em volta e um halo que se perde no vidro. Uma peça
+     só, com lugar (translate), balanço (rotate) e tamanho (scale): é o mais leve. */
   .ponto {
-    --conta: var(--menta);
-    --fundo: #7fb8a2;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 36% 30%, #fff 8%, var(--conta) 42%, var(--fundo));
-    box-shadow:
-      0 0 0.7em -0.1em var(--conta),
-      0 0.25em 0.4em rgb(2 30 22 / 0.45);
+    --cor: 207 230 219;
+    --miolo: 7%; /* até onde a luz estoura em branco */
+    --fio: 2.6px; /* do prego à luz: curto onde o disco é apertado, para vizinhas não se tocarem */
+    width: 43px;
+    height: 43px;
+    background: radial-gradient(
+      closest-side,
+      #fff var(--miolo),
+      rgb(var(--cor)) 15%,
+      rgb(var(--cor) / 0.64) 20%,
+      rgb(var(--cor) / 0.35) 29%,
+      rgb(var(--cor) / 0.17) 43%,
+      rgb(var(--cor) / 0.06) 65%,
+      transparent
+    );
     translate: calc(var(--x) - 50%) calc(50% - var(--y)); /* não transform: a escala mudaria o lugar */
   }
   .ponto.perto {
-    --conta: var(--rosa);
-    --fundo: #f0668f;
+    --cor: 255 140 174; /* o rosa da marca, um tom acima: sobre o verde, luz fraca fica cinza */
+    --miolo: 2%;
   }
   .ponto.fora {
     opacity: 0.22;
@@ -711,10 +734,9 @@ const dias = SEMANAS * 7;
   .ponto.fechou {
     opacity: 0;
   }
+  /* o apontado vira a luz da ponta da linha (.mira::after), que não balança */
   .ponto.alvo {
-    --conta: #fff;
-    --fundo: var(--menta);
-    scale: 1.7;
+    opacity: 0;
   }
   .mira {
     width: 2px;
@@ -724,6 +746,7 @@ const dias = SEMANAS * 7;
     transform-origin: 50% 100%;
     rotate: atan2(var(--x), var(--y));
     pointer-events: none;
+    will-change: rotate; /* sem camada própria, a luz da ponta era redesenhada ao parar: 0,2 s na primeira visita */
   }
   /* o braço segue, mais fraco, até a faixa de 7 dias: dali em diante cruzaria o texto */
   .mira::before {
@@ -733,6 +756,25 @@ const dias = SEMANAS * 7;
     width: 2px;
     height: calc(var(--semana) * var(--R));
     background: rgb(207 230 219 / 0.3);
+  }
+  .mira::after {
+    --luz: 4.8rem;
+    content: "";
+    position: absolute;
+    top: calc(var(--luz) / -2);
+    left: calc(1px - var(--luz) / 2);
+    width: var(--luz);
+    height: var(--luz);
+    background: radial-gradient(
+      closest-side,
+      #fff 7%,
+      rgb(255 255 255 / 0.92) 11%,
+      rgb(255 255 255 / 0.58) 18%,
+      rgb(255 255 255 / 0.3) 28%,
+      rgb(255 255 255 / 0.13) 43%,
+      rgb(255 255 255 / 0.04) 66%,
+      transparent
+    );
   }
   /* Na ponta de fora do ponteiro. Antes dos 7 dias, passa da segunda fileira de pontos. */
   .etiqueta {
@@ -795,8 +837,6 @@ const dias = SEMANAS * 7;
     border-radius: 1.75rem;
     background: var(--vidro), rgb(5 55 42 / 0.66);
     box-shadow: var(--quina), 0 1.5rem 3rem -1rem rgb(2 25 18 / 0.7);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
   }
   .ficha p {
     margin: 0;
@@ -1040,7 +1080,8 @@ const dias = SEMANAS * 7;
     }
     .areas-radar label {
       padding-inline: 0.8rem;
-      background: rgb(207 230 219 / 0.11); /* a pílula começa na margem, como a busca */
+      background: rgb(207 230 219 / 0.09); /* a pílula começa na margem, como a busca */
+      color: var(--folha); /* mais clara que a menta: a pílula pode cair no fio aceso de um arco */
       box-shadow: inset 0 1px rgb(255 255 255 / 0.14);
     }
   }
@@ -1083,8 +1124,11 @@ const dias = SEMANAS * 7;
       font-size: 1.15rem;
     }
     .ponto {
-      width: 13px;
-      height: 13px;
+      width: 62px;
+      height: 62px;
+    }
+    .mira::after {
+      --luz: 6.6rem;
     }
     .mesa {
       grid-template-columns: var(--col) minmax(0, 1fr);
@@ -1134,27 +1178,31 @@ const dias = SEMANAS * 7;
       column-gap: 0;
     }
   }
+  @media (min-width: 1280px) {
+    .ponto {
+      --fio: 5.6px;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .luz {
-      transition: opacity 0.6s;
+      transition: opacity 0.4s;
     }
     .ponto {
       transition:
         translate 0.35s cubic-bezier(0.3, 0.7, 0.4, 1),
         opacity 0.35s,
-        scale 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 0.2s;
+        scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .ondulando .ponto {
       transition-delay: calc(var(--f) * 0.45s);
     }
     .mira {
       transition:
-        rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-        height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .etiqueta {
-      transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .barras i {
       transition:
@@ -1165,20 +1213,36 @@ const dias = SEMANAS * 7;
     /* Ao abrir: a luz se acende, a varredura acende os pontos, as barras sobem e
        o ponteiro volta e para no prazo mais próximo. Uma vez só. */
     .varredura {
-      animation: varre 1.9s linear 0.35s backwards;
+      animation: varre 1.5s linear 0.15s backwards;
     }
+    /* Depois de acesa, balança como lanterna pendurada: gira devagar em volta de um prego
+       logo acima dela. --t, que é de cada ponto, tira todas do compasso. */
     .ponto {
-      animation: acende 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-      animation-delay: calc(0.5s + (var(--t) + 1) * 0.6s);
+      transform-origin: 50% calc(50% - var(--fio));
+      animation:
+        acende 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(0.2s + (var(--t) + 1) * 0.45s) backwards,
+        balanca calc(3.4s + var(--t) * 0.6s) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--t) * 53s - 53s) infinite
+          alternate;
+    }
+    .ponto:nth-child(3n) {
+      transform-origin: calc(50% - 0.8 * var(--fio)) calc(50% + 0.6 * var(--fio));
+    }
+    .ponto:nth-child(3n + 1) {
+      transform-origin: calc(50% + 0.8 * var(--fio)) calc(50% + 0.5 * var(--fio));
+    }
+    /* sem ninguém vendo, ou com as luzes já viajando, o balanço descansa */
+    .tocando .ponto,
+    .longe .ponto {
+      animation-play-state: running, paused;
     }
     .barras i {
-      animation: sobe 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + var(--i) * 0.045s) backwards;
+      animation: sobe 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.2s + var(--i) * 0.03s) backwards;
     }
     .mira {
-      animation: aponta 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.75s backwards;
+      animation: aponta 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.1s backwards;
     }
     .etiqueta {
-      animation: acende 0.3s cubic-bezier(0.16, 1, 0.3, 1) 2.2s backwards;
+      animation: acende 0.3s cubic-bezier(0.16, 1, 0.3, 1) 1.45s backwards;
     }
   }
   @keyframes varre {
@@ -1193,6 +1257,14 @@ const dias = SEMANAS * 7;
     from {
       opacity: 0;
       scale: 0;
+    }
+  }
+  @keyframes balanca {
+    from {
+      rotate: -42deg;
+    }
+    to {
+      rotate: 42deg;
     }
   }
   @keyframes sobe {
