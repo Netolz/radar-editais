@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { aberturas, distancia, meses, porSemana, raios, SEMANAS } from "../src/lib/radar.ts";
+import { aberturas, distancia, meses, porSemana, raios, SEMANAS, tira } from "../src/lib/radar.ts";
 import { somarDias, type DadosStatus } from "../src/lib/status.ts";
 
 const hoje = "2026-12-30";
@@ -59,4 +59,15 @@ test("a fileira fica entre o dia dela e o seguinte, e quem está só fica na dis
   assert.ok(r.slice(0, 22).every((f) => f >= distancia(0) && f < distancia(1)));
   assert.deepEqual(r.slice(22), [distancia(1), distancia(7)]);
   assert.ok(aberturas(Array<string>(23).fill(hoje)).every((t) => t !== 0 && Math.abs(t) < 1)); // 0 quebra a conta do CSS
+});
+
+test("na tira, cada prazo fica no seu dia, e vizinhos sobem de fileira em vez de se cobrir", () => {
+  assert.deepEqual(tira([0, 91, 182]), [{ x: 0, fila: 0 }, { x: 0.5, fila: 0 }, { x: 1, fila: 0 }]);
+  assert.deepEqual(tira([30, 30, 30]).map((p) => p.fila), [0, 1, 2]);
+  assert.deepEqual(tira([30, 31, 60]).map((p) => p.fila), [0, 1, 0]);
+  // na tira mais estreita (225 px, celular de 320), um ponto de 9 px cabe no vão
+  const perto = tira([0, 6, 7, 14]);
+  const fila0 = perto.filter((p) => p.fila === 0).map((p) => p.x * 225);
+  assert.ok(fila0.slice(1).every((x, i) => x - fila0[i] >= 9), String(fila0));
+  assert.deepEqual(tira([]), []);
 });

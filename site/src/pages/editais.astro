@@ -1,5 +1,6 @@
 ---
 import Cartao from "../components/Cartao.astro";
+import Cena from "../components/Cena.astro";
 import Base from "../layouts/Base.astro";
 import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
 import { calcularStatus, classeStatus, emAberto, grupoPrazo, hojeSaoPaulo, repetidas } from "../lib/status";
@@ -57,6 +58,7 @@ const filtros = [
       <label class="so-leitor" for="q">Buscar por assunto, órgão ou estado</label>
       <input class="campo" id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ex.: bioeconomia, startups, saúde" />
     </form>
+    <Cena editais={lista.filter((_, i) => aberto[i])} />
   </div>
 
   <div class="mesa trilho">
@@ -124,7 +126,8 @@ const filtros = [
 <script>
   import MiniSearch from "minisearch";
 
-  import { combina, normalizar, palavrasBusca } from "../lib/filtros";
+  import { acender } from "../lib/cena";
+  import { combina, normalizar, palavrasBusca, trechosAchados } from "../lib/filtros";
   import { atualizar, marcarRepetidas } from "../lib/pagina";
   import { comparar, grupoPrazo, hojeSaoPaulo } from "../lib/status";
 
@@ -187,6 +190,18 @@ const filtros = [
     s.addEventListener("focusin", (ev) => s.contains(ev.relatedTarget as Node | null) || contarOpcoes(s));
   }
 
+  // Realce pintado pelo navegador (CSS.highlights): o texto da página não muda.
+  function realcar(busca: string, visiveis: typeof itens) {
+    if (!("highlights" in CSS)) return;
+    const textos = busca ? visiveis.flatMap(({ li }) => [...li.querySelectorAll("[data-busca]")].map((c) => c.lastChild!)) : [];
+    const achados = textos.flatMap((no) =>
+      trechosAchados(no.textContent!, busca).map(
+        ([startOffset, endOffset]) => new StaticRange({ startContainer: no, startOffset, endContainer: no, endOffset }),
+      ),
+    );
+    CSS.highlights.set("busca", new Highlight(...achados));
+  }
+
   const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
 
   function aplicar() {
@@ -198,6 +213,9 @@ const filtros = [
     for (const i of itens) i.li.hidden = !passa(i, filtros);
     const visiveis = itens.filter((i) => !i.li.hidden);
     marcarRepetidas(visiveis, hoje);
+    const ids = new Set(visiveis.map((i) => i.id));
+    acender((ponto) => ids.has(ponto.dataset.id!));
+    realcar(filtros.get("q") ?? "", visiveis);
     lista.querySelectorAll(".grupo").forEach((g) => g.remove());
     for (const grupo of new Set(visiveis.map((i) => i.grupo))) {
       const doGrupo = visiveis.filter((i) => i.grupo === grupo);
@@ -538,13 +556,12 @@ const filtros = [
     position: sticky;
     z-index: 1;
     top: 0;
-    margin-top: 1.75rem;
     padding-block: 0.7rem;
     border-bottom: 1px solid var(--linha);
     background: #fff;
   }
-  .lista :global(.grupo:first-child) {
-    margin-top: 0;
+  .lista :global(.cartao:not([hidden]) ~ .grupo) {
+    margin-top: 1.75rem; /* menos no primeiro, mesmo com editais escondidos antes dele */
   }
   .lista :global(.grupo + .cartao) {
     border-top: 0;
@@ -610,8 +627,8 @@ const filtros = [
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 60%), var(--mata);
-    box-shadow: 0 0.75rem 1.5rem -0.5rem rgb(2 25 18 / 0.5);
+    background: var(--mata);
+    box-shadow: var(--brilho), 0 0.75rem 1.5rem -0.5rem rgb(2 25 18 / 0.5);
     color: #fff;
     cursor: pointer;
     pointer-events: auto;

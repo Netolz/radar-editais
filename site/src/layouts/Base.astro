@@ -52,6 +52,24 @@ const menu = [
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Radar de Editais" />
     <meta name="twitter:card" content="summary_large_image" />
+    {/* Apontou, a página já fica pronta (Chrome e Edge; os outros ignoram). O início fica de fora: a cena dele é pesada */}
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={JSON.stringify({
+        prerender: [
+          {
+            where: {
+              and: [
+                { href_matches: caminho() + "*" },
+                { not: { href_matches: [caminho(), caminho() + "*.*"] } },
+              ],
+            },
+            eagerness: "moderate",
+          },
+        ],
+      })}
+    />
   </head>
   <body>
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>

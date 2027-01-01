@@ -170,6 +170,12 @@ const resumo = e.resumo && trecho(e.titulo, e.resumo);
   .situacao strong {
     font-weight: 600;
   }
+  /* Numa lista de abertos, "aberto" em toda linha é ruído: o selo fica para a exceção,
+     e a palavra continua para o leitor de tela e para a busca */
+  .situacao :global(.s-aberto) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
   .completo {
     color: var(--suave);
     font-size: 0.9rem;

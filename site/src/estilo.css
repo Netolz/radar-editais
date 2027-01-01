@@ -16,7 +16,8 @@
   --vao: 3.5rem;
   --topo: 4.500rem; /* altura do menu: a cena de cada página começa atrás dele */
   /* Luz: tudo o que é aceso, de vidro ou de apertar recebe o brilho por cima */
-  --luz: linear-gradient(rgb(255 255 255 / 0.35), transparent 60%);
+  --luz: linear-gradient(rgb(255 255 255 / 0.18), transparent);
+  --brilho: inset 0 1px rgb(255 255 255 / 0.4); /* a luz pega na borda de cima */
   --vidro: linear-gradient(165deg, rgb(207 230 219 / 0.17), rgb(207 230 219 / 0.05));
   --quina: inset 0 1px rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(207 230 219 / 0.1);
   --xis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' stroke='%2305372a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m1 1 8 8M9 1 1 9'/%3E%3C/svg%3E");
@@ -88,6 +89,9 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--verde);
   outline-offset: 3px;
+}
+::highlight(busca) {
+  background-color: #ffd6e1;
 }
 ::selection {
   background: var(--rosa);
@@ -182,12 +186,16 @@ a:hover {
   font-size: 1.15rem;
 }
 @media (min-width: 960px) {
-  .cabecalho > * {
+  .cabecalho > :where(:not(.cena)) {
     max-width: 40rem;
   }
-  /* O disco termina na margem da direita */
-  .cabecalho::before {
+  /* O disco termina na margem da direita, e o texto para antes dele */
+  .cabecalho {
     --R: 13rem;
+    min-height: calc(var(--R) + 1.25rem);
+    padding-right: calc(var(--margem) + 2 * var(--R) + 2rem);
+  }
+  .cabecalho::before {
     left: calc(100% - var(--margem) - var(--R));
   }
 }
@@ -233,6 +241,7 @@ nav {
   gap: 0.25rem;
 }
 nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -268,9 +277,20 @@ nav a:hover {
     clip-path: inset(50%);
   }
 }
-.topo nav a[aria-current] {
-  background: var(--luz), var(--rosa);
-  color: var(--mata);
+/* A página atual tem o "hoje" do radar debaixo do nome; na troca de página ele desliza */
+.topo nav > a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 0.5rem);
+  width: 1rem;
+  height: 0.5rem;
+  border-radius: 99px 99px 0 0;
+  background: var(--rosa);
+  view-transition-name: aqui;
+}
+.opcoes a[aria-current] {
+  background: var(--rosa);
 }
 
 .rodape {
@@ -335,7 +355,8 @@ nav a:hover {
   align-items: center;
   justify-content: center;
   border: 0;
-  background: linear-gradient(rgb(255 255 255 / 0.16), transparent 60%), var(--verde);
+  background: var(--verde);
+  box-shadow: var(--brilho);
   color: #fff;
   padding: 0.6rem 1.5rem;
   font-weight: 600;
@@ -604,6 +625,9 @@ select.campo {
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(root) {
     animation-duration: 0.18s;
+  }
+  ::view-transition-group(aqui) {
+    animation-duration: 0.3s;
   }
   ::view-transition-group(quando) {
     animation-duration: 0.45s;

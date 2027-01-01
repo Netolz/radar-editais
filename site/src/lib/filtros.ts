@@ -46,3 +46,15 @@ export function palavrasBusca(q: string): string {
     .filter((p) => p && !GENERICAS.test(p))
     .join(" ");
 }
+
+// Onde a busca aparece no texto, para realçar: palavra inteira, ou começo dela a partir
+// de quatro letras, como na busca. Palavra achada com erro de digitação fica sem realce.
+export function trechosAchados(texto: string, busca: string): [number, number][] {
+  const PALAVRA = /[\p{L}\p{N}]+/gu;
+  const buscadas = palavrasBusca(busca).match(PALAVRA) ?? [];
+  return [...texto.matchAll(PALAVRA)].flatMap(({ 0: palavra, index }): [number, number][] => {
+    const aqui = normalizar(palavra);
+    const achou = buscadas.find((b) => aqui === b || (b.length > 3 && aqui.startsWith(b)));
+    return achou ? [[index, index + achou.length]] : [];
+  });
+}

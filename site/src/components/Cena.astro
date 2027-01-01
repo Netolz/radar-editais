@@ -1,0 +1,168 @@
+---
+// O radar das páginas internas, sobre a foto do meio-disco: cada ponto é um edital com dia
+// marcado, e a linha aponta o próximo prazo. É desenho: tudo o que ele diz está na página.
+import { caminho } from "../lib/caminhos";
+import type { Edital } from "../lib/editais";
+import { aberturas, raios } from "../lib/radar";
+import { diaMes, diasEntre, DIAS_ENCERRANDO, encerramento, hojeSaoPaulo } from "../lib/status";
+
+interface Props {
+  editais: Edital[]; // em aberto
+}
+
+const hoje = hojeSaoPaulo();
+const pontos = Astro.props.editais
+  .flatMap((e) => {
+    const fim = encerramento(e, hoje);
+    return fim ? [{ e, fim, dias: diasEntre(hoje, fim) }] : [];
+  })
+  .sort((a, b) => a.dias - b.dias);
+const f = raios(pontos.map((p) => p.dias));
+const t = aberturas(pontos.map((p) => p.fim));
+const lugar = (n: number) => `--f:${f[n].toFixed(4)};--t:${t[n].toFixed(4)}`;
+const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort().join(" ") : e.data_encerramento);
+---
+
+<div class="cena" aria-hidden="true" data-cena>
+  {pontos.length > 0 && <i class="mira" style={lugar(0)} />}
+  {
+    pontos.map(({ e, fim, dias }, n) => (
+      <a
+        class:list={["ponto", { perto: dias <= DIAS_ENCERRANDO }]}
+        href={caminho(`edital/${e.id}`)}
+        tabindex="-1"
+        data-id={e.id}
+        data-fonte={e.fonte_id}
+        data-fins={fins(e)}
+        data-dia={diaMes(fim).join(" ")}
+        data-nome={e.titulo}
+        style={lugar(n)}
+      />
+    ))
+  }
+</div>
+
+<script>
+  import "../lib/cena";
+</script>
+
+<style>
+  /* O mesmo lugar do disco em .meio-disco::before; aqui cabem os 180 graus */
+  .cena {
+    position: absolute;
+    left: calc(100% - var(--margem) - var(--R));
+    bottom: 0;
+  }
+  .ponto,
+  .mira {
+    --a: calc(var(--t) * 84.6deg);
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .ponto {
+    --cor: 207 230 219;
+    --miolo: 9%;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    translate: calc(sin(var(--a)) * var(--f) * var(--R) - 50%) calc(50% - cos(var(--a)) * var(--f) * var(--R));
+    background: radial-gradient(
+      closest-side,
+      #fff var(--miolo),
+      rgb(var(--cor)) 17%,
+      rgb(var(--cor) / 0.6) 23%,
+      rgb(var(--cor) / 0.28) 36%,
+      rgb(var(--cor) / 0.08) 62%,
+      transparent
+    );
+  }
+  .ponto.perto {
+    --cor: 255 140 174;
+    --miolo: 4%;
+  }
+  .ponto.fora {
+    opacity: 0.2;
+    scale: 0.55;
+  }
+  .mira {
+    width: 2px;
+    height: var(--R);
+    margin-left: -1px;
+    background: linear-gradient(to top, transparent calc(17% / var(--f)), var(--rosa) 0, #fff); /* sai da borda do sol */
+    transform-origin: 50% 100%;
+    rotate: var(--a);
+    scale: 1 var(--f);
+  }
+  /* Apontado, o ponto diz o dia e o nome. A etiqueta escorrega para nunca sair da largura
+     do disco: no ponto da esquerda ela começa nele, no da direita termina nele. Os pontos
+     do alto, perto do menu, mostram a etiqueta embaixo. */
+  @media (hover: hover) {
+    .ponto:hover {
+      z-index: 1;
+      scale: 1.35;
+    }
+    .ponto:hover::after {
+      content: attr(data-dia) " \2002 " attr(data-nome);
+      --lado: calc(1 + sin(var(--a)) * var(--f));
+      position: absolute;
+      left: 50%;
+      --embaixo: clamp(0, (cos(var(--a)) * var(--f) - 0.7) * 999, 1);
+      bottom: calc(85% - var(--embaixo) * (70% + 2.1rem));
+      translate: calc(-50% * var(--lado)) 0;
+      scale: calc(1 / 1.35);
+      transform-origin: calc(50% * var(--lado)) calc(100% * (1 - var(--embaixo)));
+      max-width: calc(2 * var(--R));
+      overflow: hidden;
+      padding: 0.25rem 0.8rem;
+      border-radius: 99px;
+      background: #fff;
+      color: var(--mata);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 959px) {
+    .cena {
+      display: none; /* sem lugar ao lado do texto, como o disco */
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A mudança sai do centro, como no início */
+    .ponto {
+      transition:
+        opacity 0.3s calc(var(--f) * 0.2s),
+        scale 0.3s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--f) * 0.2s);
+      animation: acende 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--f) * 0.45s) backwards;
+    }
+    .ponto:hover {
+      transition-delay: 0s;
+    }
+    .mira {
+      transition:
+        rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: aponta 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
+    }
+  }
+  @keyframes acende {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+  }
+  @keyframes aponta {
+    from {
+      opacity: 0;
+      rotate: 90deg;
+    }
+  }
+  @media print {
+    .cena {
+      display: none;
+    }
+  }
+</style>

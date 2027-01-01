@@ -1,6 +1,8 @@
 ---
+import Cena from "../components/Cena.astro";
 import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
+import { abertosHoje, lerArquivo } from "../lib/editais";
 import { classeStatus } from "../lib/status";
 
 const selos = [
@@ -24,6 +26,7 @@ const selos = [
       O radar reúne editais de fomento publicados por órgãos do Brasil: apoio à pesquisa, inovação, cultura,
       políticas sociais e outros. O acesso é gratuito e não pede cadastro.
     </p>
+    <Cena editais={abertosHoje(lerArquivo().editais)} />
   </div>
 
   <div class="trilho texto">

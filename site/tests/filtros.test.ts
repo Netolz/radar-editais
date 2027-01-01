@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { combina, palavrasBusca, type ItemLista } from "../src/lib/filtros.ts";
+import { combina, palavrasBusca, trechosAchados, type ItemLista } from "../src/lib/filtros.ts";
 
 const HOJE = "2026-12-30";
 const item: ItemLista = {
@@ -68,4 +68,14 @@ test("busca ignora acento e palavras que todo edital tem", () => {
   assert.equal(palavrasBusca("CNPq n° 27/2026"), "cnpq 27/2026"); // nº, n°, n.º e n. são o mesmo sinal
   assert.equal(palavrasBusca("CNPq N.º 27/2026"), "cnpq 27/2026");
   assert.equal(palavrasBusca("  edital  "), ""); // só palavra genérica: não filtra nada
+});
+
+test("a palavra buscada é achada no texto, com acento, começo de palavra e sigla inteira", () => {
+  const achar = (texto: string, busca: string) => trechosAchados(texto, busca).map(([de, ate]) => texto.slice(de, ate));
+  assert.deepEqual(achar("Saúde e inovação em saúde", "saude"), ["Saúde", "saúde"]);
+  assert.deepEqual(achar("Bolsas de Inovação Tecnológica", "inova"), ["Inova"]); // só o que foi escrito
+  assert.deepEqual(achar("SUS e desenvolvimento sustentável", "sus"), ["SUS"]); // a mesma regra da busca
+  assert.deepEqual(achar("Chamada CNPq nº 27/2026", "chamada cnpq 27/2026"), ["CNPq", "27", "2026"]);
+  assert.deepEqual(achar("Edital de apoio", "edital de"), []);
+  assert.deepEqual(achar("Edital de apoio", ""), []);
 });

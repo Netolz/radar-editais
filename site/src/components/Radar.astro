@@ -609,6 +609,7 @@ const dias = SEMANAS * 7;
   }
   .areas-radar label:has(:checked) {
     background: var(--luz), var(--rosa);
+    box-shadow: var(--brilho);
     color: var(--mata);
   }
   .areas-radar label:has(:focus-visible) {
@@ -1174,6 +1175,19 @@ const dias = SEMANAS * 7;
     .abertura {
       --k: 0.5;
       --col: calc(var(--largura) * 0.48);
+    }
+    /* Com o disco longe do texto, só a área escolhida precisa de pílula */
+    .areas-radar {
+      gap: 0.1rem;
+      margin-left: -0.6rem;
+    }
+    .areas-radar label {
+      padding-inline: 0.6rem;
+      font-size: 0.95rem;
+    }
+    .areas-radar label:not(:hover, :has(:checked)) {
+      background: none;
+      box-shadow: none;
     }
     .tempo > p {
       min-height: 3.1em;

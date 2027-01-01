@@ -71,3 +71,17 @@ export function meses(hoje: string): [string, number][] {
     .filter(([dia]) => dia.endsWith("-01"))
     .map(([dia, n]) => [diaMes(dia)[1], n]);
 }
+
+// Tira de prazos da página Fontes, com a mesma régua: posição de 0 a 1 e fileira de cada
+// ponto, na ordem do prazo. Quem ficaria a menos de VAO do vizinho sobe uma fileira.
+const VAO = 0.04; // um ponto, na tira do celular
+export function tira(dias: number[]): { x: number; fila: number }[] {
+  const ultimo: number[] = []; // até onde cada fileira já está ocupada
+  return dias.map((d) => {
+    const x = d / (SEMANAS * 7);
+    let fila = ultimo.findIndex((u) => x - u >= VAO);
+    if (fila < 0) fila = ultimo.length;
+    ultimo[fila] = x;
+    return { x, fila };
+  });
+}
