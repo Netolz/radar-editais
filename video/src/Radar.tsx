@@ -54,19 +54,18 @@ const Pontos = () => {
         const a = t * 0.94 * (Math.PI / 2);
         const acende = (T.varre + 0.25 + (t + 1) * 0.75) * fps;
         const perto = falta <= 7;
-        const tam = perto ? 16 : 13;
+        const tam = perto ? 76 : 62; // com o halo
+        const cor = perto ? "255 140 174" : "207 230 219";
         return (
           <div
             key={i}
             style={{
               position: "absolute",
-              left: 640 + Math.sin(a) * r - tam / 2,
+              left: 640 + Math.sin(a) * r - tam / 2 + 3 * Math.sin((f / fps) * 0.9 + i * 2.4), // balança, como no site
               top: CHAO - Math.cos(a) * r - tam / 2,
               width: tam,
               height: tam,
-              borderRadius: "50%",
-              background: `radial-gradient(circle at 36% 30%, #fff 8%, ${perto ? `${COR.rosa} 42%, #f0668f` : `${COR.menta} 42%, #7fb8a2`})`,
-              boxShadow: `0 0 11px -1px ${perto ? COR.rosa : COR.menta}, 0 4px 7px rgb(2 30 22 / 0.45)`,
+              background: `radial-gradient(closest-side, #fff ${perto ? 2 : 7}%, rgb(${cor}) 15%, rgb(${cor} / 0.64) 20%, rgb(${cor} / 0.35) 29%, rgb(${cor} / 0.17) 43%, rgb(${cor} / 0.06) 65%, transparent)`,
               opacity:
                 interpolate(falta, [-3, 0], [0, 1], fixo) *
                 interpolate(f, [(T.vira - 0.1) * fps, (T.vira + 0.25) * fps], [1, 0], fixo),
