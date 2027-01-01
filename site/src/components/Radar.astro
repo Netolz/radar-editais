@@ -578,7 +578,7 @@ const dias = SEMANAS * 7;
   /* Áreas: uma fila que corre de lado no celular e quebra em linhas no computador */
   .areas-radar {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.4rem;
     margin: 1rem -1.25rem 0;
     padding: 0.25rem 1.25rem;
     border: 0;
@@ -593,7 +593,9 @@ const dias = SEMANAS * 7;
     min-height: 44px;
     padding-inline: 0.9rem;
     border-radius: 99px;
-    color: var(--menta);
+    background: rgb(207 230 219 / 0.09); /* no celular, a pílula cortada na borda mostra que há mais */
+    color: var(--folha); /* mais clara que a menta: a pílula pode cair no fio aceso de um arco */
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.14);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
@@ -987,7 +989,7 @@ const dias = SEMANAS * 7;
     cursor: pointer;
   }
   .tempo > p {
-    margin: 0.4rem 0 0;
+    margin: 0.4rem 0 0.6rem;
     min-height: 3.1em;
     color: #fff;
     font-size: 0.95rem;
@@ -1073,16 +1075,12 @@ const dias = SEMANAS * 7;
   @media (min-width: 640px) {
     .areas-radar {
       flex-wrap: wrap;
-      gap: 0.4rem;
       margin: 1.1rem 0 0;
       padding: 0;
       overflow: visible;
     }
     .areas-radar label {
       padding-inline: 0.8rem;
-      background: rgb(207 230 219 / 0.09); /* a pílula começa na margem, como a busca */
-      color: var(--folha); /* mais clara que a menta: a pílula pode cair no fio aceso de um arco */
-      box-shadow: inset 0 1px rgb(255 255 255 / 0.14);
     }
   }
   @media (min-width: 960px) {
@@ -1135,8 +1133,20 @@ const dias = SEMANAS * 7;
       gap: var(--vao);
     }
     .ficha {
+      position: relative;
       margin: 0;
-      padding: 1.25rem 1.1rem 1.25rem 1.5rem;
+      padding: 1.25rem 1.5rem;
+    }
+    /* Lado a lado no canto de baixo: o título usa a largura toda */
+    .passos {
+      position: absolute;
+      right: 1.1rem;
+      bottom: 1.1rem;
+      grid-auto-flow: column;
+      gap: 0.5rem;
+    }
+    .conteudo p:last-child {
+      max-width: calc(100% - 6.5rem);
     }
     .tempo {
       display: grid;

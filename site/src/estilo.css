@@ -19,9 +19,12 @@
   --luz: linear-gradient(rgb(255 255 255 / 0.35), transparent 60%);
   --vidro: linear-gradient(165deg, rgb(207 230 219 / 0.17), rgb(207 230 219 / 0.05));
   --quina: inset 0 1px rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(207 230 219 / 0.1);
+  --xis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' stroke='%2305372a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m1 1 8 8M9 1 1 9'/%3E%3C/svg%3E");
   --canto: 1.75rem; /* bloco; o que fica dentro dele é pílula ou círculo */
   color-scheme: light;
   accent-color: var(--verde);
+  caret-color: var(--verde);
+  scrollbar-color: #8fa39b var(--folha);
 }
 
 *,
@@ -241,6 +244,9 @@ nav a {
 nav a:hover {
   background: rgb(207 230 219 / 0.16);
 }
+.topo nav {
+  margin-right: -12px; /* os três pontos, e não o botão em volta, param na margem */
+}
 @media (max-width: 479px) {
   .topo {
     column-gap: 0.5rem;
@@ -249,7 +255,7 @@ nav a:hover {
     gap: 0;
   }
   .topo nav a {
-    padding-inline: 0.4rem;
+    padding-inline: 0.75rem;
   }
   .topo nav > a:last-of-type {
     display: none; /* "Sobre" não cabe com o ícone: fica dentro de "Mais opções" */
@@ -376,6 +382,17 @@ nav a:hover {
 .campo::placeholder {
   color: #5c7169;
   opacity: 1;
+}
+.campo:placeholder-shown {
+  text-overflow: ellipsis;
+}
+/* O "limpar" da busca, com o mesmo X dos filtros escolhidos */
+.campo::-webkit-search-cancel-button {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  background: var(--xis) center / 0.7rem 0.7rem no-repeat;
+  cursor: pointer;
 }
 select.campo {
   appearance: none;
@@ -513,9 +530,6 @@ select.campo {
   }
   .pe nav {
     margin-inline: -1.1rem;
-  }
-  .topo nav {
-    margin-right: -12px; /* os três pontos, e não o botão em volta, param na margem */
   }
 }
 

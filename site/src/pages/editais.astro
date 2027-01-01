@@ -88,12 +88,12 @@ const filtros = [
     <section aria-label="Resultados">
       <noscript><p>A busca e os filtros precisam de JavaScript; a lista abaixo funciona sem ele.</p></noscript>
       <div class="contagem">
-        <p class="larga" role="status" data-contagem tabindex="-1">{abertos} editais</p>
+        <p class="larga" role="status" data-contagem tabindex="-1">{abertos} editais em aberto</p>
         <button type="button" class="link" data-limpar hidden>Limpar tudo</button>
       </div>
       <p class="escolhidos" data-escolhidos hidden></p>
       <div class="nada" data-nada hidden>
-        <p>Tente uma palavra mais curta ou tire um dos filtros.</p>
+        <p data-dica>Tente uma palavra mais curta ou tire um dos filtros.</p>
         <button type="button" class="botao" data-limpar>Ver todos em aberto</button>
       </div>
 
@@ -112,6 +112,11 @@ const filtros = [
       <p hidden data-encerrados>
         <button type="button" class="botao claro"></button>
       </p>
+      <div class="subir" data-subir hidden>
+        <button type="button" aria-label="Voltar para a busca" title="Voltar para a busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7" /></svg>
+        </button>
+      </div>
     </section>
   </div>
 </Base>
@@ -133,6 +138,8 @@ const filtros = [
   const detalhes = document.querySelector("details")!;
   const escolhidos = document.querySelector<HTMLElement>("[data-escolhidos]")!;
   const nada = document.querySelector<HTMLElement>("[data-nada]")!;
+  const dica = document.querySelector<HTMLElement>("[data-dica]")!;
+  const subir = document.querySelector<HTMLElement>("[data-subir]")!;
   const selects = [...detalhes.querySelectorAll("select")];
 
   const itens = [...lista.querySelectorAll<HTMLElement>("[data-e]")].map((li) => {
@@ -200,13 +207,18 @@ const filtros = [
       );
     }
     contagem.textContent = visiveis.length
-      ? plural(visiveis.length, "edital").replace("editals", "editais")
+      ? plural(visiveis.length, "edital").replace("editals", "editais") + (filtros.get("status") ? "" : " em aberto")
       : "Nenhum edital encontrado";
 
     nada.hidden = visiveis.length > 0;
     const usados = selects.filter((s) => s.value);
     quantos.textContent = usados.length ? ` (${usados.length})` : "";
-    limpar.hidden = !filtros.size;
+    limpar.hidden = !filtros.size || !visiveis.length; // sem resultado, o botão grande já faz isso
+    dica.textContent = !usados.length
+      ? "Tente uma palavra mais curta ou o nome do órgão."
+      : filtros.get("q")
+        ? "Tente uma palavra mais curta ou tire um dos filtros."
+        : "Nenhum edital junta estes filtros. Tire um deles.";
     escolhidos.hidden = !usados.length;
     escolhidos.replaceChildren(
       ...usados.map((s) => {
@@ -261,6 +273,12 @@ const filtros = [
       contagem.focus(); // o botão some; o foco não pode sumir com ele
     }),
   );
+  // A lista é longa e a busca fica no alto: o botão aparece quando ela sai da tela.
+  new IntersectionObserver(([alto]) => (subir.hidden = alto.isIntersecting)).observe(form);
+  subir.addEventListener("click", () => {
+    document.querySelector<HTMLElement>("main")!.focus({ preventScroll: true }); // o próximo Tab é a busca
+    scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  });
   encerrados.addEventListener("click", () => {
     (form.elements.namedItem("status") as HTMLSelectElement).value = "todos";
     aplicar();
@@ -360,6 +378,9 @@ const filtros = [
     }
     .grade select::picker(select) {
       width: anchor-size(width);
+      /* Para baixo sempre que couberem umas seis opções; senão, para cima */
+      position-try-order: normal;
+      min-height: calc-size(max-content, min(size, 17rem));
       max-height: min(33rem, 100% - 1rem); /* 100% é o que sobra de tela para esse lado */
       margin-block: 0.4rem;
       padding: 0.5rem;
@@ -468,11 +489,13 @@ const filtros = [
     align-items: center;
     gap: 1rem;
     min-height: 3.5rem;
+    padding-block: 0.75rem; /* só conta quando o texto tem duas linhas */
   }
   .contagem p {
     margin: 0;
     color: var(--mata);
-    font-size: 1.3rem;
+    font-size: 1.5rem;
+    text-wrap: balance;
     outline: 0;
   }
   .escolhidos {
@@ -503,10 +526,9 @@ const filtros = [
   .escolhidos :global(button::after) {
     content: "";
     flex: none;
-    width: 0.7rem;
-    height: 0.7rem;
-    background: linear-gradient(45deg, transparent 43%, currentColor 0 57%, transparent 0),
-      linear-gradient(-45deg, transparent 43%, currentColor 0 57%, transparent 0);
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--xis) center / contain no-repeat;
   }
   .contagem .link {
     flex: none;
@@ -528,7 +550,7 @@ const filtros = [
     border-top: 0;
   }
   .lista :global(.grupo h2) {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
   }
   .lista :global(small) {
     margin-left: 0.2em;
@@ -565,6 +587,46 @@ const filtros = [
   [data-encerrados] {
     margin-top: 1.5rem;
   }
+  /* Acompanha a tela por cima da lista e para no fim dela, antes do rodapé */
+  .subir {
+    position: sticky;
+    z-index: 2;
+    bottom: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    height: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .subir button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    translate: 0 -100%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 60%), var(--mata);
+    box-shadow: 0 0.75rem 1.5rem -0.5rem rgb(2 25 18 / 0.5);
+    color: #fff;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .subir button:hover {
+    background: var(--verde);
+  }
+  .subir svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   @media (min-width: 960px) {
     .mesa {
       grid-template-columns: var(--lateral) 1fr;
@@ -584,7 +646,7 @@ const filtros = [
       min-height: 3.5rem;
       padding: 0;
       background: none;
-      font-size: 1.3rem;
+      font-size: 1.5rem;
       font-stretch: 118%;
       font-weight: 700;
       letter-spacing: -0.02em;

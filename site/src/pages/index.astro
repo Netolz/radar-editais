@@ -156,14 +156,23 @@ const secoes = [
 
   /* Áreas: o bloco rosa, com os nomes no lugar da imagem. O bloco passa da margem; o texto, não. */
   .areas {
-    --fora: max(0.5rem, var(--margem) - 3rem);
+    --fora: max(0px, var(--margem) - 3rem); /* no celular, de ponta a ponta */
+    --fio: rgb(255 255 255 / 0.55);
+    --vidro-rosa: rgb(255 255 255 / 0.2);
     margin: clamp(3.5rem, 8vw, 6rem) var(--fora) 0;
     padding: clamp(2.5rem, 6vw, 4.5rem) calc(var(--margem) - var(--fora));
-    border-radius: 2.25rem;
+    /* O "hoje" visto de perto: as mesmas quatro placas, agora dentro da luz */
     background:
-      radial-gradient(70% 120% at 10% 0, #ffdbe5, transparent),
-      radial-gradient(60% 120% at 100% 100%, #f47a9d, transparent),
-      var(--rosa);
+      radial-gradient(circle at 86% 100%, transparent 5rem, var(--vidro-rosa) 8.9rem, var(--fio) 9rem, transparent 9.1rem),
+      radial-gradient(circle at 86% 100%, transparent 9rem, var(--vidro-rosa) 14.9rem, var(--fio) 15rem, transparent 15.1rem),
+      radial-gradient(circle at 86% 100%, transparent 15rem, var(--vidro-rosa) 21.9rem, var(--fio) 22rem, transparent 22.1rem),
+      radial-gradient(circle at 86% 100%, transparent 22rem, var(--vidro-rosa) 29.9rem, var(--fio) 30rem, transparent 30.1rem),
+      linear-gradient(100deg, #ffc9d7, var(--rosa) 70%);
+  }
+  @media (min-width: 640px) {
+    .areas {
+      border-radius: 2.25rem;
+    }
   }
   .areas ul {
     display: flex;
@@ -182,11 +191,14 @@ const secoes = [
     font-size: clamp(1.5rem, 1rem + 2.3vw, 2.9rem);
     line-height: 1.1;
     letter-spacing: -0.025em;
-    text-decoration-color: transparent;
-    transition: text-decoration-color 0.15s;
+    text-decoration: none;
+    transition: opacity 0.2s;
   }
-  .areas li a:hover {
-    text-decoration-color: currentColor;
+  /* Apontar uma área apaga as outras, como no radar */
+  @media (hover: hover) {
+    .areas ul:has(a:hover) a:not(:hover) {
+      opacity: 0.68; /* menos que isso some no rosa: 3:1 é o mínimo da letra grande */
+    }
   }
   .areas :focus-visible {
     outline-color: var(--mata);
@@ -206,6 +218,11 @@ const secoes = [
     max-width: 58ch;
     font-size: 1.05rem;
   }
+  @media (min-width: 960px) {
+    .explica {
+      margin-top: 1.5rem; /* na altura do título ao lado */
+    }
+  }
   .fontes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -215,6 +232,7 @@ const secoes = [
     list-style: none;
   }
   .fontes li {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -229,6 +247,16 @@ const secoes = [
     padding-block: 0.6rem;
     font-size: 1.05rem;
     font-weight: 600;
+    text-decoration: none;
+  }
+  /* A linha toda leva aos editais da fonte */
+  .fontes a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .fontes li:hover a {
+    text-decoration: underline;
   }
   .fontes span {
     white-space: nowrap;

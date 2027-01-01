@@ -134,8 +134,8 @@ const grupos = [
     inset: auto;
     top: 4.250rem; /* navegador sem anchor() */
     top: calc(anchor(bottom, 3.750rem) + 0.5rem);
-    right: var(--margem);
-    width: calc(100% - 2.5rem);
+    right: calc(var(--margem) - 12px); /* termina junto com o botão */
+    width: calc(100% - 2.5rem + 24px);
     margin: 0;
     padding: 1rem 0.5rem;
     border: 0;
@@ -218,7 +218,7 @@ const grupos = [
         overlay 0.18s allow-discrete;
     }
     .opcoes:popover-open {
-      clip-path: circle(145% at var(--icone));
+      clip-path: circle(190% at var(--icone)); /* com folga, para não cortar a sombra */
       transition-duration: 0.4s;
       transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
       @starting-style {
