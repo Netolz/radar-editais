@@ -1,16 +1,25 @@
 ---
 import Base from "../layouts/Base.astro";
 import { caminho } from "../lib/caminhos";
-import { dataHora, lerSaude } from "../lib/editais";
+import { abertosHoje, dataHora, lerArquivo, lerSaude } from "../lib/editais";
+import { encerramento } from "../lib/status";
 
-const fontes = Object.entries(lerSaude()).sort(([, a], [, b]) => a.nome.localeCompare(b.nome, "pt-BR"));
+const abertos = abertosHoje(lerArquivo().editais);
+const fontes = Object.entries(lerSaude())
+  .sort(([, a], [, b]) => a.nome.localeCompare(b.nome, "pt-BR"))
+  // o último dia de cada edital em aberto, para o navegador refazer a conta
+  .map(([id, f]) => ({
+    ...f,
+    id,
+    fins: abertos.filter((e) => e.fonte_id === id).map((e) => encerramento(e, "9999-12-31")),
+  }));
 const FREQUENCIA = { A: "2 vezes por dia", B: "1 vez por dia", C: "1 vez por semana" };
 const SITUACAO = {
   ok: ["s-aberto", "funcionando"],
   falha: ["s-retirado", "com falha"],
   zerada: ["s-encerrando", "sem editais"],
 };
-const comProblema = fontes.filter(([, f]) => f.situacao !== "ok").length;
+const comProblema = fontes.some((f) => f.situacao !== "ok");
 ---
 
 <Base
@@ -32,16 +41,24 @@ const comProblema = fontes.filter(([, f]) => f.situacao !== "ok").length;
   <div class="trilho">
     <ul class="lista">
       {
-        fontes.map(([id, f]) => (
+        fontes.map((f) => (
           <li>
-            <h2><a href={f.url_institucional ?? f.url} rel="noopener">{f.nome}</a></h2>
-            <p><span class={`selo ${SITUACAO[f.situacao][0]}`}>{SITUACAO[f.situacao][1]}</span></p>
-            <p class="leitura">
-              <span>Última leitura boa: {f.ultima_coleta_ok ? dataHora(f.ultima_coleta_ok) : "nenhuma"}</span>
-              <span class="suave">Lida {FREQUENCIA[f.prioridade]}</span>
+            <p class="conta">
+              <b class="larga" data-fins={JSON.stringify(f.fins)}>{f.fins.length}</b> em aberto
             </p>
-            <a class="botao claro" href={caminho("editais") + `?fonte=${id}`}>
-              Ver editais<span class="so-leitor"> de {f.nome}</span>
+            <div>
+              <h2><a href={caminho("editais") + `?fonte=${f.id}`}>{f.nome}</a></h2>
+              <p class="suave">Leitura {FREQUENCIA[f.prioridade]}</p>
+            </div>
+            <p class="leitura">
+              <span class={`selo ${SITUACAO[f.situacao][0]}`}>{SITUACAO[f.situacao][1]}</span>
+              <span>
+                {f.situacao === "ok" ? "Lida em" : "Última leitura boa:"}{" "}
+                {f.ultima_coleta_ok ? dataHora(f.ultima_coleta_ok) : "nenhuma"}
+              </span>
+            </p>
+            <a class="site" href={f.url_institucional ?? f.url} rel="noopener">
+              Site oficial<span class="so-leitor">: {f.nome}</span>
             </a>
           </li>
         ))
@@ -50,42 +67,131 @@ const comProblema = fontes.filter(([, f]) => f.situacao !== "ok").length;
   </div>
 </Base>
 
+<script>
+  import { hojeSaoPaulo } from "../lib/status";
+
+  const hoje = hojeSaoPaulo();
+  document.querySelectorAll<HTMLElement>("[data-fins]").forEach((el) => {
+    const fins: (string | null)[] = JSON.parse(el.dataset.fins!);
+    el.textContent = String(fins.filter((fim) => !fim || fim >= hoje).length);
+  });
+</script>
+
 <style>
   .lista {
     padding-top: 1rem;
   }
+  /* A mesma linha da lista de editais: número grande, nome e situação */
   li {
+    position: relative;
     display: grid;
-    gap: 0.75rem 2rem;
-    justify-items: start;
+    grid-template-columns: 4.6rem 1fr auto;
     align-items: center;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--linha);
+    gap: 0.2rem 1rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--linha);
+  }
+  li:first-child {
+    border-top: 0;
   }
   li p {
     margin: 0;
+  }
+  .conta {
+    grid-row: 1 / 4;
+    align-self: start;
+    color: var(--mata);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .conta b {
+    display: block;
+    font-size: 2.1rem;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  li div {
+    grid-column: 2 / 4;
   }
   h2 {
     font-size: 1.35rem;
   }
   h2 a {
     color: var(--mata);
-    text-decoration-color: #8fb0a3;
+    text-decoration: none;
   }
-  h2 a:hover {
-    text-decoration-color: currentColor;
+  /* A linha toda abre os editais da fonte; o site oficial fica por cima */
+  h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
-  .leitura span {
-    display: block;
-    font-weight: 600;
+  /* No celular, a situação e o site oficial dividem uma linha; a leitura vai na de baixo */
+  .leitura {
+    display: contents;
+    font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
   }
-  .leitura .suave {
-    font-weight: 400;
+  .selo {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+  .selo + span {
+    grid-area: 3 / 2 / auto / 4;
+  }
+  .site {
+    grid-area: 2 / 3;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+  }
+  @media (hover: hover) {
+    h2 a::after {
+      inset-inline: -1.25rem;
+      border-radius: 1.25rem;
+      transition: background-color 0.15s;
+    }
+    li:hover h2 a::after {
+      background-color: rgb(0 105 76 / 0.06);
+    }
+    li:hover h2 a {
+      text-decoration: underline;
+    }
+  }
+  h2 a:focus-visible {
+    outline: 0;
+  }
+  li:has(h2 a:focus-visible) {
+    outline: 3px solid var(--verde);
+    outline-offset: 3px;
   }
   @media (min-width: 760px) {
     li {
-      grid-template-columns: minmax(0, 5fr) minmax(8rem, 2fr) minmax(18rem, 4fr) auto;
+      grid-template-columns: 5.2rem minmax(0, 1fr) minmax(0, 20rem) auto;
+      column-gap: 1.75rem;
+      padding-block: 1.5rem;
+    }
+    .conta,
+    li div,
+    .site {
+      grid-area: auto;
+    }
+    .conta {
+      font-size: 0.95rem;
+    }
+    .conta b {
+      font-size: 2.75rem;
+    }
+    .leitura {
+      display: grid;
+      gap: 0.3rem;
+    }
+    .leitura span {
+      grid-area: auto;
     }
   }
 </style>

@@ -30,6 +30,7 @@ const selos = [
     <section id="video">
       <h2>O radar em 12 segundos</h2>
       <div class="video">
+        <div class="tela">
         <video
           controls
           playsinline
@@ -41,6 +42,25 @@ const selos = [
           src={caminho("radar.mp4")}
           aria-label="Vídeo sem som sobre como o radar funciona"
           aria-describedby="video-texto"></video>
+        <button type="button" hidden>
+          <span class="botao">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"></path></svg>
+            <span>Assistir ao vídeo</span>
+          </span>
+        </button>
+        </div>
+        <script is:inline>
+          // Antes do play, só o cartaz e um botão nosso; os controles do navegador chegam com o vídeo.
+          {
+            const [video, tocar] = document.querySelector(".tela").children;
+            video.controls = tocar.hidden = false;
+            tocar.onclick = () => {
+              tocar.hidden = video.controls = true;
+              video.focus();
+              video.play();
+            };
+          }
+        </script>
         <p id="video-texto">
           Todo edital tem um último dia. O radar lê as fontes oficiais e marca cada prazo. O que fecha primeiro
           aparece primeiro. O vídeo não tem som.
@@ -117,8 +137,54 @@ const selos = [
     border-radius: var(--canto);
     background: var(--mata);
   }
+  .tela {
+    position: relative;
+    margin-top: 0.35rem;
+  }
+  /* O cartaz inteiro é o botão */
+  .tela button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 0;
+    border-radius: var(--canto);
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .tela button:active {
+    scale: none;
+  }
+  .tela .botao {
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    background: var(--luz), var(--rosa);
+    color: var(--mata);
+  }
+  .tela button:hover .botao {
+    background: #fff;
+  }
+  .tela svg {
+    width: 20px;
+    fill: currentColor;
+  }
+  @media (max-width: 559px) {
+    /* só o triângulo: o nome cobriria o desenho */
+    .tela .botao {
+      width: 48px;
+      padding: 0;
+    }
+    .tela .botao span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
   .video p {
     margin-top: 0.9rem;
+    max-width: 62ch;
     color: var(--suave);
     font-size: 1rem;
   }

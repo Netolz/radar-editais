@@ -29,11 +29,11 @@ const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 const ficha = [
   ["Quem pode participar", e.publico_alvo.join(", ")],
   ["Tipo de apoio", e.tipo_apoio.join(", ")],
-  ["Temas", e.temas.map(nomeTema).join(", ")],
+  ["Temas", e.temas],
   ["Abrangência", e.abrangencia.map(nomeAbrangencia).join(", ")],
   ["Valor total", e.valor_total && reais(e.valor_total)],
   ["Valor por projeto", e.valor_por_projeto && reais(e.valor_por_projeto)],
-].filter(([, valor]) => valor);
+].filter(([, valor]) => valor?.length) as [string, string | string[]][];
 const dia = (iso: string) => formatarData(iso.slice(0, 10));
 ---
 
@@ -90,7 +90,18 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
             <section>
               <h2>Sobre a chamada</h2>
               <dl>
-                {ficha.map(([nome, valor]) => <div><dt>{nome}</dt><dd>{valor}</dd></div>)}
+                {ficha.map(([nome, valor]) => (
+                  <div>
+                    <dt>{nome}</dt>
+                    {typeof valor === "string" ? (
+                      <dd>{valor}</dd>
+                    ) : (
+                      <dd class="temas">
+                        {valor.map((t) => <a href={caminho("editais") + `?tema=${t}`}>{nomeTema(t)}</a>)}
+                      </dd>
+                    )}
+                  </div>
+                ))}
               </dl>
             </section>
           )
@@ -378,6 +389,33 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
   dd::first-letter {
     text-transform: uppercase;
   }
+  /* Cada tema é uma pílula: "Ciência, tecnologia e inovação" tem vírgula no nome */
+  .temas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+  .temas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.2rem 0.9rem;
+    border-radius: 99px;
+    background: var(--folha);
+    color: var(--mata);
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+  .temas a:hover {
+    background: var(--linha);
+  }
+  @media (pointer: coarse) {
+    .temas a {
+      min-height: 44px;
+    }
+  }
   .links {
     margin: 0;
     padding: 0;
@@ -397,6 +435,9 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
     dl div {
       grid-template-columns: 12rem 1fr;
     }
+    .temas {
+      margin-block: -0.35rem; /* a pílula é mais alta que a linha de texto ao lado */
+    }
     .datas li {
       grid-template-columns: 10rem 1fr; /* os nomes alinham com a tabela de baixo */
     }
@@ -414,11 +455,13 @@ const dia = (iso: string) => formatarData(iso.slice(0, 10));
       grid-column: 2;
       position: sticky;
       top: 1rem;
-      margin: -2.5rem 0 0;
+      margin: -8rem 0 0; /* entra na cena, ao lado do título */
       padding: 2rem 1.75rem;
     }
-    h1 {
-      max-width: 21em;
+    /* o texto do topo para antes da coluna do painel */
+    h1,
+    header p {
+      max-width: min(21em, 100% - 24rem);
     }
   }
 </style>

@@ -16,7 +16,11 @@ import { caminho } from "../lib/caminhos";
 </Base>
 
 <style>
+  /* Topo e rodapé são uma cena só: sem linha e sem luz na emenda */
   div {
+    background:
+      radial-gradient(44rem 24rem at 8% -4rem, rgb(11 97 74 / 0.75), transparent) border-box,
+      var(--mata);
     padding-block: clamp(2rem, 8vw, 6rem) clamp(3rem, 10vw, 8rem);
   }
   p {
@@ -27,6 +31,8 @@ import { caminho } from "../lib/caminhos";
   }
   :global(main + .rodape) {
     margin-top: 0;
-    border-top: 1px solid rgb(207 230 219 / 0.22);
+    background:
+      radial-gradient(50rem 60% at 80% 60%, rgb(15 115 88 / 0.6), transparent),
+      var(--mata);
   }
 </style>
