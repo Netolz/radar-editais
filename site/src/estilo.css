@@ -620,10 +620,61 @@ select.campo {
   details,
   .pular,
   .volta,
-  .botao.claro,
+  .botao:not([href^="http"]),
   .pe,
-  [data-mais] {
+  [data-mais],
+  .abertura .disco,
+  .abertura .mesa,
+  .abertura .leitura,
+  .areas-radar,
+  [data-limpar] {
     display: none !important;
+  }
+  .abertura .cena {
+    padding-block: 1rem 0 !important;
+  }
+  .chamada strong {
+    color: inherit !important;
+  }
+  .botao,
+  .selo,
+  .painel,
+  .temas a {
+    display: inline !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .painel {
+    display: block !important;
+    margin: 0 0 1.25rem !important;
+  }
+  .temas {
+    display: block !important;
+    margin: 0 !important;
+  }
+  .temas a + a::before {
+    content: ", ";
+  }
+  .corpo,
+  .corpo .conteudo {
+    display: block !important;
+  }
+  .corpo section,
+  .visto {
+    margin-top: 1.75rem !important;
+  }
+  li,
+  dl > div {
+    break-inside: avoid;
+  }
+  h2 {
+    break-after: avoid;
+  }
+  .tira,
+  .tira i,
+  .datas li,
+  .datas li::before {
+    print-color-adjust: exact;
   }
   .rodape {
     margin-top: 2rem;
@@ -634,7 +685,7 @@ select.campo {
     padding: 0 0 0.5rem;
     font-size: 1.1rem;
   }
-  .botao[href]::after {
+  .botao::after {
     content: ": " attr(href);
     font-weight: 400;
   }
