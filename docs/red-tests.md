@@ -101,3 +101,62 @@ Limitações aceitas, sem correção agora:
 - Aviso de suspensão sem data nova não muda o status: o prazo que está na página continua valendo.
 - O teste de acesso pelo GitHub (run 52846498551) ficou na fila por uma instabilidade do próprio GitHub em 30/12/2026. É preciso ler o resultado antes de ligar o robô na fase 3.
 - Execução agendada e push ao mesmo tempo que o do robô só existem a partir da fase 3.
+
+## Rodada 5 — coleta, dados e robô, 02/01/2027
+
+Feita com o site no ar: histórico das execuções do GitHub, coleta completa de verdade, prazos comparados com as páginas oficiais e falhas simuladas. Achou 10 problemas: 3 graves e 7 médios. Todos foram corrigidos; os de código Python ganharam teste que falhava antes.
+
+| Gravidade | Onde | O que quebrava | O que foi feito |
+| --- | --- | --- | --- |
+| Grave | `radar.yml` | O GitHub atrasa o agendamento de 5 a 8 horas: a coleta das 7h17 rodou às 14h54 e às 15h12, e a das 16h17, depois das 21h30 | Dispara a cada 2 horas; `coleta/agenda.py` só deixa coletar no primeiro disparo depois das 5h e no primeiro depois das 15h |
+| Grave | `__main__.py` | Uma fonte que entregasse a lista pela metade passava como coleta boa, e em 4 coletas o resto viraria "retirado da fonte" | Mais da metade dos abertos (e mais de 3) sumindo de uma vez é "lista incompleta": alarme, sem contar ausência; na 4ª vez seguida, vale como mudança |
+| Grave | `fapesp.py` | O período "29/01 a 30/04/2027" perdia a abertura: a chamada CEPID aparecia como aberta antes de abrir | A primeira data do período vira abertura, e o edital sai como "previsto" |
+| Médio | `radar.yml` | Se o GitHub recusasse uma issue de aviso, a coleta boa não era publicada | O aviso não impede a publicação; a coleta seguinte refaz as issues |
+| Médio | `radar.yml` | Recusa passageira do Pages deixava o site velho até a próxima coleta | Segunda tentativa na mesma execução |
+| Médio | `normalizar.py` | Data com espaço na barra ("21 /12/2026", no CNPq 40/2026) não era lida | Aceita o espaço |
+| Médio | `transferegov.py` | O edital do módulo Parcerias levava a uma página de dados crus | Leva à página pública do programa, que abre sem login |
+| Médio | `transferegov.py` | Órgão do módulo Parcerias todo em maiúsculas | Sai escrito normal ("Estado de Roraima") |
+| Médio | `index.astro`, `sobre.astro` | O site prometia atualização às 7h e às 16h, o que não acontecia | Diz "duas vezes por dia, de manhã e à tarde" |
+| Médio | `agenda.py` | Arquivo de saúde sem a data da última coleta derrubava a agenda, e o robô pararia de coletar | Sem data legível, coleta |
+
+O que resistiu ao teste:
+
+- Coleta completa nesta máquina em 2 min 25 s: 152 editais, as 9 fontes com a mesma quantidade publicada.
+- 37 de 37 prazos futuros de CNPq, FAPESP, Capes e Embrapii achados nas páginas oficiais; os links de FINEP e Transferegov e os dos editais sem data respondem.
+- A consulta pública do Transferegov mostra 1 programa de Parcerias recebendo propostas, o mesmo do radar.
+- Com o relógio em 2028, todos os testes de Python e do site passam.
+
+Limitações aceitas, sem correção agora:
+
+- 10 chamadas da FINEP, de 2015 a 2025, seguem em "sem dia marcado", porque a própria FINEP as mostra como abertas. O resumo diz quando foram publicadas.
+- O BNDES continua recusando o GitHub (issue nº 5).
+- Build que quebra depois do commit dos dados só avisa por e-mail do GitHub.
+
+## Rodada 6 — site e design, 02/01/2027
+
+Feita com dados extremos (nenhum edital, um só, 600, título de 500 letras, texto com código malicioso, todas as fontes com falha), alto contraste, zoom de 200%, telas de notebook, impressão, 52 buscas e a apresentação de 04/01 ensaiada com o relógio adiantado. Achou 8 problemas: 3 graves e 5 médios. Todos foram corrigidos.
+
+| Gravidade | Onde | O que quebrava | O que foi feito |
+| --- | --- | --- | --- |
+| Grave | `filtros.ts`, busca | "bolsa" achava 11 editais e "bolsas", 2; "São Paulo" achava 1 dos 19 | Singular e plural são a mesma palavra, e a sigla do estado vale pelo nome |
+| Grave | `Radar.astro` | Em notebook (1536 × 730, 1366 × 641, 1280 × 585) o "hoje" e a linha do tempo ficavam cortados na primeira tela | Medidas próprias para tela baixa |
+| Grave | `estilo.css`, alto contraste do Windows | Faixa branca em cima do menu, e pontos e barras invisíveis | Faixa na cor do fundo; pontos, mira e barras guardam a cor |
+| Médio | busca e filtros | "ONG", "universidade" e "meio ambiente" não achavam nada ou quase nada; os filtros mostravam só "ICT", "OSC" e a sigla do estado | Nome por extenso na tela, e a busca aceita os dois |
+| Médio | `estilo.css` | Texto comprido sem espaço passava da largura da tela | Quebra dentro da palavra |
+| Médio | `radar.ts` | A partir de 2 de janeiro a régua começava em "fev" | Abre com o mês de hoje |
+| Médio | `estilo.css`, impressão | O início gastava duas páginas com o radar apagado, o link oficial saía em duas colunas e os pontos da página Fontes sumiam | Regras de impressão revistas nas cinco páginas |
+| Médio | `editais.astro` | Busca de duas palavras sem resultado sugeria "uma palavra mais curta" | A dica muda com a busca e com os filtros |
+
+O que resistiu ao teste:
+
+- Código malicioso num título ou resumo aparece como texto e não roda.
+- Sem dados, com um edital ou com todas as fontes em falha, o site monta e todas as páginas ficam inteiras.
+- 157 páginas sem link interno quebrado, e 43 arquivos de agenda válidos.
+- Lighthouse no celular: 100 nas cinco páginas. Contraste, teclado, "reduzir movimento" e leitura sem JavaScript, sem falha.
+- Com 600 editais a lista abre em 2 s e filtra em até 0,7 s num celular simulado, 4 vezes mais lento.
+
+Limitações aceitas, sem correção agora:
+
+- Com centenas de editais com data, o radar do início vira uma nuvem de pontos (hoje são 43). Rever na fase 4a.
+- Três pares de chamadas têm o mesmo nome na fonte e, por isso, o mesmo título de página.
+- Safari, Firefox e celular de verdade continuam sem teste.

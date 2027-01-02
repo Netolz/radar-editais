@@ -190,8 +190,8 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 
 ## Estado atual
 - Fase concluída: 3 (no ar, 30/12/2026). Próxima: 4a (importar as 179 fontes)
-- No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml às
-  7h17 e 16h17. Visual refeito em 30/12/2026 e, em 31/12/2026, de cor chapada para
+- No ar: https://netolz.github.io/radar-editais/, atualizado pelo radar.yml de manhã
+  e à tarde (regra 8). Visual refeito em 30/12/2026 e, em 31/12/2026, de cor chapada para
   "vidro aceso": mesmas cores, letra e funcionamento, com luz e material
   (docs/design/DESIGN.md, seção Luz). Em 01/01/2027, editais como bolinhas de luz
   que balançam, e cena mais leve; no mesmo dia, polimento de todas as páginas
@@ -218,14 +218,19 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
     marcador e Embrapii zerada abriram issue, dois disparos juntos gravaram sem
     conflito; a coleta boa no main fechou as issues.
 - Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 feito em
-  30/12/2026 (rodada 4: 1 bloqueador, 7 graves e 10 médios, todos corrigidos).
+  30/12/2026 (rodada 4: 1 bloqueador, 7 graves e 10 médios, todos corrigidos); fase 3
+  feito em 02/01/2027, antes da apresentação de 04/01 (rodada 5, coleta e robô: 3
+  graves e 7 médios; rodada 6, site e design: 3 graves e 5 médios; todos corrigidos).
 - Pendências:
   - BNDES recusa conexão vinda do GitHub Actions desde 30/12/2026 (em 09/12
     respondia). Os 6 editais ficam com a última leitura boa, a página Fontes diz
     "com falha" e o robô tenta duas vezes por dia; a issue abre e fecha sozinha.
     Não contornar com proxy. Diagnóstico e saídas em docs/fontes/bndes.md.
   - "7 dias se atualizando sozinho" (fase 3): conferir a partir de 06/01/2027, no
-    começo da fase 4, se há commits "Coleta de ..." nos dois horários de cada dia.
+    começo da fase 4, se há commits "Coleta de ..." de manhã e à tarde em cada dia. O
+    disparo a cada 2 horas é de 02/01/2027; antes, o GitHub atrasava de 5 a 8 horas.
+  - Fase 4a: com 600 editais o site aguenta (teste de 02/01/2027), mas o radar do
+    início vira uma nuvem de pontos. Decidir o que ele mostra quando passar de uns 150.
   - "3 dias seguidos sem erro" (fase 2) só se prova com o robô no ar: conferir o
     campo sem_falha_desde de cada fonte A em data/saude_fontes.json, a partir do
     dia 02/01/2027. É o Claude quem confere, no começo da fase 4.

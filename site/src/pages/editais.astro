@@ -96,7 +96,7 @@ const filtros = [
       </div>
       <p class="escolhidos" data-escolhidos hidden></p>
       <div class="nada" data-nada hidden>
-        <p data-dica>Tente uma palavra mais curta ou tire um dos filtros.</p>
+        <p data-dica>Tente outra palavra ou tire um dos filtros.</p>
         <button type="button" class="botao" data-limpar>Ver todos em aberto</button>
       </div>
 
@@ -234,11 +234,10 @@ const filtros = [
     const usados = selects.filter((s) => s.value);
     quantos.textContent = usados.length ? ` (${usados.length})` : "";
     limpar.hidden = !filtros.size || !visiveis.length; // sem resultado, o botão grande já faz isso
-    dica.textContent = !usados.length
-      ? "Tente uma palavra mais curta ou o nome do órgão."
-      : filtros.get("q")
-        ? "Tente uma palavra mais curta ou tire um dos filtros."
-        : "Nenhum edital junta estes filtros. Tire um deles.";
+    const busca = palavrasBusca(filtros.get("q") ?? "");
+    dica.textContent = busca
+      ? `Tente ${busca.includes(" ") ? "menos palavras" : "outra palavra"} ou ${usados.length ? "tire um dos filtros" : "o nome do órgão"}.`
+      : "Nenhum edital junta estes filtros. Tire um deles.";
     escolhidos.hidden = !usados.length;
     escolhidos.replaceChildren(
       ...usados.map((s) => {

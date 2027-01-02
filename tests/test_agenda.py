@@ -38,9 +38,10 @@ def test_sem_coleta_anterior_ou_com_arquivo_estragado_coleta(tmp_path, capsys):
     arquivo = tmp_path / "saude_fontes.json"
     main([str(arquivo)])
     assert capsys.readouterr().out == "coletar=sim\n"
-    arquivo.write_text("{ pela metade", encoding="utf-8")
-    main([str(arquivo)])
-    assert capsys.readouterr().out == "coletar=sim\n"
+    for estragado in ("{ pela metade", '{"atualizado_em": null}', "[]"):
+        arquivo.write_text(estragado, encoding="utf-8")
+        main([str(arquivo)])
+        assert capsys.readouterr().out == "coletar=sim\n"
 
 
 def test_coleta_recente_nao_repete(tmp_path, capsys):

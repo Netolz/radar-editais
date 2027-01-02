@@ -63,6 +63,7 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 - Até 1440 px a letra-base é 16 px. Daí em diante ela cresce com o monitor (18 px em 1920, 20 px em 2400 ou mais), e tudo cresce junto, porque as medidas são em `rem`. Em 1920 × 1080 o conteúdo ocupa 77% da tela.
 - Tudo começa na mesma margem à esquerda e termina na mesma à direita. Conta o que se vê: os três pontos do menu e a última palavra do rodapé param na margem, e o respiro do botão passa dela.
 - Na abertura, texto, busca e ficha têm a mesma coluna (`--col`), o título ocupa a coluna, e o centro do radar fica no meio exato do gráfico. A abertura inteira cabe em 1920 × 937, a área útil do Chrome num monitor comum.
+- Em tela baixa de notebook (até 800 px de altura útil) a abertura encolhe: disco e título menores, áreas em duas linhas. Cabe inteira em 1536 × 730; em 1366 × 641 e 1280 × 585 o "hoje" e o começo da linha do tempo aparecem sem rolar.
 - No computador, cada seção começa com uma linha de ponta a ponta, e o título fica na altura do primeiro dia da lista.
 
 ## Forma e espaço
@@ -97,10 +98,12 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 - Os temas são pílulas que abrem a lista filtrada. Com vírgula não dá: "Ciência, tecnologia e inovação" já tem uma no nome.
 - Quem veio da lista vê "Voltar para a lista" e volta com os filtros e na mesma altura. Quem chegou por um link vê "Todos os editais".
 - No fim, até três editais abertos do tema mais específico deste ("Mais em Cultura"). Sem edital aberto para mostrar, a seção não aparece.
-- Impressa ou em PDF, sai só o edital, em texto escuro, com o endereço oficial por extenso.
+- Impressa ou em PDF, sai só o edital, em texto escuro, com o endereço oficial por extenso. Nas outras páginas somem menu, busca, filtros, botões internos e o radar; a agenda da página Fontes sai com os pontos coloridos. As regras ficam no fim do `estilo.css`.
 
-## Filtros
+## Busca e filtros
 
+- A busca é por palavra, sem acento, e trata singular e plural como a mesma palavra (`raiz`, em `filtros.ts`). Sigla continua inteira: SUS não acha "sustentável".
+- O dado guarda a sigla; a tela diz o nome que todo mundo conhece: "universidade ou ICT", "ONG ou OSC", "São Paulo". A busca aceita os dois, e também outro nome da área ("meio ambiente" acha Socioambiental).
 - São `<select>` do navegador, com a lista desenhada por CSS (`appearance: base-select`): teclado, leitor de tela e toque vêm prontos. Navegador que ainda não aceita o desenho mostra a lista do sistema.
 - A lista é o bloco do menu "Mais opções": verde-menta com luz por cima, canto redondo, da largura do campo. Opção apontada fica branca; a escolhida, verde-mata com o sinal de certo. Sobre fundo claro, "escolhido" é verde-mata; rosa é só sobre o verde.
 - Ao lado de cada opção vai quantos editais ela traz com os outros filtros como estão. Em Situação, as opções são os próprios selos.
@@ -137,9 +140,13 @@ Tudo em `site/src/components/Radar.astro`; as contas (distância, ângulo, prazo
 - **Dia cheio.** Prazos do mesmo dia caem no mesmo arco. Até cinco, espalham-se; acima disso vão em passos iguais e, a cada onze, abrem mais uma fileira, sem chegar ao arco do dia seguinte. Nenhum ponto encosta no outro, nem em 320 px: `aberturas` e `raios`, em `radar.ts`, com teste. Vale até uns 30 no mesmo dia.
 - **Etiqueta.** A data fica do lado de fora do ponteiro, depois das fileiras, e não cobre nenhum ponto.
 - **Áreas.** No computador são texto, com pílula só na escolhida; no celular todas têm fundo, porque passam por cima do disco. Escolher uma área muda tudo em cadeia: uma onda sai do centro, os pontos de fora se apagam quando ela passa, e ponteiro, ficha, barras e contagem acompanham.
-- **Tempo.** A régua vai até 26 semanas. Os pontos andam para o centro e somem debaixo do "hoje" quando o prazo passa. A conta usa os prazos de hoje e o mesmo `calcularStatus` do resto do site; nada é estimado. A alça é uma luz na ponta da linha, a mesma do ponteiro do disco, acima da barra mais alta: bola cheia na base cobria a primeira barra e encostava no nome do mês. Com o mouse em cima ela aviva; no teclado, ganha um anel. Nada ali muda de lugar enquanto a pessoa arrasta: a ficha ao lado tem altura fixa, e por isso o nome da etapa cabe numa linha, com a data sempre inteira.
+- **Tempo.** A régua vai até 26 semanas e abre com o nome do mês de hoje, a não ser que o próximo comece em menos de três semanas: os dois nomes se encostariam. Os pontos andam para o centro e somem debaixo do "hoje" quando o prazo passa. A conta usa os prazos de hoje e o mesmo `calcularStatus` do resto do site; nada é estimado. A alça é uma luz na ponta da linha, a mesma do ponteiro do disco, acima da barra mais alta: bola cheia na base cobria a primeira barra e encostava no nome do mês. Com o mouse em cima ela aviva; no teclado, ganha um anel. Nada ali muda de lugar enquanto a pessoa arrasta: a ficha ao lado tem altura fixa, e por isso o nome da etapa cabe numa linha, com a data sempre inteira.
 - O disco é ilustração para quem lê com os olhos (`aria-hidden`). Áreas, ficha e régua são controles nativos e dizem a mesma coisa em texto.
 - Sem JavaScript ficam o disco, a ficha do prazo mais próximo e a busca; controle que não responderia não aparece.
+
+## Alto contraste do Windows
+
+As cores são as que a pessoa escolheu. Ficam com a cor nossa só os pontos, a mira e as barras, que sem ela somem (`forced-colors`, no `estilo.css`).
 
 ## Movimento
 

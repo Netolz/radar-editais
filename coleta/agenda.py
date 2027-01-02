@@ -33,7 +33,7 @@ def na_hora(ultima: datetime, agora: datetime) -> bool:
 def main(argv: list[str]) -> None:
     try:
         ultima = datetime.fromisoformat(json.loads(Path(argv[0]).read_text(encoding="utf-8"))["atualizado_em"])
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, TypeError):
         ultima = None  # primeira coleta, ou arquivo ilegível: a coleta decide o que fazer
     print("coletar=sim" if ultima is None or na_hora(ultima, datetime.now(FUSO)) else "coletar=nao")
 
