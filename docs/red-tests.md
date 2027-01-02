@@ -154,6 +154,8 @@ O que resistiu ao teste:
 - Sem dados, com um edital ou com todas as fontes em falha, o site monta e todas as páginas ficam inteiras.
 - 157 páginas sem link interno quebrado, e 43 arquivos de agenda válidos.
 - Lighthouse no celular: 100 nas cinco páginas. Contraste, teclado, "reduzir movimento" e leitura sem JavaScript, sem falha.
+- Projetor e TV: 1024 × 640, 1280 × 600, 2560 × 1300 e 3840 × 2000 sem sobra lateral e com o "hoje" na primeira tela.
+- Sem placa de vídeo, no Chrome e no Edge, a foto entra no lugar da cena e tudo roda a 60 quadros por segundo; no Edge com placa, a 120.
 - Com 600 editais a lista abre em 2 s e filtra em até 0,7 s num celular simulado, 4 vezes mais lento.
 
 Limitações aceitas, sem correção agora:
