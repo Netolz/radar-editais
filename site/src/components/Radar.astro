@@ -894,8 +894,14 @@ const dias = SEMANAS * 7;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Uma linha só: ficha que cresce empurra a régua debaixo do dedo. A data vem antes do nome da etapa. */
   .ficha span[data-prazo] {
-    display: inline-block; /* a data não se separa de "Prazo:" */
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
   }
   .ficha strong {
     margin-right: 0.4rem;
@@ -941,6 +947,8 @@ const dias = SEMANAS * 7;
   }
 
   .comando {
+    position: relative;
+    z-index: 1; /* na frente do halo da régua */
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -995,12 +1003,13 @@ const dias = SEMANAS * 7;
     color: #fff;
     font-size: 0.95rem;
   }
-  /* As barras e a linha usam a mesma escala: 14px é meia alça da régua. */
+  /* As barras e a linha usam a mesma escala: por isso sobra meia alça de cada lado. */
   .regua {
+    --alca: 44px;
     position: relative;
-    height: 6.1rem;
-    margin-inline: -14px;
-    padding-inline: 14px;
+    height: 7.2rem;
+    margin-inline: calc(var(--alca) / -2);
+    padding: 1.1rem calc(var(--alca) / 2) 0; /* em cima, lugar da luz */
   }
   .barras {
     position: relative;
@@ -1015,7 +1024,7 @@ const dias = SEMANAS * 7;
     margin-right: 3px;
     background: linear-gradient(rgb(255 255 255 / 0.4), transparent 1.5rem), var(--barra);
     border-radius: 0.3rem 0.3rem 0 0;
-    translate: 0 calc(100% * (1 - var(--n) / var(--max)));
+    translate: 0 calc(100% * (1 - var(--n) / var(--max)) + 1px); /* 1px: semana vazia some inteira */
   }
   .barras .perto {
     --barra: var(--rosa);
@@ -1032,39 +1041,63 @@ const dias = SEMANAS * 7;
     position: absolute;
     top: 0.6rem;
   }
+  /* Uma luz na ponta da linha, como no ponteiro do disco. Em cima, não cobre barra nem mês. */
   .regua input {
     appearance: none;
     position: absolute;
-    inset: 0;
+    inset: -0.5rem 0 0; /* o halo inteiro; o que passa fica atrás dos botões */
     width: 100%;
-    height: 100%;
+    height: calc(100% + 0.5rem);
     margin: 0;
     background: none;
     cursor: ew-resize;
     touch-action: pan-y;
+    --miolo: 9%;
+    --anel: transparent;
+    --acesa:
+      radial-gradient(circle at 50% 1.4rem, transparent 14px, var(--anel) 14.5px 17px, transparent 17.5px),
+      radial-gradient(
+          closest-side,
+          #fff var(--miolo),
+          rgb(255 140 174) 21%,
+          rgb(255 140 174 / 0.62) 29%,
+          rgb(255 140 174 / 0.36) 40%,
+          rgb(255 140 174 / 0.17) 55%,
+          rgb(255 140 174 / 0.06) 74%,
+          transparent
+        )
+        50% calc(1.4rem - var(--alca) / 2) / var(--alca) var(--alca) no-repeat,
+      linear-gradient(#ffd6e1, var(--rosa)) 50% 1.4rem / 2px 4.45rem no-repeat,
+      linear-gradient(rgb(5 55 42 / 0.7) 0 0) 50% 1.6rem / 4px 4.2rem no-repeat;
+    transition: --miolo 0.2s;
   }
   .regua input::-webkit-slider-runnable-track {
     height: 100%;
   }
-  /* Linha com uma alça redonda na base das barras */
+  .regua input:is(:hover, :active, :focus-visible) {
+    --miolo: 17%; /* na mão, a luz aviva */
+  }
+  .regua input:focus-visible {
+    --anel: #fff;
+    outline-color: transparent; /* o anel basta; no alto contraste do Windows, o contorno volta */
+  }
   .regua input::-webkit-slider-thumb {
     appearance: none;
-    width: 28px;
+    width: var(--alca);
     height: 100%;
-    background:
-      radial-gradient(circle at calc(50% - 3px) calc(4.25rem - 3px), #fff 1px, transparent 7px),
-      radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
-      linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
+    background: var(--acesa);
   }
   .regua input::-moz-range-thumb {
-    width: 28px;
+    width: var(--alca);
     height: 100%;
     border: 0;
     border-radius: 0;
-    background:
-      radial-gradient(circle at calc(50% - 3px) calc(4.25rem - 3px), #fff 1px, transparent 7px),
-      radial-gradient(circle at 50% 4.25rem, var(--rosa) 9px, transparent 9.500px),
-      linear-gradient(var(--rosa) 0 0) 50% 0 / 3px 4.25rem no-repeat;
+    background: var(--acesa);
+  }
+  @property --miolo {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 9%;
   }
   /* Sem JavaScript, controle que não responde não aparece */
   @media (scripting: none) {
@@ -1163,7 +1196,6 @@ const dias = SEMANAS * 7;
     }
     .regua {
       grid-column: 1 / -1;
-      margin-top: 0.4rem;
     }
   }
   @media (min-width: 1100px) {
@@ -1200,6 +1232,9 @@ const dias = SEMANAS * 7;
     }
     .tempo {
       column-gap: 0;
+    }
+    .voltar {
+      margin-right: 0.75rem;
     }
   }
   @media (min-width: 1280px) {
