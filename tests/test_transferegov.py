@@ -136,3 +136,10 @@ def test_parceria_leva_para_a_pagina_do_programa_e_nao_para_o_json_da_api(fontes
         assert e.url == (
             "https://parcerias.transferegov.sistema.gov.br/ep-atos-prep-web/atos-prep/programa/detalhamento/" + numero
         )
+
+
+def test_parceria_de_orgao_em_maiusculas_sai_escrita_normal(fontes, dia30):
+    item = next(i for i in json.loads(ler_fixture("transferegov_parcerias_2026-12-30.json"))["data"] if i["id_programa"] == 174)
+    assert transferegov.montar_parceria(item, fontes["transferegov"], dia30).orgao == "Ministério do Meio Ambiente"
+    item = {**item, "nm_ente_superior": "ESTADO DE RORAIMA"}
+    assert transferegov.montar_parceria(item, fontes["transferegov"], dia30).orgao == "Estado de Roraima"

@@ -267,6 +267,8 @@ def montar_parceria(item: dict, fonte: Fonte, agora: datetime) -> Edital | None:
         return None
     inicio = _data_iso(item.get("dt_inicio_beneficiario_espontaneo"))
     orgao = limpar_espacos(item.get("nm_ente_superior"))
+    if orgao.isupper():
+        orgao = nome_do_orgao(orgao)
     objetivo = limpar_espacos(item.get("ds_objetivo"))
     texto = f"{objetivo} {limpar_espacos(item.get('ds_publico_alvo'))}"
     incentivo = "incentivo" in (item.get("tp_instrumento") or "").lower()
