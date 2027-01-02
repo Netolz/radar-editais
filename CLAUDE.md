@@ -34,6 +34,7 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
   - normalizar.py         datas BR, etapas, status, duplicadas na mesma fonte
   - classificar.py        temas, público-alvo, tipo de apoio e UF por palavras-chave
   - duplicadas.py         a mesma chamada em mais de uma fonte
+  - agenda.py             se este disparo do GitHub é hora de coletar (sem dependências)
   - portao.py             portão de qualidade antes do commit e issues automáticas
   - alertas.py            Telegram, com registro em data/alertas_enviados.json
   - coletores/            um arquivo por fonte (cnpq.py, fapesp.py, finep.py...)
@@ -79,6 +80,8 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
    saude_fontes.json e siga. Cada fonte tem um marcador: sem ele na página, a
    coleta é falha. Zero itens numa fonte que trazia itens também dispara o alarme;
    só fonte de até 3 editais, zerada 4 vezes seguidas, passa a valer como vazia.
+   Mais da metade dos abertos da fonte (e mais de 3) sumindo de uma vez é lista
+   incompleta: alarme, sem contar ausência; na 4ª vez seguida, vale como mudança.
    Página de edital que não abriu nunca apaga o prazo já conhecido.
 3. Coletor novo vem com fixture HTML e teste. Testes nunca acessam a internet.
 4. Educação com os sites: User-Agent com e-mail de contato, no máximo 1
@@ -93,7 +96,9 @@ Transferegov e as demais fontes do fontes.yaml), atualizado automaticamente.
 7. id vem do código da fonte ou da URL canônica; título só em último caso.
    Nunca apagar edital: ausente por 4 coletas bem-sucedidas -> "retirado da
    fonte". Coleta que falhou não conta.
-8. Um único workflow coleta e publica. Commit feito com GITHUB_TOKEN não dispara
+8. Um único workflow coleta e publica. Dispara a cada 2 horas, porque o GitHub
+   atrasa o agendamento em horas; coleta.agenda só deixa coletar no primeiro
+   disparo depois das 5h e no primeiro depois das 15h. Commit feito com GITHUB_TOKEN não dispara
    outro workflow, então não crie deploy.yml separado. concurrency com
    cancel-in-progress: false. Portão de qualidade antes do commit: queda de mais
    de 40% nos abertos (sem contar os que venceram pela data) ou campo obrigatório

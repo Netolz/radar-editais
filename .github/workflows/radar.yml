@@ -6,9 +6,10 @@
 name: Radar
 
 on:
-  schedule: # horários em UTC; Brasília = UTC-3
-    - cron: "17 10 * * *" # 7h17
-    - cron: "17 19 * * *" # 16h17
+  # O GitHub atrasa o agendamento em horas. Por isso dispara a cada 2 horas, e o job
+  # `agenda` só deixa coletar o primeiro depois das 5h e o primeiro depois das 15h.
+  schedule:
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       aceitar_queda:
@@ -30,7 +31,24 @@ concurrency:
   queue: max
 
 jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      coletar: ${{ steps.vez.outputs.coletar }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - id: vez
+        if: github.event_name == 'schedule'
+        run: |
+          python3 -m coleta.agenda data/saude_fontes.json >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
   dados:
+    needs: agenda
+    if: github.event_name != 'schedule' || needs.agenda.outputs.coletar == 'sim'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -104,8 +122,10 @@ jobs:
           path: site/dist
 
       # Por último, e mesmo com o build quebrado: o aviso não pode depender do site.
+      # Nem o site do aviso: se o gh falhar, a coleta seguinte refaz as issues.
       - name: Abrir e fechar issues
         if: ${{ !cancelled() && steps.portao.outcome == 'success' }}
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m coleta avisar "$RUNNER_TEMP/avisos.json"
@@ -123,4 +143,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # O Pages às vezes recusa uma publicação à toa; a próxima coleta pode estar a 14 horas.
+      - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
