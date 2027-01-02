@@ -12,11 +12,11 @@ import unicodedata
 
 TEMAS = {
     "agro": r"\bagro|\bagric|agropecuar|pecuari|\brura(?:l|is)\b|\balimentos?\b|aliment(?:ar|acao)|assentament|aquicultur|\bpesca\b|fundiari",
-    "socioambiental": r"socioambient|bioeconom|sociobio|biodivers|recicla|catador|residuos|economia circular|florest|restauracao (?:ecolog|flores|produt)|meio ambiente|\bambienta(?:l|is)\b|saneamento|recursos hidricos|amazoni|cerrado|caatinga|sustentav|sustentabil",
+    "socioambiental": r"socioambient|bioeconom|sociobio|biodivers|\bbiota\b|recicla|catador|residuos|economia circular|florest|restauracao (?:ecolog|flores|produt)|meio ambiente|\bambienta(?:l|is)\b|saneamento|recursos hidricos|amazoni|cerrado|caatinga|sustentav|sustentabil",
     "clima": r"climati|\bclima\b|descarboniz|carbono|efeito estufa|desastre|transicao energetica|transicao sustentavel",
     "cti": r"\bpesquisa|cientific|\bciencias?\b|tecnolog|\binova|startup|semicondutor|inteligencia artificial|pos-graduac|\bicts?\b|laborator|\bcpsi\b",
     "saude": r"\bsaude\b|\bsus\b|\bclinic|hospita|farmac|biomedic|\bdoenca|vacina|nutric|\bmedic",
-    "social": r"inclusao|periferi|vulnerab|assistencia social|direitos humanos|igualdade|\bmulher|indigena|quilombola|economia solidaria|emprego e renda|cooperativas populares|cooperativas? de (?:reciclagem|catador)|deficiencia|juventude|agricultura familiar|\bsocia(?:l|is)\b|desenvolvimento regional",
+    "social": r"inclusao|periferi|vulnerab|assistencia social|direitos humanos|igualdade|\bmulher|indigena|quilombola|economia solidaria|emprego e renda|cooperativas populares|cooperativas? de (?:reciclagem|catador)|deficiencia|juventude|agricultura familiar|(?<!ciencias )(?<!naturais e )(?<!humanas e )\bsocia(?:l|is)\b|desenvolvimento regional",
     "cultura": r"\bcultur|bibliotec|\bmuseu|audiovisual|patrimonio (?:cultural|historico)|artistic|literar|\blivros?\b|linguistic",
     "energia": r"\benerg|hidrogenio|petroleo|\bgas natural|combustive|biorrefin|\beolic|\bsolar\b|petrobras",
     "educacao": r"\beducac|\bprofessor|\bensino\b|licenciatur|\bescola|docente|pos-graduac|doutorado|mestrado|\btese\b",

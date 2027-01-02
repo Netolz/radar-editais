@@ -220,7 +220,7 @@ Se uma skill discordar deste arquivo ou do usuário, ela perde. Na prática:
 - Red test: fase 1 feito em 09/12/2026 (docs/red-tests.md, rodada 3); fase 2 feito em
   30/12/2026 (rodada 4: 1 bloqueador, 7 graves e 10 médios, todos corrigidos); fase 3
   feito em 02/01/2027, antes da apresentação de 04/01 (rodada 5, coleta e robô: 3
-  graves e 7 médios; rodada 6, site e design: 3 graves e 5 médios; todos corrigidos).
+  graves e 8 médios; rodada 6, site e design: 3 graves e 5 médios; todos corrigidos).
 - Pendências:
   - BNDES recusa conexão vinda do GitHub Actions desde 30/12/2026 (em 09/12
     respondia). Os 6 editais ficam com a última leitura boa, a página Fontes diz

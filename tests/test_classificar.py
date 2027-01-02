@@ -78,3 +78,16 @@ def test_ordem_do_publico(fontes, dia30):
     # no CNPq o texto decide; sem nada no texto, pesquisador
     assert publico("cnpq", "Chamada nº 2", "Convida ICTs") == ["ICT"]
     assert publico("cnpq", "Chamada nº 2") == ["pesquisador"]
+
+
+def test_ciencias_sociais_sao_area_do_saber_nao_tema_social():
+    # caso real: fapesp-18456
+    temas = classificar_temas(
+        "Chamada de Programa BIOTA-FAPESP – Biota Síntese e Transformação",
+        "Área: interdisciplinaridade entre Ciências Naturais e Sociais. Modalidade: Auxílio à Pesquisa - Regular.",
+    )
+    assert "social" not in temas
+    assert "socioambiental" in temas
+    assert "social" not in classificar_temas("Edital X", "Áreas: Ciências Humanas e Sociais")
+    assert "social" not in classificar_temas("Edital X", "Bolsas em Ciências Sociais Aplicadas")
+    assert "social" in classificar_temas("Edital de inovação social")

@@ -104,7 +104,7 @@ Limitações aceitas, sem correção agora:
 
 ## Rodada 5 — coleta, dados e robô, 02/01/2027
 
-Feita com o site no ar: histórico das execuções do GitHub, coleta completa de verdade, prazos comparados com as páginas oficiais e falhas simuladas. Achou 10 problemas: 3 graves e 7 médios. Todos foram corrigidos; os de código Python ganharam teste que falhava antes.
+Feita com o site no ar: histórico das execuções do GitHub, coleta completa de verdade, prazos comparados com as páginas oficiais e falhas simuladas. Achou 11 problemas: 3 graves e 8 médios. Todos foram corrigidos; os de código Python ganharam teste que falhava antes.
 
 | Gravidade | Onde | O que quebrava | O que foi feito |
 | --- | --- | --- | --- |
@@ -117,6 +117,7 @@ Feita com o site no ar: histórico das execuções do GitHub, coleta completa de
 | Médio | `transferegov.py` | O edital do módulo Parcerias levava a uma página de dados crus | Leva à página pública do programa, que abre sem login |
 | Médio | `transferegov.py` | Órgão do módulo Parcerias todo em maiúsculas | Sai escrito normal ("Estado de Roraima") |
 | Médio | `index.astro`, `sobre.astro` | O site prometia atualização às 7h e às 16h, o que não acontecia | Diz "duas vezes por dia, de manhã e à tarde" |
+| Médio | `classificar.py` | A chamada BIOTA-FAPESP, de biodiversidade, estava em Social por causa de "Ciências Naturais e Sociais" | Ciências sociais são área do saber, não tema; "biota" conta como Socioambiental. Nos 152 editais, só ela muda |
 | Médio | `agenda.py` | Arquivo de saúde sem a data da última coleta derrubava a agenda, e o robô pararia de coletar | Sem data legível, coleta |
 
 O que resistiu ao teste:
