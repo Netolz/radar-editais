@@ -6650,8 +6650,8 @@
       "id": "transferegov-parcerias-224",
       "fonte_id": "transferegov",
       "titulo": "2174 - Assistência Especializada em Saúde - Chamamento Público 03/2026",
-      "url": "https://api-publica.transferegov.gestao.gov.br/parcerias/programa?id_programa=224",
-      "orgao": "ESTADO DE RORAIMA",
+      "url": "https://parcerias.transferegov.sistema.gov.br/ep-atos-prep-web/atos-prep/programa/detalhamento/224",
+      "orgao": "Estado de Roraima",
       "resumo": "Constitui objetivo geral da parceria ampliar a oferta de ações e serviços especializados em saúde da mulher, mediante a realização de consultas e exames de imagem, de forma complementar à capacidade assistencial existente na rede estadual de saúde, contribuindo para a ampliação do acesso, a redução de barreiras assistenciais, o atendimento em tempo oportuno e o fortalecimento da atenção integral à saúde da mulher.",
       "data_abertura": "2026-12-01",
       "etapas": [
