@@ -5,7 +5,8 @@ import Cartao from "../../components/Cartao.astro";
 import Cena from "../../components/Cena.astro";
 import Base from "../../layouts/Base.astro";
 import { caminho } from "../../lib/caminhos";
-import { abertosHoje, doMesmoTema, itemLista, lerArquivo, nomeAbrangencia, nomeTema, type Edital } from "../../lib/editais";
+import { abertosHoje, doMesmoTema, itemLista, lerArquivo, nomeTema, type Edital } from "../../lib/editais";
+import { nomeEstado, nomePublico } from "../../lib/filtros";
 import {
   blocoData, calcularStatus, classeStatus, diasEntre, DIAS_ENCERRANDO, formatarData, hojeSaoPaulo, repetidas, textoFalta,
   textoPrazo,
@@ -34,10 +35,10 @@ const repete = repetidas(mais?.editais ?? [], hoje);
 const temAgenda = e.etapas.some((x) => x.data >= hoje); // igual a [id].ics.ts
 const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const ficha = [
-  ["Quem pode participar", e.publico_alvo.join(", ")],
+  ["Quem pode participar", e.publico_alvo.map(nomePublico).join(", ")],
   ["Tipo de apoio", e.tipo_apoio.join(", ")],
   ["Temas", e.temas],
-  ["Abrangência", e.abrangencia.map(nomeAbrangencia).join(", ")],
+  ["Abrangência", e.abrangencia.map(nomeEstado).join(", ")],
   ["Valor total", e.valor_total && reais(e.valor_total)],
   ["Valor por projeto", e.valor_por_projeto && reais(e.valor_por_projeto)],
 ].filter(([, valor]) => valor?.length) as [string, string | string[]][];

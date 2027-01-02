@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { combina, palavrasBusca, trechosAchados, type ItemLista } from "../src/lib/filtros.ts";
+import { areaPorExtenso, combina, nomeEstado, nomePublico, palavrasBusca, raiz, trechosAchados, type ItemLista } from "../src/lib/filtros.ts";
 
 const HOJE = "2026-12-30";
 const item: ItemLista = {
@@ -70,12 +70,42 @@ test("busca ignora acento e palavras que todo edital tem", () => {
   assert.equal(palavrasBusca("  edital  "), ""); // só palavra genérica: não filtra nada
 });
 
+test("singular e plural são a mesma palavra para a busca", () => {
+  for (const [um, varios] of [
+    ["bolsa", "Bolsas"],
+    ["empresa", "empresas"],
+    ["mulher", "mulheres"],
+    ["pesquisador", "pesquisadores"],
+    ["inovação", "inovações"],
+    ["ambiental", "ambientais"],
+    ["sustentável", "sustentáveis"],
+    ["jovem", "jovens"],
+    ["ONG", "ONGs"],
+    ["análise", "análises"],
+  ]) {
+    assert.equal(raiz(varios), raiz(um), varios);
+  }
+  for (const sigla of ["SUS", "RS", "ES", "MS"]) assert.equal(raiz(sigla), sigla.toLowerCase());
+});
+
+test("sigla que só quem é da área conhece ganha nome de gente", () => {
+  assert.equal(nomePublico("OSC"), "ONG ou OSC");
+  assert.equal(nomePublico("ICT"), "universidade ou ICT");
+  assert.equal(nomePublico("pesquisador"), "pesquisador");
+  assert.equal(nomeEstado("SP"), "São Paulo");
+  assert.equal(nomeEstado("nacional"), "Nacional");
+  assert.equal(areaPorExtenso("socioambiental"), "socioambiental meio ambiente");
+  assert.equal(areaPorExtenso("cti"), "cti");
+});
+
 test("a palavra buscada é achada no texto, com acento, começo de palavra e sigla inteira", () => {
   const achar = (texto: string, busca: string) => trechosAchados(texto, busca).map(([de, ate]) => texto.slice(de, ate));
   assert.deepEqual(achar("Saúde e inovação em saúde", "saude"), ["Saúde", "saúde"]);
   assert.deepEqual(achar("Bolsas de Inovação Tecnológica", "inova"), ["Inova"]); // só o que foi escrito
   assert.deepEqual(achar("SUS e desenvolvimento sustentável", "sus"), ["SUS"]); // a mesma regra da busca
   assert.deepEqual(achar("Chamada CNPq nº 27/2026", "chamada cnpq 27/2026"), ["CNPq", "27", "2026"]);
+  assert.deepEqual(achar("Bolsa de pós-doutorado e inovação", "bolsas inovações"), ["Bolsa", "inovação"]);
+  assert.deepEqual(achar("Bolsas de mestrado", "bolsa"), ["Bolsas"]);
   assert.deepEqual(achar("Edital de apoio", "edital de"), []);
   assert.deepEqual(achar("Edital de apoio", ""), []);
 });

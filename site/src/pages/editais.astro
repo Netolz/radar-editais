@@ -2,7 +2,8 @@
 import Cartao from "../components/Cartao.astro";
 import Cena from "../components/Cena.astro";
 import Base from "../layouts/Base.astro";
-import { lerArquivo, lerSaude, listaPrincipal, nomeAbrangencia, nomeTema } from "../lib/editais";
+import { lerArquivo, lerSaude, listaPrincipal, nomeTema } from "../lib/editais";
+import { nomeEstado, nomePublico } from "../lib/filtros";
 import { calcularStatus, classeStatus, emAberto, grupoPrazo, hojeSaoPaulo, repetidas } from "../lib/status";
 
 const hoje = hojeSaoPaulo();
@@ -19,9 +20,9 @@ const opcoes = (valores: string[], nome = (v: string) => v) =>
 
 const filtros = [
   { nome: "tema", rotulo: "Tema", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.temas), nomeTema) },
-  { nome: "publico", rotulo: "Quem pode participar", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.publico_alvo)) },
+  { nome: "publico", rotulo: "Quem pode participar", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.publico_alvo), nomePublico) },
   { nome: "apoio", rotulo: "Tipo de apoio", vazio: "Todos", opcoes: opcoes(lista.flatMap((e) => e.tipo_apoio)) },
-  { nome: "uf", rotulo: "Abrangência", vazio: "Todas", opcoes: opcoes(lista.flatMap((e) => e.abrangencia), nomeAbrangencia) },
+  { nome: "uf", rotulo: "Abrangência", vazio: "Todas", opcoes: opcoes(lista.flatMap((e) => e.abrangencia), nomeEstado) },
   { nome: "fonte", rotulo: "Fonte", vazio: "Todas", opcoes: opcoes(lista.map((e) => e.fonte_id), (f) => saude[f]?.nome ?? f) },
   {
     nome: "prazo",
@@ -127,7 +128,7 @@ const filtros = [
   import MiniSearch from "minisearch";
 
   import { acender } from "../lib/cena";
-  import { combina, normalizar, palavrasBusca, trechosAchados } from "../lib/filtros";
+  import { areaPorExtenso, combina, nomeEstado, nomePublico, palavrasBusca, raiz, trechosAchados } from "../lib/filtros";
   import { atualizar, marcarRepetidas } from "../lib/pagina";
   import { comparar, grupoPrazo, hojeSaoPaulo } from "../lib/status";
 
@@ -149,7 +150,8 @@ const filtros = [
     const dados = atualizar(li, hoje);
     // parte por parte: o textContent do cartão inteiro cola "SP" em "Área"
     const partes = [...li.querySelectorAll("[data-busca]")].map((c) => c.textContent);
-    const texto = [...partes, ...dados.temas, ...dados.publico, ...dados.apoio].join(" ");
+    const nomes = [dados.temas.map(areaPorExtenso), dados.publico.map(nomePublico), dados.uf.map(nomeEstado)].flat();
+    const texto = [...partes, ...nomes, ...dados.publico, ...dados.apoio].join(" ");
     return { li, id: li.dataset.id!, texto, dados, grupo: grupoPrazo(dados, hoje) };
   });
   itens.sort((a, b) => comparar(a.dados, b.dados, hoje));
@@ -161,7 +163,7 @@ const filtros = [
     const palavras = palavrasBusca(q);
     if (!palavras) return null;
     if (!indice) {
-      indice = new MiniSearch({ fields: ["texto"], processTerm: normalizar });
+      indice = new MiniSearch({ fields: ["texto"], processTerm: raiz });
       indice.addAll(itens);
     }
     const opcoes = {
