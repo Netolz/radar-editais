@@ -220,3 +220,30 @@ def test_cnpq_segue_paginacao_mesmo_com_link_so_numerico(fontes, agora):
     editais = cnpq.coletar(fontes["cnpq"], rede_falsa({CNPQ_URL: p1, pagina2: p2}, pedidos), agora)
     assert sorted(e.id for e in editais) == ["cnpq-2026-1", "cnpq-2026-2", "cnpq-2026-3"]
     assert pedidos == [CNPQ_URL, pagina2]
+
+
+@pytest.mark.parametrize(
+    "valor, abertura, prazos",
+    [
+        # caso real: CEPID, com inscrições só a partir de 29/01, aparecia como aberto em 02/01
+        ("29/01 a 30/04/2027", date(2027, 1, 29), [date(2027, 4, 30)]),
+        ("15/12 a 20/01/2027", date(2026, 12, 15), [date(2027, 1, 20)]),
+        ("29/01/2027 a 30/04/2027", date(2027, 1, 29), [date(2027, 4, 30)]),
+        ("30/04/2027", None, [date(2027, 4, 30)]),
+        # dois ciclos são dois prazos, não um período
+        ("30/01/2027 (Ciclo 1) e 26/02/2027 (Ciclo 2)", None, [date(2027, 1, 30), date(2027, 2, 26)]),
+    ],
+)
+def test_fapesp_periodo_de_submissao_tem_dia_de_abertura(fontes, agora, valor, abertura, prazos):
+    item = {
+        "titulo": "Chamada CEPID",
+        "url": "https://fapesp.br/18565/chamada-cepid",
+        "rotulo_prazo": "Período de submissão de pré-propostas (SAGe)",
+        "valor_prazo": valor,
+        "resumo": None,
+    }
+    e = fapesp.montar(item, fontes["fapesp"], agora)
+    assert e.data_abertura == abertura
+    assert [x.data for x in e.etapas] == prazos
+    if abertura and abertura > agora.date():
+        assert e.status == "previsto"

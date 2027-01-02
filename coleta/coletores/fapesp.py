@@ -25,6 +25,7 @@ from coleta.coletores.base import (
     ler_html,
     link_de_edital,
 )
+from coleta.coletores.prazos import inicio_do_periodo
 from coleta.modelos import Edital, Etapa, Fonte
 from coleta.normalizar import (
     Prazo,
@@ -161,13 +162,14 @@ def montar(item: dict, fonte: Fonte, agora: datetime, completa: date | None = No
     """Transforma os dados brutos de uma chamada em Edital."""
     valor = item["valor_prazo"]
     prazo: Prazo = interpretar_prazo(valor)
+    abertura = inicio_do_periodo(valor or "", prazo.datas)
     etapas = []
     if prazo.datas:
         if prazo.fluxo_continuo:
             nome = "Fim do fluxo contínuo"
         else:
             nome = _nome_etapa(item["rotulo_prazo"] or valor or "", valor or "")
-        etapas = [Etapa(nome=nome, data=d) for d in prazo.datas]
+        etapas = [Etapa(nome=nome, data=d) for d in prazo.datas if d != abertura]
         if completa:
             etapas.append(Etapa(nome="Proposta completa", data=completa))
     texto_prazo = f"{item['rotulo_prazo']}: {valor}" if item["rotulo_prazo"] and valor else valor
@@ -184,6 +186,7 @@ def montar(item: dict, fonte: Fonte, agora: datetime, completa: date | None = No
         titulo=item["titulo"],
         url=item["url"],
         resumo=item["resumo"],
+        data_abertura=abertura,
         etapas=etapas,
         prazo=prazo,
     )

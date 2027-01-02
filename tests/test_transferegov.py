@@ -125,3 +125,14 @@ def test_programa_sem_descricao_fica_marcado_como_incompleto(editais):
     # a consulta do 56045 responde 404 na fixture: o resumo antigo não pode ser trocado
     assert editais["transferegov-56045"].incompleto
     assert not editais["transferegov-56385"].incompleto
+
+
+def test_parceria_leva_para_a_pagina_do_programa_e_nao_para_o_json_da_api(fontes, dia30):
+    itens = json.loads(ler_fixture("transferegov_parcerias_2026-12-30.json"))["data"]
+    abertos = [e for i in itens if (e := transferegov.montar_parceria(i, fontes["transferegov"], dia30))]
+    assert abertos
+    for e in abertos:
+        numero = e.id.rsplit("-", 1)[1]
+        assert e.url == (
+            "https://parcerias.transferegov.sistema.gov.br/ep-atos-prep-web/atos-prep/programa/detalhamento/" + numero
+        )

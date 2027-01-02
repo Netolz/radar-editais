@@ -36,6 +36,7 @@ from coleta.normalizar import (
     limpar_espacos,
     mesclar,
     remover_duplicadas,
+    sumidos,
 )
 from coleta.portao import conferir, montar_avisos, sincronizar_issues
 from coleta.rede import ErroRede, Rede
@@ -118,6 +119,9 @@ def _registrar_saude(
     registro.setdefault("conteudo_mudou_em", None)
     registro["falhas_seguidas"] = 0 if resultado.situacao != "falha" else anterior.get("falhas_seguidas", 0) + 1
     registro["zeradas_seguidas"] = 0 if resultado.situacao != "zerada" else anterior.get("zeradas_seguidas", 0) + 1
+    registro["incompletas_seguidas"] = (
+        0 if resultado.situacao != "incompleta" else anterior.get("incompletas_seguidas", 0) + 1
+    )
     # falha e zerada alternadas também são problema seguido (issue no portao.py)
     registro["problemas_seguidos"] = 0 if resultado.ok else anterior.get("problemas_seguidos", 0) + 1
     # Prova dos "3 dias seguidos sem erro": início da sequência atual de coletas boas.
@@ -174,12 +178,26 @@ def executar(
                 anterior.get("itens", 0) <= 3
                 and anterior.get("zeradas_seguidas", 0) >= LIMITE_AUSENCIAS - 1
             )
+            # O mesmo para a lista que vem pela metade: sem isto, em 2 dias o resto viraria
+            # "retirado da fonte" sem aviso. Na quarta vez seguida, a fonte mudou mesmo.
+            faltam, valiam = sumidos(anteriores, fonte.id, editais, agora.date())
+            pela_metade = (
+                len(faltam) > max(3, len(valiam) / 2)
+                and anterior.get("incompletas_seguidas", 0) < LIMITE_AUSENCIAS - 1
+            )
             if not editais and anterior.get("itens", 0) > 0 and not esvaziou:
                 resultado = Resultado(
                     fonte.id,
                     ok=False,
                     situacao="zerada",
                     mensagem=f"zero editais; a coleta anterior trouxe {anterior['itens']}",
+                )
+            elif editais and pela_metade:
+                resultado = Resultado(
+                    fonte.id,
+                    ok=False,
+                    situacao="incompleta",
+                    mensagem=f"{len(faltam)} de {len(valiam)} editais em aberto sumiram da lista de uma vez",
                 )
             else:
                 resultado = Resultado(fonte.id, ok=True, itens=len(editais))

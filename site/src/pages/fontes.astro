@@ -34,7 +34,11 @@ const fontes = Object.entries(lerSaude())
     };
   });
 const FREQUENCIA = { A: "2 vezes por dia", B: "1 vez por dia", C: "1 vez por semana" };
-const PROBLEMA = { falha: ["s-retirado", "com falha"], zerada: ["s-encerrando", "sem editais"] };
+const PROBLEMA = {
+  falha: ["s-retirado", "com falha"],
+  zerada: ["s-encerrando", "sem editais"],
+  incompleta: ["s-encerrando", "lista incompleta"],
+};
 const mesesNaTira = meses(hoje);
 // uma linha em pé no começo de cada mês, por trás dos pontos
 const riscos = mesesNaTira.map(

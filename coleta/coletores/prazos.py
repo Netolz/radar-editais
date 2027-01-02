@@ -161,6 +161,16 @@ def _inicio_sem_ano(normal: str, fim: date) -> date | None:
     return None
 
 
+def inicio_do_periodo(texto: str, datas: tuple[date, ...]) -> date | None:
+    """Abertura num campo que só traz o período ("29/01 a 30/04/2027"); dois prazos não são período."""
+    normal = sem_acento(texto).lower()
+    if len(datas) == 1:
+        return _inicio_sem_ano(normal, datas[0])
+    if len(datas) == 2 and datas[0] < datas[1] and re.search(r"\d{4}\s*(?:a|ate|-|–)\s*\d", normal):
+        return datas[0]
+    return None
+
+
 def _novo_prazo(normal: str) -> date | None:
     """A data que passou a valer, numa frase de prorrogação ou reabertura."""
     if not _RE_MUDANCA.search(normal):

@@ -23,7 +23,7 @@ O endereço antigo dos dados abertos (`repositorio.dados.gov.br/seges/detru`) sa
 
 ## Link de cada programa
 
-A consulta "Acesso Livre", publicada em <https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre>, abre o programa sem login, com o usuário de visitante que o próprio gov.br divulga (`Usr=guest`). O módulo Parcerias não tem página pública por programa; o link leva ao registro oficial na API.
+A consulta "Acesso Livre", publicada em <https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre>, abre o programa sem login, com o usuário de visitante que o próprio gov.br divulga (`Usr=guest`). No módulo Parcerias, o endereço é `…/ep-atos-prep-web/atos-prep/programa/detalhamento/{id}`, também sem login (conferido em 02/01/2027: a consulta pública com o filtro "Recebendo Propostas" traz 1 programa, o 174, o mesmo do radar, com as mesmas datas).
 
 ## Conferência (30/12/2026)
 

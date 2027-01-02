@@ -46,8 +46,9 @@ MESES = {
     "dezembro": 12,
 }
 
-# dd/mm/aaaa ou dd/mm/aa; com ponto, só com ano de 4 dígitos ("1.2.26" não é data)
-_RE_DATA_BARRA = re.compile(r"(?<![\d/.])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])")
+# dd/mm/aaaa ou dd/mm/aa, mesmo com espaço antes da barra ("21 /12/2026"); com ponto, só
+# com ano de 4 dígitos ("1.2.26" não é data)
+_RE_DATA_BARRA = re.compile(r"(?<![\d/.])(\d{1,2}) ?/ ?(\d{1,2}) ?/ ?(\d{4}|\d{2})(?![\d/])")
 _RE_DATA_PONTO = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\.?\d)")
 _RE_DATA_EXTENSO = re.compile(r"\b(\d{1,2})\s*(?:º|°|o)?\s+de\s+([a-z]+)\s+de\s+(\d{4})\b")
 # "março de 2027", "março 2027", "março/2027" e "03/2027": só o mês, sem dia
@@ -462,6 +463,22 @@ def _manter_ids(antigos: dict[str, Edital], fonte_id: str, novos: list[Edital], 
             e = e.model_copy(update={"id": candidatos.pop()})
         saida.append(e)
     return saida
+
+
+def sumidos(
+    anteriores: Iterable[Edital], fonte_id: str, novos: list[Edital], hoje: date
+) -> tuple[list[Edital], list[Edital]]:
+    """Dos editais da fonte que ainda valiam: os que não vieram nesta coleta, e todos."""
+    antigos = {e.id: e for e in anteriores}
+    vieram = {e.id for e in _manter_ids(antigos, fonte_id, novos, hoje)}
+    valiam = [
+        e
+        for e in antigos.values()
+        if e.fonte_id == fonte_id
+        and not e.coletas_ausente
+        and recalcular_status(e, hoje).status != "encerrado"
+    ]
+    return [e for e in valiam if e.id not in vieram], valiam
 
 
 def mesclar(

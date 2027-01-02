@@ -124,3 +124,42 @@ def test_fonte_grande_zerada_continua_em_alarme(tmp_path, fontes, agora):
     for dia in range(1, 8):
         r = executar([f], Rede(), tmp_path, agora + timedelta(days=dia), {"cnpq": lambda *_: []})
         assert r.resultados[0].situacao == "zerada"
+
+
+def sem_prazo(fonte, agora, n):
+    sem_data = {"etapas": [], "data_encerramento": None, "status": "sem prazo informado"}
+    return edital(fonte, agora, n).model_copy(update=sem_data)
+
+
+def test_fonte_que_perde_mais_da_metade_dos_abertos_de_uma_vez_dispara_alarme(tmp_path, fontes, agora):
+    """Lista que passa a vir pela metade: 2 dias depois, tudo virava "retirado da fonte" sem aviso."""
+    f = fontes["embrapii"]
+    todos = [sem_prazo(f, agora, n) for n in range(1, 9)]
+
+    def rodar(dia, itens):
+        return executar([f], Rede(), tmp_path, agora + timedelta(days=dia), {f.id: lambda *_: itens})
+
+    rodar(0, todos)
+    r = rodar(1, todos[:3])
+    assert r.resultados[0].situacao == "incompleta"
+    assert "5 de 8" in r.resultados[0].mensagem
+    assert all(e.coletas_ausente == 0 for e in r.editais)
+    # quarta vez seguida: a fonte mudou mesmo, e as ausências começam a contar
+    assert [rodar(d, todos[:3]).resultados[0].ok for d in (2, 3, 4)] == [False, False, True]
+    assert [rodar(d, todos[:3]).resultados[0].ok for d in (5, 6)] == [True, True]
+
+
+def test_queda_por_prazo_vencido_ou_troca_de_endereco_nao_e_alarme(tmp_path, fontes, agora):
+    f = fontes["cnpq"]
+    vencem = [edital(f, agora, n) for n in range(1, 7)]  # 01 a 06/01/2027
+    ficam = [sem_prazo(f, agora, n) for n in (20, 21)]
+    executar([f], Rede(), tmp_path, agora, {"cnpq": lambda *_: vencem + ficam})
+    janeiro = agora + timedelta(days=30)  # 08/01/2027
+    r = executar([f], Rede(), tmp_path, janeiro, {"cnpq": lambda *_: ficam})
+    assert r.resultados[0].ok
+
+    novos = [sem_prazo(f, janeiro, n) for n in range(10, 18)]
+    executar([f], Rede(), tmp_path, janeiro, {"cnpq": lambda *_: novos})
+    mudou = [e.model_copy(update={"url": e.url + "/nova", "id": e.id + "-x"}) for e in novos]
+    r = executar([f], Rede(), tmp_path, janeiro + timedelta(days=1), {"cnpq": lambda *_: mudou})
+    assert r.resultados[0].ok

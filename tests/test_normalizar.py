@@ -45,6 +45,12 @@ def test_parse_data_br(texto, esperado):
     assert parse_data_br(texto) == esperado
 
 
+def test_data_com_espaco_antes_da_barra():
+    """Digitado assim pelo CNPq na chamada 40/2026: a abertura se perdia."""
+    assert encontrar_datas("21 /12/2026 a 15/02/2027") == [date(2026, 12, 21), date(2027, 2, 15)]
+    assert encontrar_datas("Edital 5/2026 / 15/02/2027") == [date(2027, 2, 15)]
+
+
 def test_encontrar_datas_na_ordem():
     assert encontrar_datas("26/10/2026 a 15/01/2027") == [date(2026, 10, 26), date(2027, 1, 15)]
 

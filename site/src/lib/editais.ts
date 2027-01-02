@@ -43,7 +43,7 @@ export interface SaudeFonte {
   prioridade: "A" | "B" | "C";
   url: string;
   url_institucional?: string; // falta nos dados gravados antes da fase 3
-  situacao: "ok" | "falha" | "zerada";
+  situacao: "ok" | "falha" | "zerada" | "incompleta";
   ultima_coleta_ok: string | null;
 }
 

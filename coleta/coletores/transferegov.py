@@ -26,7 +26,7 @@ from urllib.parse import urljoin
 
 from coleta.classificar import classificar_temas, classificar_tipo_apoio, resumir_ufs
 from coleta.coletores.base import ErroColeta, conferir_marcador, cortar_resumo
-from coleta.modelos import Documento, Edital, Etapa, Fonte
+from coleta.modelos import Edital, Etapa, Fonte
 from coleta.normalizar import (
     Prazo,
     criar_edital,
@@ -44,7 +44,6 @@ CSV_PROGRAMAS = "/downloads/dadosgov/siconv_programa.zip"
 CSV_DATA_CARGA = "/downloads/dadosgov/data_carga_siconv.zip"
 API_PROGRAMA = "/discricionarias/todos-programas?id_programa={id}&tamanho_da_pagina=1"
 API_PARCERIAS = "/parcerias/programa?ano_programa={ano}&tamanho_da_pagina=100&pagina={pagina}"
-API_PARCERIA = "/parcerias/programa?id_programa={id}"
 
 # Consulta pública "Acesso Livre", com o usuário de visitante que o próprio
 # gov.br publica em gov.br/transferegov/pt-br/sistemas/acesso-livre.
@@ -53,7 +52,9 @@ PAGINA_PROGRAMA = (
     "?modulo=programa&path=/ConsultarPrograma/ResultadoDaConsultaDeProgramaDeConvenioDetalhar.do"
     "&id={id}&Usr=guest&Pwd=guest"
 )
-PAGINA_ACESSO_LIVRE = "https://www.gov.br/transferegov/pt-br/sistemas/acesso-livre"
+PAGINA_PARCERIA = (
+    "https://parcerias.transferegov.sistema.gov.br/ep-atos-prep-web/atos-prep/programa/detalhamento/{id}"
+)
 
 COLUNAS = (
     "DESC_ORGAO_SUP_PROGRAMA",
@@ -256,7 +257,7 @@ def _data_iso(texto: str | None) -> date | None:
         return None
 
 
-def montar_parceria(item: dict, fonte: Fonte, agora: datetime, base: str) -> Edital | None:
+def montar_parceria(item: dict, fonte: Fonte, agora: datetime) -> Edital | None:
     """Programa do módulo Parcerias aberto a qualquer interessado ("espontâneo")."""
     fim = _data_iso(item.get("dt_fim_beneficiario_espontaneo"))
     nome = limpar_espacos(item.get("nm_programa"))
@@ -274,14 +275,12 @@ def montar_parceria(item: dict, fonte: Fonte, agora: datetime, base: str) -> Edi
         agora=agora,
         id=id_estavel(fonte.id, codigo=f"parcerias-{item['id_programa']}"),
         titulo=nome,
-        # o módulo Parcerias não tem página pública por programa: vai o registro oficial
-        url=urljoin(base, API_PARCERIA.format(id=item["id_programa"])),
+        url=PAGINA_PARCERIA.format(id=item["id_programa"]),
         orgao=orgao or None,
         resumo=cortar_resumo(objetivo),
         data_abertura=inicio,
         etapas=[Etapa(nome="Recebimento de propostas", data=fim)],
         prazo=_prazo(inicio, fim),
-        documentos=[Documento(titulo="Transferegov: acesso livre", url=PAGINA_ACESSO_LIVRE)],
         temas=_temas(fonte, orgao, nome, texto),
         tipo_apoio=["incentivo fiscal"] if incentivo else ["não reembolsável"],
         texto_classificacao=texto,
@@ -294,9 +293,7 @@ def _coletar_parcerias(fonte: Fonte, rede: Rede, agora: datetime, base: str) -> 
         for pagina in range(1, MAX_PAGINAS + 1):
             url = urljoin(base, API_PARCERIAS.format(ano=ano, pagina=pagina))
             dados = _registros(rede.baixar(url).texto, url)
-            editais.extend(
-                e for item in dados["data"] if (e := montar_parceria(item, fonte, agora, base))
-            )
+            editais.extend(e for item in dados["data"] if (e := montar_parceria(item, fonte, agora)))
             if pagina >= int(dados.get("total_pages") or 1):
                 break
         else:
