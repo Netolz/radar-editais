@@ -1,6 +1,6 @@
 ---
 // O radar das páginas internas, sobre a foto do meio-disco: cada ponto é um edital com dia
-// marcado, e a linha aponta o próximo prazo. É desenho: tudo o que ele diz está na página.
+// marcado. É desenho: tudo o que ele diz está na página. O ponteiro é só do radar do início.
 import { caminho } from "../lib/caminhos";
 import type { Edital } from "../lib/editais";
 import { aberturas, raios } from "../lib/radar";
@@ -24,12 +24,10 @@ const pontos = editais
 const f = raios(pontos.map((p) => p.dias));
 const t = aberturas(pontos.map((p) => p.fim));
 const lugar = (n: number) => `--f:${f[n].toFixed(4)};--t:${t[n].toFixed(4)}`;
-const alvo = so ? pontos.findIndex(({ e }) => e.id === so) : 0;
 const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort().join(" ") : e.data_encerramento);
 ---
 
 <div class="cena" aria-hidden="true" data-cena={so ?? ""}>
-  {pontos[alvo] && <i class="mira" style={lugar(alvo)} />}
   {
     pontos.map(({ e, fim, dias }, n) => so ? (
       <i
@@ -65,14 +63,11 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
     left: calc(100% - var(--margem) - var(--R));
     bottom: var(--chao, 0);
   }
-  .ponto,
-  .mira {
+  .ponto {
     --a: calc(var(--t) * 84.6deg);
     position: absolute;
     left: 0;
     bottom: 0;
-  }
-  .ponto {
     --cor: 207 230 219;
     --miolo: 9%;
     width: 1.9rem;
@@ -96,15 +91,6 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
   .ponto.fora {
     opacity: 0.2;
     scale: 0.55;
-  }
-  .mira {
-    width: 2px;
-    height: var(--R);
-    margin-left: -1px;
-    background: linear-gradient(to top, transparent calc(17% / var(--f)), var(--rosa) 0, #fff); /* sai da borda do sol */
-    transform-origin: 50% 100%;
-    rotate: var(--a);
-    scale: 1 var(--f);
   }
   /* Apontado, o ponto diz o dia e o nome. A etiqueta escorrega para nunca sair da largura
      do disco: no ponto da esquerda ela começa nele, no da direita termina nele. Os pontos
@@ -155,25 +141,11 @@ const fins = (e: Edital) => (e.etapas.length ? e.etapas.map((x) => x.data).sort(
     a.ponto:hover {
       transition-delay: 0s;
     }
-    .mira {
-      transition:
-        rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-        scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    :global(html:not(.veio)) .mira {
-      animation: aponta 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
-    }
   }
   @keyframes acende {
     from {
       opacity: 0;
       scale: 0.3;
-    }
-  }
-  @keyframes aponta {
-    from {
-      opacity: 0;
-      rotate: 90deg;
     }
   }
   @media print {

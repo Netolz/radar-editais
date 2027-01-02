@@ -84,7 +84,8 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 
 `site/src/components/Cena.astro` põe os editais de verdade sobre a foto do meio-disco, em telas de 960 px ou mais; `site/src/lib/cena.ts` acerta tudo para o dia de quem vê.
 
-- Em Editais, os pontos fora da busca se apagam e o ponteiro vai para o primeiro resultado. Em Fontes, apontar uma linha acende só os pontos daquela fonte. Em Sobre, todos ficam acesos.
+- Não tem ponteiro: a linha que liga o "hoje" a um edital é só do radar do início, onde ela conversa com a ficha ao lado. Pedido do usuário em 02/01/2027.
+- Em Editais, os pontos fora da busca se apagam. Em Fontes, apontar uma linha acende só os pontos daquela fonte. Em Sobre, todos ficam acesos.
 - Apontado, o ponto mostra o dia e o nome, e o clique abre o edital. A etiqueta escorrega para não sair da largura do disco nem encostar no menu.
 - É desenho (`aria-hidden`, fora do Tab): tudo o que ele diz está na página.
 - Entre uma página interna e outra o disco fica no lugar e não acende de novo (classe `veio`, no `Base.astro`). Em Editais e no edital o horizonte está na mesma altura (`--chao`): ao abrir um edital só as luzes mudam.
@@ -93,7 +94,7 @@ O site acerta a escrita do que vem da fonte, nunca a palavra (`arrumar`, em `sit
 ## Página do edital
 
 - A ação vem antes da explicação: data, situação, prazo e botões; só depois "Como a fonte escreveu", que pode ser longo.
-- No computador o radar nasce de trás do painel da data, da mesma largura, com a luz e o ponteiro só neste edital; os outros ficam quase apagados. Edital encerrado ou sem dia marcado: nenhum aceso. O título para antes do disco; com mais de 110 letras, usa letra menor.
+- No computador o radar nasce de trás do painel da data, da mesma largura, com a luz só neste edital; os outros ficam quase apagados. Edital encerrado ou sem dia marcado: nenhum aceso. O título para antes do disco; com mais de 110 letras, usa letra menor.
 - Em Datas, o sol rosa é "Hoje", entre o que passou (vazado) e o que vem (verde; rosa com contorno se fecha em até 7 dias).
 - Os temas são pílulas que abrem a lista filtrada. Com vírgula não dá: "Ciência, tecnologia e inovação" já tem uma no nome.
 - Quem veio da lista vê "Voltar para a lista" e volta com os filtros e na mesma altura. Quem chegou por um link vê "Todos os editais".
