@@ -30,6 +30,12 @@ test("sem data, vencido ou além da régua fica fora; com etapas, vale a próxim
   assert.equal(porSemana([com({ etapas })], hoje)[2], 1);
 });
 
+test("a régua começa pelo mês de hoje quando há lugar até o próximo", () => {
+  assert.deepEqual(meses("2027-01-04").slice(0, 2), [["jan", 0], ["fev", 28]]);
+  assert.deepEqual(meses("2027-01-11").slice(0, 2), [["jan", 0], ["fev", 21]]);
+  assert.deepEqual(meses("2027-01-12")[0], ["fev", 20]); // os dois nomes encostariam
+});
+
 test("a régua marca o dia 1 de cada mês e não deixa nome cortado na ponta", () => {
   assert.deepEqual(meses(hoje), [["jan", 2], ["fev", 33], ["mar", 61], ["abr", 92], ["mai", 122], ["jun", 153]]);
   assert.deepEqual(meses("2027-01-01")[0], ["jan", 0]);

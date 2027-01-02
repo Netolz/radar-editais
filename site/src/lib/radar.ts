@@ -65,11 +65,14 @@ export function porSemana(itens: DadosStatus[], hoje: string): number[] {
   return semanas;
 }
 
-// [mês, dias até o dia 1 dele]; o que começa nos últimos 10 dias não cabe na ponta.
+// [mês, dias até o dia 1 dele]; o que começa nos últimos 10 dias não cabe na ponta. O mês
+// de hoje abre a régua se faltarem 3 semanas para o próximo; menos que isso, encostariam.
 export function meses(hoje: string): [string, number][] {
-  return Array.from({ length: SEMANAS * 7 - 10 }, (_, n) => [somarDias(hoje, n), n] as const)
-    .filter(([dia]) => dia.endsWith("-01"))
-    .map(([dia, n]) => [diaMes(dia)[1], n]);
+  const primeiros = Array.from({ length: SEMANAS * 7 - 10 }, (_, n) => [somarDias(hoje, n), n] as const).filter(
+    ([dia]) => dia.endsWith("-01"),
+  );
+  if (primeiros[0][1] >= 21) primeiros.unshift([hoje, 0]);
+  return primeiros.map(([dia, n]) => [diaMes(dia)[1], n]);
 }
 
 // Tira de prazos da página Fontes, com a mesma régua: posição de 0 a 1 e fileira de cada

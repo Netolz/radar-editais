@@ -79,6 +79,7 @@ const resumo = e.resumo && trecho(e.titulo, e.resumo);
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.2;
+    overflow-wrap: normal; /* "marcado" passa 7px da coluna no celular, e é melhor que partir */
     transition: opacity 0.15s;
   }
   .data b {
@@ -103,7 +104,6 @@ const resumo = e.resumo && trecho(e.titulo, e.resumo);
     font-weight: 650;
     line-height: 1.3;
     text-decoration: none;
-    overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 4;
     line-clamp: 4;
@@ -143,6 +143,9 @@ const resumo = e.resumo && trecho(e.titulo, e.resumo);
     margin-top: 0.25rem;
     color: var(--suave);
     font-size: 0.95rem;
+  }
+  .orgao span {
+    min-width: 0;
   }
   .orgao span:first-child {
     font-weight: 600;

@@ -48,6 +48,7 @@ body {
   color: var(--tinta);
   font-family: var(--fonte);
   line-height: 1.55;
+  overflow-wrap: break-word; /* endereço ou código comprido vindo da fonte não estoura a página */
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -73,7 +74,6 @@ h2 {
 }
 h1 {
   font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
-  overflow-wrap: anywhere;
 }
 h2 {
   font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
@@ -580,6 +580,19 @@ select.campo {
   [aria-current] {
     border: 1px solid;
   }
+  .escuro {
+    border-top-color: Canvas; /* borda transparente vira branca aqui */
+  }
+  /* Cada luz e cada barra é um edital: são informação, e guardam a cor */
+  .ponto,
+  .mira,
+  .tira i,
+  .barras i {
+    forced-color-adjust: none;
+  }
+  .tira i:not(.perto) {
+    background: CanvasText !important; /* verde-folha some no fundo preto */
+  }
 }
 
 /* Papel e PDF: só o edital, em texto escuro */
@@ -624,7 +637,6 @@ select.campo {
   .botao[href]::after {
     content: ": " attr(href);
     font-weight: 400;
-    overflow-wrap: anywhere;
   }
 }
 

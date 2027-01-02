@@ -68,7 +68,7 @@ const comProblema = fontes.some((f) => f.situacao !== "ok");
   <div class="trilho">
     <ul class="lista" data-hoje={hoje} style={`--riscos:${riscos.join()}`}>
       <li class="meses" aria-hidden="true">
-        <div>{mesesNaTira.map(([nome, dia]) => <span style={`--d:${dia}`}>{nome}</span>)}</div>
+        <div>{mesesNaTira.map(([nome, dia]) => <span style={`--d:${dia || "var(--passou)"}`}>{nome}</span>)}</div>
       </li>
       {
         fontes.map((f) => (
